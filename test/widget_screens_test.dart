@@ -1,0 +1,127 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:groovy_music_player/app/groovy_app.dart';
+import 'package:groovy_music_player/core/settings/settings.dart';
+import 'package:groovy_music_player/core/theme/app_theme.dart';
+import 'package:groovy_music_player/features/library/album_detail_screen.dart';
+import 'package:groovy_music_player/features/library/artist_detail_screen.dart';
+import 'package:groovy_music_player/features/search/search_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers/app_harness.dart';
+
+void main() {
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+  }
+
+  Future<void> close(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 1));
+  }
+
+  testWidgets('album detail lists tracks and starts playback', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(title: 'Aurora', artist: 'Nova', album: 'Night');
+    await harness.seedTrack(title: 'Comet', artist: 'Nova', album: 'Night');
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: const AlbumDetailScreen(albumKey: 'nova|night'),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    expect(find.text('Night'), findsWidgets);
+    expect(find.text('Aurora'), findsOneWidget);
+    expect(find.text('Comet'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.play_arrow_rounded).first);
+    await settle(tester);
+    expect(harness.services.playback.queue, hasLength(2));
+
+    await close(tester);
+  });
+
+  testWidgets('artist detail exposes albums and popular tracks', (
+    tester,
+  ) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(
+      title: 'Aurora',
+      artist: 'Nova',
+      album: 'Night',
+      playCount: 5,
+    );
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: const ArtistDetailScreen(artistKey: 'nova'),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    expect(find.text('Nova'), findsWidgets);
+    expect(find.text('Night'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Aurora'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await settle(tester);
+    expect(find.text('Aurora'), findsWidgets);
+
+    await close(tester);
+  });
+
+  testWidgets('search finds a seeded track', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(title: 'Aurora', artist: 'Nova', album: 'Night');
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: const SearchScreen(),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    await tester.enterText(find.byType(TextField).first, 'auro');
+    await tester.pump(const Duration(milliseconds: 300));
+    await settle(tester);
+
+    expect(find.text('Aurora'), findsOneWidget);
+
+    await close(tester);
+  });
+
+  testWidgets('theme selection updates settings', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+
+    await tester.pumpWidget(harness.wrap(const GroovyApp()));
+    await settle(tester);
+    await tester.tap(find.text('Settings').last);
+    await settle(tester);
+    await tester.tap(find.text('Theme & personalization'));
+    await settle(tester);
+    await tester.tap(find.text('Light'));
+    await settle(tester);
+
+    expect(harness.services.settings.value.theme, ThemePreference.light);
+
+    await close(tester);
+  });
+}

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:groovy_music_player/app/app_services.dart';
@@ -83,6 +84,38 @@ class TestHarness {
     overrides: [servicesProvider.overrideWithValue(services)],
     child: child,
   );
+
+  Future<int> seedTrack({
+    required String title,
+    String artist = 'Artist',
+    String album = 'Album',
+    String genre = 'Rock',
+    int playCount = 0,
+    bool favorite = false,
+    int durationMs = 180000,
+  }) {
+    final token = '$title ${artist.toLowerCase()}';
+    return db
+        .into(db.tracks)
+        .insert(
+          TracksCompanion.insert(
+            path: 'file:///music/${title.replaceAll(' ', '_')}.mp3',
+            title: title,
+            artist: Value(artist),
+            album: Value(album),
+            albumKey: Value('${artist.toLowerCase()}|${album.toLowerCase()}'),
+            albumArtist: Value(artist),
+            artistKey: Value(artist.toLowerCase()),
+            genre: Value(genre),
+            folderPath: Value('/music/$artist'),
+            durationMs: Value(durationMs),
+            dateAdded: Value(DateTime(2024, 1, 1).millisecondsSinceEpoch),
+            searchText: Value(token.toLowerCase()),
+            playCount: Value(playCount),
+            isFavorite: Value(favorite),
+          ),
+        );
+  }
 
   void dispose() {
     if (temp.existsSync()) temp.deleteSync(recursive: true);
