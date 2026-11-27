@@ -45,15 +45,19 @@ class GroovyAudioHandler extends BaseAudioHandler
   void _onSnapshot() {
     final snap = _service.snapshot.value;
     final track = snap.current;
+    final queueList = _service.queue;
+    final current = queue.value;
     if (track != null) {
       mediaItem.add(_mediaItem(track));
-      final queueList = _service.queue;
-      final current = queue.value;
-      if (current.length != queueList.length ||
-          (snap.index < current.length &&
-              current[snap.index].id != '${track.id}')) {
-        _publishQueue();
-      }
+    } else {
+      mediaItem.add(null);
+    }
+    if (current.length != queueList.length ||
+        (track != null &&
+            snap.index >= 0 &&
+            snap.index < current.length &&
+            current[snap.index].id != '${track.id}')) {
+      _publishQueue();
     }
     playbackState.add(
       PlaybackState(

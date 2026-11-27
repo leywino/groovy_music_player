@@ -233,11 +233,13 @@ class PlaybackService {
     if (_index < _queue.length - 1) {
       _index++;
       await _engine.seekToIndex(_index);
+      _emit();
       if (!_engine.playing) await _engine.play();
       if (_engine.playing) await _ensureHistory();
     } else if (_repeat == PlaybackRepeatMode.all) {
       _index = 0;
       await _engine.seekToIndex(0);
+      _emit();
       if (!_engine.playing) await _engine.play();
       if (_engine.playing) await _ensureHistory();
     } else {
@@ -262,6 +264,7 @@ class PlaybackService {
       _index = _queue.length - 1;
     }
     await _engine.seekToIndex(_index);
+    _emit();
     if (!_engine.playing) await _engine.play();
     if (_engine.playing) await _ensureHistory();
   }
@@ -377,7 +380,7 @@ class PlaybackService {
     await _engine.stop();
     _queue = [];
     _originalOrder = [];
-    _index = 0;
+    _index = -1;
     _historyId = null;
     _historyTrackId = null;
     _emit();

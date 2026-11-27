@@ -21,7 +21,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Sora/Inter design system with light/dark/system themes and six accents.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
-- Unit, repository, scan and widget tests (45 tests).
+- Unit, repository, scan, media-session and widget tests (47 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed
@@ -33,6 +33,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - R8 release builds no longer fail on optional Play Core references.
 - Audio focus and the iOS audio session category are configured explicitly
   through `audio_session` during startup.
+- Clearing the queue now resets the media session without a stale queue or an
+  out-of-range index crash.
 
 ### Changed
 
