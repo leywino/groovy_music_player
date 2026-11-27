@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to Groovy. The project was reconstructed in place for 3.0.
+
+## 3.0.0
+
+### Added
+
+- New Flutter 3.50 / Dart 3.14 foundation targeting Android and iOS only.
+- Local library indexing with incremental scans, scan progress/cancellation,
+  missing-file tracking and duplicate detection.
+- Artwork cache with palette extraction and artwork-derived Now Playing colors.
+- Playback service with queue, shuffle, repeat, speed, sleep timer, fades,
+  ReplayGain, persistence and history.
+- Background playback, media session, notification and lock-screen controls.
+- Android MediaStore and audio-effect bridges.
+- Drift library schema, repositories, search and smart playlists.
+- Full screen set: onboarding, home, library, albums, artists, genres, folders,
+  playlists, search, Now Playing, queue, equalizer, track info, metadata editor,
+  insights, library management and settings.
+- Sora/Inter design system with light/dark/system themes and six accents.
+- Metadata editor with atomic tag writes and backup/restore validation.
+- Listening insights with daily, artist, album, track and genre breakdowns.
+- Unit, repository, scan and widget tests (40 tests).
+- Documentation, CI workflow and branded launcher/splash assets.
+
+### Changed
+
+- Application ID, package name and display name now use `com.groovy.musics` /
+  Groovy.
+- Android toolchain: AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, Java 17,
+  compileSdk 37, minSdk 24.
+- iOS deployment target 15.0 with background audio and file sharing.
+
+### Removed
+
+- Web, Windows, Linux and macOS targets and platform code.
+- `on_audio_query`, `metadata_god` and other obsolete or incompatible packages.
+- Legacy screens, tests, assets and platform-specific build configuration.
+
+### Known limitations
+
+- iOS builds and device behaviour are not verified in this environment.
+- Crossfade is a volume fade, not overlapping-decoder crossfade.
+- Equalizer is Android-only; iOS reports it as unavailable.
+- Some tag fields (notably album artist on MP3/MP4) are not writable by the
+  metadata parser and are reported as unsupported.

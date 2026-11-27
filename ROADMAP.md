@@ -1,0 +1,116 @@
+# Roadmap
+
+Status of the reconstruction. `Done` means implemented and covered by the
+automated checks listed below; `Unverified` means implemented but not executable
+in this Linux environment.
+
+## Phase 0 — Audit and planning — Done
+
+- [x] Inspect legacy tree, dependencies and platform configuration.
+- [x] Verify Flutter 3.50.0 / Dart 3.14.0.
+- [x] Record findings in `AUDIT.md`.
+- [x] Define architecture, decisions and toolchain.
+- [x] Create reconstruction branch and baseline commits.
+
+## Phase 1 — Toolchain and foundation — Done
+
+- [x] Flutter 3.50 project with Dart 3.14 constraints.
+- [x] AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, Java 17, compileSdk 37, minSdk 24.
+- [x] Remove web/desktop platform folders and stale platform files.
+- [x] Android manifest, permissions, application ID `com.groovy.musics`.
+- [x] iOS deployment target 15.0, background audio, file sharing.
+- [x] Dependency audit and removal of incompatible packages.
+- [x] Composition root, typed errors, startup failure screen.
+- [x] Unit/widget test harness with fake audio engine.
+
+**Acceptance:** `flutter analyze` clean; debug APK builds; 40 automated tests pass.
+
+## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
+
+- [x] `AudioEngine` abstraction over just_audio.
+- [x] Queue, shuffle, repeat, seek, speed, sleep timer.
+- [x] Background service, media session, notification and lock-screen controls.
+- [x] Queue/position persistence and restore.
+- [x] Audio focus, interruptions, headphone/Bluetooth unplug handling via
+      `audio_session`/`audio_service` configuration.
+- [x] Playback history lifecycle with completion/skip detection.
+- [x] Error surfacing in snapshot and player UI.
+- [x] Playback unit tests (10).
+
+**Acceptance:** lifecycle tests pass; APK builds; native session verified on a
+physical Android device (pending).
+
+## Phase 3 — Library — Done
+
+- [x] Android MediaStore bridge and iOS directory source.
+- [x] Incremental scan, progress, cancellation, missing-file tracking.
+- [x] Metadata and artwork extraction with isolate parsing.
+- [x] Drift schema, indexes and reactive queries.
+- [x] Search with indexed tokens and fuzzy fallback.
+- [x] Duplicate detection and safe cleanup.
+
+**Acceptance:** repository/scan tests (17) pass; scan does not delete user rows.
+
+## Phase 4 — Core music functionality — Done
+
+- [x] Songs, albums, artists, genres, folders.
+- [x] Static and smart playlists, favorites, queue management.
+- [x] Recently added/played, most played.
+- [x] Search with history and filters.
+- [x] Playback history and statistics.
+
+## Phase 5 — Design system — Done
+
+- [x] Sora/Inter typography, ink/paper palette, six accents.
+- [x] Spacing and motion tokens.
+- [x] Artwork component, fallback gradients, palette extraction.
+- [x] Shared cards, tiles, sheets, empty/error states.
+- [x] Theme, accent, artwork-style and reduced-motion settings.
+
+## Phase 6 — UI — Done
+
+- [x] Onboarding and permission/import flow.
+- [x] Home dashboard with continue listening and collections.
+- [x] Library, album, artist, genre, folder and playlist screens.
+- [x] Search, mini player, Now Playing, queue.
+- [x] Equalizer, track info, metadata editor, insights, management, settings.
+- [x] Widget tests for shell, navigation and Now Playing.
+
+## Phase 7 — Advanced functionality — Partial
+
+- [x] Android equalizer, presets, bass boost, virtualizer with honest iOS state.
+- [x] ReplayGain (track/album, clamped).
+- [x] Playback speed and sleep timer.
+- [x] Smart playlists, metadata editing, listening insights.
+- [x] Gapless queue playback.
+- [~] Crossfade implemented as fade transitions, not overlapping decoders.
+- [~] Metadata writing supports common MP3/FLAC/MP4 fields; album-artist writes
+      are limited by the parser on MP3/MP4 and reported.
+
+## Phase 8 — Performance and polish — Done
+
+- [x] Artwork disk cache with bounded in-memory decoded cache.
+- [x] Indexed database queries and streaming lists.
+- [x] Isolate metadata parsing.
+- [x] Animation durations/curves centralized; reduced-motion support.
+- [x] Empty, loading, error and permission-denied states.
+- [x] Responsive grids and stable mini-player layout.
+
+## Phase 9 — Verification and release — In progress
+
+- [x] `dart format`, `flutter analyze`, full test suite.
+- [x] Android debug APK build.
+- [ ] Android release build/signing with real keystore (credentials not present).
+- [ ] iOS build on macOS/Xcode (`Unverified`).
+- [ ] Physical-device playback, notification, headphone and Bluetooth tests.
+- [x] Documentation synchronized with implementation.
+- [x] CI workflow for analyze/tests/Android build and iOS compile job.
+- [ ] Store metadata, screenshots and final release packaging.
+
+## Known limitations
+
+- iOS cannot be built or exercised on Linux. No claim of device verification.
+- True crossfade and iOS equalizer are not offered; the UI states this.
+- Metadata editing availability varies by container format and parser support.
+- The app icon set was generated from the brand logo; store review assets are
+  still required.

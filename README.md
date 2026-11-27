@@ -1,33 +1,60 @@
-# Groovy - Music Player App
+# Groovy
 
-Groovy is a feature-rich music player app built with Flutter. It offers a seamless and immersive music listening experience, providing a wide range of functionalities for music enthusiasts. This README provides an overview of the app's features and functionalities.
+A premium local music player for Android and iOS. Your files, your library,
+your listening history — entirely on your device.
 
-![Feature Graph](feature_graph.png)
+![Groovy](assets/images/logo.png)
 
-## Features
+## Highlights
 
-### Intuitive User Interface
-Groovy boasts a sleek and user-friendly interface designed to enhance the overall music listening experience. With its intuitive navigation, users can effortlessly browse through their music library, create playlists, and explore different genres.
+- **Reliable background playback** with queue persistence, media notifications,
+  lock-screen controls, audio focus and interruption handling.
+- **Offline library** indexed from Android MediaStore or iOS app storage, with
+  incremental scans, duplicate detection and missing-file recovery.
+- **Artwork-first interface**: immersive Now Playing, palette-derived backgrounds,
+  shared artwork transitions, mini player and queue.
+- **Smart organization**: albums, artists, genres, folders, favorites, recently
+  added/played, most played, static and rule-based smart playlists.
+- **Real audio features**: Android equalizer, bass boost, virtualizer, ReplayGain,
+  playback speed, sleep timer, fade transitions and gapless queue playback.
+- **Listening insights** built from local playback history, with a clear-history
+  control.
+- **Personalization**: light/dark/system themes, six accents, artwork shapes,
+  reduced motion and configurable home sections.
 
-### Music Library
-Discover and organize your music collection with Groovy's comprehensive music library. The app supports various audio formats and provides a seamless way to browse, search, and play your favorite tracks. Each song listing includes detailed information and album artwork.
+No account, no ads, no network calls, no streaming.
 
-### Playlist Management
-Create and manage playlists to curate your own personalized music collections. Groovy allows users to easily create playlists, add or remove songs, and reorder tracks according to their preferences. This feature enables users to have complete control over their music listening experience.
+## Stack
 
-### Favorites
-Mark your favorite songs with Groovy's Favorites feature. Users can easily identify and access their favorite tracks, ensuring quick and convenient playback of their most-loved music.
+Flutter 3.50 · Dart 3.14 · Riverpod 3 · just_audio + audio_service · Drift/SQLite
+· Android MediaStore + AudioEffect · AVAudioSession
 
-### Most Played and Recently Played
-Groovy keeps track of your listening habits with the Most Played and Recently Played sections. Users can quickly access their most frequently played songs and easily revisit recently played tracks, making it convenient to resume listening where they left off.
+See [TOOLCHAIN.md](TOOLCHAIN.md) for exact versions.
 
-### Smooth Transitions and Animations
-Groovy implements smooth transitions and animations to enhance the app's overall flow and visual appeal. Whether users are switching between screens, playing or pausing music, or navigating through the app, they will experience fluid transitions and subtle animations that provide a polished and engaging user interface.
+## Development
 
-The combination of smooth transitions and animations in Groovy ensures a visually appealing and responsive app that enhances the overall music listening experience.
+```bash
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter analyze
+flutter test
+flutter run
+```
 
-## Download
+Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
+15.0+. Building iOS needs macOS with Xcode.
 
-- **[Google Play Store](https://play.google.com/store/apps/details?id=com.groovy.music)**: Download the app from the Google Play Store.
+## Documentation
 
-- **[GitHub Releases](https://github.com/leywio/groovy_music_player/releases)**: Get the latest release from the GitHub repository.
+- [AUDIT.md](AUDIT.md) — legacy findings
+- [ARCHITECTURE.md](ARCHITECTURE.md) — modules, data flow, playback and indexing
+- [ROADMAP.md](ROADMAP.md) — status and acceptance criteria
+- [DECISIONS.md](DECISIONS.md) — trade-offs
+- [TOOLCHAIN.md](TOOLCHAIN.md) — versions and compatibility
+- [CHANGELOG.md](CHANGELOG.md) — release history
+
+## Verification status
+
+Android analysis, tests and debug builds pass on Linux. iOS configuration is in
+place but cannot be built or device-tested in this environment; see ROADMAP.md
+for the remaining release checks.
