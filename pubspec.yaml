@@ -1,49 +1,66 @@
-name: firstproject
-description: A new Flutter project.
+name: groovy_music_player
+description: "Groovy — a premium local music player for Android and iOS."
 publish_to: 'none'
-version: 2.0.0+8
+version: 3.0.0+9
 
 environment:
-  sdk: '>=2.18.5 <3.0.0'
+  sdk: ^3.14.0
 
 dependencies:
   flutter:
     sdk: flutter
-  google_fonts:
-  flashy_tab_bar2: ^0.0.5
-  on_audio_query:
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
-  audio_video_progress_bar: ^0.11.0
-  assets_audio_player:
-  share_plus: ^6.3.0
-  flutter_markdown: ^0.6.13
-  get: ^4.6.5
-  flutter_bloc: ^8.1.1
-  bloc: ^8.1.1
+  material_ui: ^1.11.1
+  flutter_riverpod: ^3.5.0
+  just_audio: ^0.10.6
+  audio_service: ^0.18.19
+  audio_session: ^0.2.4
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  path_provider: ^2.1.6
+  path: ^1.9.1
+  permission_handler: ^13.0.2
+  audio_metadata_reader: ^1.8.1
+  shared_preferences: ^2.5.6
+  file_picker: ^13.4.1
+  collection: ^1.19.1
+  uuid: ^4.6.0
+  intl: ^0.20.3
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
-  hive_generator: ^2.0.0
-  build_runner: ^2.3.3
-  flutter_launcher_icons: ^0.11.0
-  freezed:
-  equatable: ^2.0.5
-  change_app_package_name: ^1.1.0
-
-flutter_icons:
-  android: true
-  ios: true
-  image_path: "assets/images/logo.png"
-  adaptive_icon_foreground: "assets/images/logo_foreground.png"
-  adaptive_icon_background: "#ffffff"
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.35.3
+  build_runner: ^2.7.1
+  integration_test:
+    sdk: flutter
 
 flutter:
   uses-material-design: true
-
   assets:
     - assets/images/
-    - assets/terms.md
-    - assets/privacy.md
+    - assets/legal/
+  fonts:
+    - family: Sora
+      fonts:
+        - asset: assets/fonts/Sora-400.ttf
+          weight: 400
+        - asset: assets/fonts/Sora-500.ttf
+          weight: 500
+        - asset: assets/fonts/Sora-600.ttf
+          weight: 600
+        - asset: assets/fonts/Sora-700.ttf
+          weight: 700
+        - asset: assets/fonts/Sora-800.ttf
+          weight: 800
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700

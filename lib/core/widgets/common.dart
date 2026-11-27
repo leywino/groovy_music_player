@@ -1,0 +1,580 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/providers.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/artwork_view.dart';
+import '../../domain/models.dart';
+import '../../playback/playback_service.dart';
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actionLabel = 'See all',
+    this.onAction,
+    this.padding = const EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      28,
+      AppSpacing.page,
+      14,
+    ),
+  });
+
+  final String title;
+  final String? subtitle;
+  final String actionLabel;
+  final VoidCallback? onAction;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: padding,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.headlineSmall),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 4),
+                  Text(subtitle!, style: text.bodySmall),
+                ],
+              ],
+            ),
+          ),
+          if (onAction != null)
+            TextButton(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                minimumSize: const Size(0, 36),
+              ),
+              child: Text(actionLabel, style: text.labelMedium),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class EmptyState extends StatelessWidget {
+  const EmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(36),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 32, color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 22),
+            Text(title, style: text.headlineSmall, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+              textAlign: TextAlign.center,
+            ),
+            if (action != null) ...[const SizedBox(height: 24), action!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ErrorState extends StatelessWidget {
+  const ErrorState({super.key, required this.message, this.onRetry});
+  final String message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) => EmptyState(
+    icon: Icons.error_outline_rounded,
+    title: 'Something went wrong',
+    message: message,
+    action: onRetry == null
+        ? null
+        : FilledButton(onPressed: onRetry, child: const Text('Try again')),
+  );
+}
+
+class SectionSkeleton extends StatelessWidget {
+  const SectionSkeleton({super.key, this.height = 170});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainer;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Row(
+        children: [
+          for (var i = 0; i < 3; i++)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: i == 2 ? 0 : 12),
+                child: Container(
+                  height: height,
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class PlayingIndicator extends StatefulWidget {
+  const PlayingIndicator({super.key, required this.trackId, this.size = 16});
+  final int trackId;
+  final double size;
+
+  @override
+  State<PlayingIndicator> createState() => _PlayingIndicatorState();
+}
+
+class _PlayingIndicatorState extends State<PlayingIndicator> {
+  bool _isCurrent = false;
+  bool _playing = false;
+  late final PlaybackService _service;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(playbackProvider);
+    _service.snapshot.addListener(_onSnapshot);
+    _onSnapshot();
+  }
+
+  void _onSnapshot() {
+    final snap = _service.snapshot.value;
+    final current = snap.current?.id == widget.trackId;
+    if (current != _isCurrent || snap.playing != _playing) {
+      if (mounted) {
+        setState(() {
+          _isCurrent = current;
+          _playing = snap.playing;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _service.snapshot.removeListener(_onSnapshot);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isCurrent) return const SizedBox.shrink();
+    final color = Theme.of(context).colorScheme.primary;
+    if (!_playing) {
+      return Icon(Icons.graphic_eq_rounded, size: widget.size, color: color);
+    }
+    return _Bars(color: color, size: widget.size);
+  }
+}
+
+class _Bars extends StatefulWidget {
+  const _Bars({required this.color, required this.size});
+  final Color color;
+  final double size;
+
+  @override
+  State<_Bars> createState() => _BarsState();
+}
+
+class _BarsState extends State<_Bars> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (_, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Padding(
+              padding: const EdgeInsets.only(right: 2),
+              child: Container(
+                width: 2.5,
+                height:
+                    widget.size *
+                    (0.35 + 0.55 * ((_controller.value + i * 0.27) % 1.0)),
+                decoration: BoxDecoration(
+                  color: widget.color,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class TrackTile extends ConsumerStatefulWidget {
+  const TrackTile({
+    super.key,
+    required this.track,
+    required this.onTap,
+    this.onMore,
+    this.showArtwork = true,
+    this.showIndex,
+    this.index,
+    this.subtitle,
+    this.dense = false,
+  });
+
+  final Track track;
+  final VoidCallback onTap;
+  final VoidCallback? onMore;
+  final bool showArtwork;
+  final bool? showIndex;
+  final int? index;
+  final String? subtitle;
+  final bool dense;
+
+  @override
+  ConsumerState<TrackTile> createState() => _TrackTileState();
+}
+
+class _TrackTileState extends ConsumerState<TrackTile> {
+  late bool _favorite = widget.track.isFavorite;
+
+  @override
+  void didUpdateWidget(covariant TrackTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.track.isFavorite != widget.track.isFavorite) {
+      _favorite = widget.track.isFavorite;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final track = widget.track;
+    final showIndex = widget.showIndex ?? false;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: widget.onTap,
+        onLongPress: widget.onMore,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.page,
+            vertical: widget.dense ? 6 : 7,
+          ),
+          child: Row(
+            children: [
+              if (showIndex)
+                SizedBox(
+                  width: 30,
+                  child: Center(
+                    child: PlayingIndicator(trackId: track.id, size: 15),
+                  ),
+                ),
+              if (widget.showArtwork)
+                ArtworkView(
+                  artworkKey: track.artworkKey,
+                  size: widget.dense ? 42 : 50,
+                  radius: 10,
+                  semanticLabel: '${track.title} artwork',
+                ),
+              if (widget.showArtwork || showIndex) const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      track.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.subtitle ?? track.displayArtist,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (_favorite)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Icon(
+                    Icons.favorite_rounded,
+                    size: 14,
+                    color: scheme.primary,
+                  ),
+                ),
+              Text(
+                _format(track.duration),
+                style: text.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              if (widget.onMore != null)
+                IconButton(
+                  onPressed: widget.onMore,
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  color: scheme.onSurfaceVariant,
+                  icon: const Icon(Icons.more_horiz_rounded),
+                  tooltip: 'More actions',
+                )
+              else
+                const SizedBox(width: 4),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _format(Duration d) {
+    final m = d.inMinutes;
+    final s = d.inSeconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+}
+
+class AlbumCard extends StatelessWidget {
+  const AlbumCard({
+    super.key,
+    required this.album,
+    required this.onTap,
+    this.size,
+  });
+
+  final Album album;
+  final VoidCallback onTap;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final dimension = size ?? 148;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: dimension,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArtworkView(
+              artworkKey: album.artworkKey,
+              size: dimension,
+              semanticLabel: '${album.title} cover',
+            ),
+            const SizedBox(height: 9),
+            Text(
+              album.displayTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleSmall?.copyWith(color: scheme.onSurface),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              album.albumArtist.isEmpty ? 'Unknown artist' : album.albumArtist,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ArtistAvatar extends StatelessWidget {
+  const ArtistAvatar({
+    super.key,
+    required this.artist,
+    required this.onTap,
+    this.size = 130,
+  });
+
+  final Artist artist;
+  final VoidCallback onTap;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: size,
+        child: Column(
+          children: [
+            ArtworkView(
+              artworkKey: artist.artworkKey,
+              size: size,
+              radius: size / 2,
+              semanticLabel: '${artist.name} artwork',
+            ),
+            const SizedBox(height: 9),
+            Text(
+              artist.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: text.titleSmall,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${artist.trackCount} tracks',
+              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class MiniSectionScaffold extends StatelessWidget {
+  const MiniSectionScaffold({
+    super.key,
+    required this.title,
+    required this.child,
+  });
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: child,
+    );
+  }
+}
+
+Future<void> showGroovySheet(
+  BuildContext context, {
+  required WidgetBuilder builder,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+        ),
+        child: builder(context),
+      ),
+    ),
+  );
+}
+
+void showGroovySnackBar(
+  BuildContext context,
+  String message, {
+  SnackBarAction? action,
+}) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(message),
+        action: action,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+}
+
+class SheetHeading extends StatelessWidget {
+  const SheetHeading({super.key, required this.title, this.trailing});
+  final String title;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 4, 12, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+}

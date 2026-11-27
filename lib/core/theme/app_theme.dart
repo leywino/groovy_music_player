@@ -1,0 +1,270 @@
+import 'package:material_ui/material_ui.dart';
+
+class AppAccent {
+  const AppAccent(this.name, this.color);
+  final String name;
+  final Color color;
+}
+
+const accents = <AppAccent>[
+  AppAccent('Ember', Color(0xFFE8683F)),
+  AppAccent('Violet', Color(0xFF8F7BFF)),
+  AppAccent('Teal', Color(0xFF2FB6A8)),
+  AppAccent('Rose', Color(0xFFE2648E)),
+  AppAccent('Lime', Color(0xFF9DBD4B)),
+  AppAccent('Sky', Color(0xFF4E9FDD)),
+];
+
+class AppColors {
+  static const ink = Color(0xFF0B0B0E);
+  static const inkRaised = Color(0xFF141418);
+  static const inkSoft = Color(0xFF1C1C22);
+  static const paper = Color(0xFFF6F2EB);
+  static const paperRaised = Color(0xFFFFFFFF);
+  static const textOnInk = Color(0xFFF6F2EC);
+  static const textOnInkMuted = Color(0xA8F6F2EC);
+  static const textOnPaper = Color(0xFF17161A);
+  static const textOnPaperMuted = Color(0x9917161A);
+}
+
+class AppTheme {
+  static ThemeData build({required bool dark, required Color accent}) {
+    final scheme =
+        ColorScheme.fromSeed(
+          seedColor: accent,
+          brightness: dark ? Brightness.dark : Brightness.light,
+        ).copyWith(
+          primary: accent,
+          onPrimary: _onColor(accent),
+          surface: dark ? AppColors.ink : AppColors.paper,
+          surfaceContainerLowest: dark
+              ? const Color(0xFF08080A)
+              : const Color(0xFFFBF9F5),
+          surfaceContainerLow: dark
+              ? AppColors.inkRaised
+              : AppColors.paperRaised,
+          surfaceContainer: dark ? AppColors.inkSoft : const Color(0xFFF0EBE3),
+          surfaceContainerHigh: dark
+              ? const Color(0xFF232329)
+              : const Color(0xFFE9E3D9),
+          onSurface: dark ? AppColors.textOnInk : AppColors.textOnPaper,
+          onSurfaceVariant: dark
+              ? AppColors.textOnInkMuted
+              : AppColors.textOnPaperMuted,
+          outline: dark ? const Color(0xFF34343C) : const Color(0xFFD8D1C6),
+          outlineVariant: dark
+              ? const Color(0xFF25252C)
+              : const Color(0xFFE6DFD4),
+        );
+
+    final base = ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      brightness: dark ? Brightness.dark : Brightness.light,
+      scaffoldBackgroundColor: scheme.surface,
+      splashFactory: InkSparkle.splashFactory,
+    );
+
+    final text = _textTheme(base.textTheme, scheme);
+    return base.copyWith(
+      textTheme: text,
+      primaryTextTheme: text,
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        titleTextStyle: text.headlineSmall,
+        iconTheme: IconThemeData(color: scheme.onSurface, size: 22),
+      ),
+      dividerTheme: DividerThemeData(
+        color: scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
+      ),
+      cardTheme: CardThemeData(
+        color: scheme.surfaceContainerLow,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          minimumSize: const Size(0, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: text.labelLarge,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          textStyle: text.labelLarge,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          minimumSize: const Size(0, 48),
+          side: BorderSide(color: scheme.outline),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          textStyle: text.labelLarge,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          highlightColor: scheme.primary.withValues(alpha: 0.12),
+        ),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        side: BorderSide.none,
+        selectedColor: scheme.primary.withValues(alpha: 0.18),
+        labelStyle: text.labelMedium,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      ),
+      sliderTheme: SliderThemeData(
+        activeTrackColor: scheme.primary,
+        inactiveTrackColor: scheme.outline,
+        thumbColor: scheme.primary,
+        overlayColor: scheme.primary.withValues(alpha: 0.15),
+        trackHeight: 3,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.onPrimary
+              : scheme.onSurfaceVariant,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primary
+              : scheme.surfaceContainerHigh,
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: scheme.primary,
+        linearTrackColor: scheme.outlineVariant,
+        linearMinHeight: 3,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: dark
+            ? const Color(0xFF26262E)
+            : const Color(0xFF241F1B),
+        contentTextStyle: text.bodyMedium?.copyWith(color: Colors.white),
+        actionTextColor: accent,
+        behavior: SnackBarBehavior.floating,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
+        modalBackgroundColor: scheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        showDragHandle: true,
+        dragHandleColor: scheme.outline,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        titleTextStyle: text.headlineSmall,
+        contentTextStyle: text.bodyMedium,
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurfaceVariant,
+        textColor: scheme.onSurface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        labelTextStyle: WidgetStatePropertyAll(text.labelSmall),
+        elevation: 0,
+      ),
+    );
+  }
+
+  static Color _onColor(Color color) =>
+      color.computeLuminance() > 0.55 ? const Color(0xFF141014) : Colors.white;
+
+  static TextTheme _textTheme(TextTheme base, ColorScheme scheme) {
+    TextStyle display(
+      double size,
+      FontWeight weight, {
+      double height = 1.05,
+      double spacing = -0.8,
+    }) => TextStyle(
+      fontFamily: 'Sora',
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: spacing,
+      color: scheme.onSurface,
+    );
+    TextStyle body(
+      double size,
+      FontWeight weight, {
+      double height = 1.45,
+      double spacing = 0,
+      Color? color,
+    }) => TextStyle(
+      fontFamily: 'Inter',
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: spacing,
+      color: color ?? scheme.onSurface,
+    );
+    return base.copyWith(
+      displayLarge: display(56, FontWeight.w700, height: 1.0, spacing: -1.6),
+      displayMedium: display(44, FontWeight.w700, spacing: -1.2),
+      displaySmall: display(36, FontWeight.w700, spacing: -0.9),
+      headlineLarge: display(30, FontWeight.w600, spacing: -0.6),
+      headlineMedium: display(26, FontWeight.w600, spacing: -0.4),
+      headlineSmall: display(22, FontWeight.w600, spacing: -0.3),
+      titleLarge: body(18, FontWeight.w600, height: 1.3, spacing: -0.2),
+      titleMedium: body(16, FontWeight.w600, height: 1.3),
+      titleSmall: body(14, FontWeight.w600, height: 1.3),
+      bodyLarge: body(16, FontWeight.w400),
+      bodyMedium: body(14, FontWeight.w400),
+      bodySmall: body(12.5, FontWeight.w400, color: scheme.onSurfaceVariant),
+      labelLarge: body(14.5, FontWeight.w600, height: 1.2),
+      labelMedium: body(12.5, FontWeight.w600, height: 1.2, spacing: 0.1),
+      labelSmall: body(11, FontWeight.w500, height: 1.2, spacing: 0.2),
+    );
+  }
+}
+
+class AppSpacing {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+  static const page = 20.0;
+}
+
+class AppMotion {
+  static const fast = Duration(milliseconds: 180);
+  static const medium = Duration(milliseconds: 320);
+  static const slow = Duration(milliseconds: 520);
+  static const curve = Curves.easeOutCubic;
+}

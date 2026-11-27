@@ -1,0 +1,4 @@
+-keep class com.ryanheise.** { *; }
+-keep class com.baseflow.** { *; }
+-keep class io.flutter.** { *; }
+-dontwarn org.slf4j.**

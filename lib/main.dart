@@ -1,89 +1,80 @@
-import 'package:firstproject/bloc/all_songs/all_songs_bloc.dart';
-import 'package:firstproject/bloc/favorites/favorites_bloc.dart';
-import 'package:firstproject/bloc/most/most_bloc.dart';
-import 'package:firstproject/bloc/playlist/playlist_bloc.dart';
-import 'package:firstproject/bloc/recently/recently_bloc.dart';
-import 'package:firstproject/database/favorite_model.dart';
-import 'package:firstproject/database/most_played_model.dart';
-import 'package:firstproject/database/playlist_model.dart';
-import 'package:firstproject/database/recently_played_model.dart';
-import 'package:firstproject/database/song_model.dart';
-import 'package:firstproject/screens/splash.dart';
-import 'package:firstproject/widgets/HomeScreen/list.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:hive_flutter/adapters.dart';
+import 'dart:async';
 
-Future main() async {
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app/app_services.dart';
+import 'app/groovy_app.dart';
+import 'app/providers.dart';
+import 'core/theme/app_theme.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Hive.initFlutter();
-  Hive.registerAdapter(SongsAdapter());
-  await Hive.openBox<Songs>('Songs');
-  Hive.registerAdapter(FavoriteAdapter());
-  await Hive.openBox<Favorite>('Favorite');
-  Hive.registerAdapter(PlaylistsAdapter());
-  await Hive.openBox<Playlists>('Playlist');
-  Hive.registerAdapter(RecentlyAdapter());
-  await Hive.openBox<Recently>('Recently');
-  Hive.registerAdapter(MostAdapter());
-  await Hive.openBox<Most>('Most');
-  runApp(const MyApp());
-}
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('[groovy] ${details.exception}');
+  };
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+    ),
+  );
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => AllSongsBloc(),
-        ),
-        BlocProvider(
-          create: (context) => FavoritesBloc(),
-        ),
-        BlocProvider(
-          create: (context) => MostBloc(),
-        ),
-        // BlocProvider(
-        //   create: (context) => NowPlayingBloc(),
-        // ),
-        BlocProvider(
-          create: (context) => PlaylistBloc(),
-        ),
-        BlocProvider(
-          create: (context) => RecentlyBloc(),
-        ),
-      ],
-      child: MaterialApp(
-        scaffoldMessengerKey: snackbarKey,
-        builder: (context, child) {
-          return ScrollConfiguration(
-            behavior: MyBehavior(),
-            child: child!,
-          );
-        },
-        debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
-        theme: ThemeData(
-          bottomSheetTheme: BottomSheetThemeData(
-            backgroundColor: Colors.black.withOpacity(0),
-          ),
-          textTheme: GoogleFonts.kanitTextTheme(
-            Theme.of(context).textTheme,
-          ),
-        ),
-        home: const ScreenSplash(),
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 96 << 20;
+  PaintingBinding.instance.imageCache.maximumSize = 320;
+
+  try {
+    final services = await AppServices.bootstrap();
+    runApp(
+      ProviderScope(
+        overrides: [servicesProvider.overrideWithValue(services)],
+        child: const GroovyApp(),
       ),
     );
+  } catch (error, stack) {
+    debugPrint('[groovy] bootstrap failed: $error\n$stack');
+    runApp(_BootstrapFailure(error: error));
   }
 }
 
-class MyBehavior extends ScrollBehavior {
+class _BootstrapFailure extends StatelessWidget {
+  const _BootstrapFailure({required this.error});
+  final Object error;
+
   @override
-  Widget buildOverscrollIndicator(
-      BuildContext context, Widget child, ScrollableDetails details) {
-    return child;
+  Widget build(BuildContext context) {
+    final theme = AppTheme.build(dark: true, accent: accents.first.color);
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.music_off_rounded, size: 44),
+                const SizedBox(height: 18),
+                Text(
+                  'Groovy could not start',
+                  style: theme.textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'The local library could not be opened. Restarting the app '
+                  'usually fixes this.\n\n$error',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
