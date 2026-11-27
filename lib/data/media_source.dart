@@ -216,6 +216,7 @@ class DirectoryMediaSource implements MediaSource {
     void Function(int)? onProgress,
   }) async {
     final files = <File>[];
+    final cutoff = sinceMs > 0 ? sinceMs : 0;
     for (final dir in directories) {
       if (!await dir.exists()) continue;
       await for (final entity in dir.list(
@@ -223,9 +224,21 @@ class DirectoryMediaSource implements MediaSource {
         followLinks: false,
       )) {
         if (entity is! File) continue;
-        if (extensions.contains(p.extension(entity.path).toLowerCase())) {
-          files.add(entity);
+        if (!extensions.contains(p.extension(entity.path).toLowerCase())) {
+          continue;
         }
+        // Quick scans only parse files touched since the previous run. Full
+        // scans pass 0 and still walk the whole sandbox.
+        if (cutoff > 0) {
+          try {
+            final modified = (await entity.stat()).modified;
+            if (modified.millisecondsSinceEpoch < cutoff) continue;
+          } catch (_) {
+            // A file that disappears mid-scan is skipped.
+            continue;
+          }
+        }
+        files.add(entity);
       }
     }
     final result = <ScannedTrack>[];
