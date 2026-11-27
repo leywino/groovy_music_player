@@ -75,7 +75,7 @@ physical Android device (pending).
 - [x] Library, album, artist, genre, folder and playlist screens.
 - [x] Search, mini player, Now Playing, queue.
 - [x] Equalizer, track info, metadata editor, insights, management, settings.
-- [x] Widget tests for shell, navigation and Now Playing.
+- [x] Widget tests for shell, navigation, Now Playing, album/artist details, search and theming.
 
 ## Phase 7 — Advanced functionality — Partial
 
