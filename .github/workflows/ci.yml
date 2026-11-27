@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test
       - run: flutter analyze
       - run: flutter test
 
@@ -44,7 +44,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - run: sdkmanager "platforms;android-36" "platforms;android-37" "build-tools;36.0.0"
       - run: flutter pub get
       - run: flutter build apk --debug
 
