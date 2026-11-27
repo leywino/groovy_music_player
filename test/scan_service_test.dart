@@ -15,6 +15,7 @@ ScannedTrack scanned(
   String album = 'First',
   int modified = 1000,
   int size = 512,
+  double? replayGain,
 }) => ScannedTrack(
   uri: 'file:///music/$name.mp3',
   filePath: '/music/$name.mp3',
@@ -32,6 +33,7 @@ ScannedTrack scanned(
   sizeBytes: size,
   folderPath: '/music',
   format: 'mp3',
+  replayGainTrack: replayGain,
 );
 
 class FakeSource implements MediaSource {
@@ -147,6 +149,20 @@ void main() {
     );
     expect(after.isFavorite, isTrue);
     expect(after.sizeBytes, 999);
+  });
+
+  test('metadata changes refresh replay gain', () async {
+    await scan.scan(full: true);
+    source.tracks = [
+      scanned('Alpha', modified: 5000, replayGain: -7.5),
+      scanned('Beta'),
+    ];
+    await scan.scan(full: false);
+
+    final after = (await library.watchTracks().first).firstWhere(
+      (t) => t.title == 'Alpha',
+    );
+    expect(after.replayGainTrack, -7.5);
   });
 
   test(

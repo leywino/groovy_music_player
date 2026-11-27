@@ -405,6 +405,9 @@ class ScanService {
       mediaStoreId: Value(item.mediaStoreId),
       filePath: Value(item.filePath ?? ''),
       duplicateKey: Value(item.duplicateKey),
+      replayGainTrack: Value(item.replayGainTrack),
+      replayGainAlbum: Value(item.replayGainAlbum),
+      lyrics: Value(item.lyrics),
       isMissing: const Value(false),
     );
   }

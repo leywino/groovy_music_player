@@ -68,10 +68,11 @@ class ArtworkView extends ConsumerWidget {
       child: image,
     );
     if (heroTag != null) {
+      final artwork = image;
       image = Hero(
         tag: heroTag!,
         flightShuttleBuilder: (_, animation, _, _, _) =>
-            FadeTransition(opacity: animation, child: image),
+            FadeTransition(opacity: animation, child: artwork),
         child: image,
       );
     }

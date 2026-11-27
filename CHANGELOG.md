@@ -21,7 +21,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Sora/Inter design system with light/dark/system themes and six accents.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
-- Unit, repository, scan, media-session and widget tests (47 tests).
+- Unit, repository, scan, media-session and widget tests (48 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed
@@ -35,6 +35,10 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   through `audio_session` during startup.
 - Clearing the queue now resets the media session without a stale queue or an
   out-of-range index crash.
+- Rescans refresh ReplayGain values and lyrics from changed files.
+- The artwork Hero transition no longer reuses the Hero wrapper as its own
+  flight shuttle.
+- Android no longer declares unused network or Bluetooth permissions.
 
 ### Changed
 
