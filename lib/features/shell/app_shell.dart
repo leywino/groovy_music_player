@@ -40,6 +40,7 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   Future<void> _maybeInitialScan() async {
     final services = ref.read(servicesProvider);
+    if (!await services.hasAudioPermission()) return;
     final count = await services.library.stats();
     if (count.trackCount == 0) {
       await services.scan.run(full: true);

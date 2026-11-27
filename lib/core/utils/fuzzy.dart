@@ -15,12 +15,13 @@ double fuzzyScore(String needle, String haystack) {
 
   // Bounded Levenshtein distance against the closest token.
   if (q.length >= 3) {
+    final maxDistance = q.length >= 6 ? 3 : 2;
     var best = 1.0;
     for (final token in tokens) {
-      if ((token.length - q.length).abs() > 2) continue;
-      final distance = levenshtein(q, token, maxDistance: 2);
+      if ((token.length - q.length).abs() > maxDistance) continue;
+      final distance = levenshtein(q, token, maxDistance: maxDistance);
       if (distance >= 0) {
-        final score = 0.7 - distance * 0.15;
+        final score = 0.7 - distance * 0.1;
         if (score < best) best = score;
       }
     }

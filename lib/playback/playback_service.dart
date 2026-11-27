@@ -42,6 +42,7 @@ class PlaybackService {
 
   int? _historyId;
   int? _historyTrackId;
+  bool _startingHistory = false;
   Duration _lastPosition = Duration.zero;
 
   final List<StreamSubscription<dynamic>> _subscriptions = [];
@@ -490,12 +491,16 @@ class PlaybackService {
       await _closeHistory(completed: true, skipped: false);
       switch (_repeat) {
         case PlaybackRepeatMode.one:
+          _historyTrackId = null;
           await _engine.seekToIndex(_index);
           await _engine.play();
+          await _ensureHistory();
         case PlaybackRepeatMode.all:
           _index = 0;
+          _historyTrackId = null;
           await _engine.seekToIndex(0);
           await _engine.play();
+          await _ensureHistory();
         case PlaybackRepeatMode.off:
           await _engine.pause();
           _emit();
@@ -513,10 +518,13 @@ class PlaybackService {
   Future<void> _ensureHistory() async {
     final history = _history;
     final track = current;
-    if (history == null || track == null) return;
+    if (history == null || track == null || _startingHistory) return;
     if (_historyId != null && _historyTrackId == track.id) return;
-    _historyId = await history.recordStart(track.id);
+    _startingHistory = true;
+    final id = await history.recordStart(track.id);
+    _historyId = id;
     _historyTrackId = track.id;
+    _startingHistory = false;
   }
 
   Future<void> _closeHistory({
@@ -623,10 +631,11 @@ class PlaybackService {
     _sleepTimer?.cancel();
     _persistTimer?.cancel();
     await _closeHistory(completed: false, skipped: false);
-    for (final sub in _subscriptions) {
-      await sub.cancel();
+    for (final sub in _subscriptions.toList()) {
+      unawaited(sub.cancel());
     }
+    _subscriptions.clear();
     snapshot.dispose();
-    await _engine.dispose();
+    unawaited(_engine.dispose());
   }
 }

@@ -181,7 +181,7 @@ class LibraryRepository {
   }
 
   Future<List<Track>> byIds(List<int> ids) async {
-    if (ids.isEmpty) return const [];
+    if (ids.isEmpty) return <Track>[];
     final rows = await (_db.select(
       _db.tracks,
     )..where((t) => t.id.isIn(ids))).get();
@@ -392,7 +392,7 @@ class LibraryRepository {
       final pattern = '%${token.replaceAll('%', '')}%';
       statement = statement..where((t) => t.searchText.like(pattern));
     }
-    var rows = await (statement..limit(limit)).get();
+    var rows = [...await (statement..limit(limit)).get()];
 
     // Typo tolerance: if strict matching found little, fall back to fuzzy
     // scoring over a bounded projection of the library.
@@ -431,7 +431,7 @@ class LibraryRepository {
   }
 
   Future<List<TrackRow>> byIdsAsRows(List<int> ids) async {
-    if (ids.isEmpty) return const [];
+    if (ids.isEmpty) return <TrackRow>[];
     final rows = await (_db.select(
       _db.tracks,
     )..where((t) => t.id.isIn(ids))).get();

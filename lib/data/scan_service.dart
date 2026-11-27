@@ -240,14 +240,15 @@ class ScanService {
           }
         }
 
-        if (full) {
-          for (final row in existingRows) {
-            if (!seenPaths.contains(row.path)) {
-              await (_db.delete(
-                _db.tracks,
-              )..where((t) => t.id.equals(row.id))).go();
-              removed++;
-            }
+        for (final row in existingRows) {
+          final present = seenPaths.contains(row.path);
+          if (!present && full && !row.isMissing) {
+            await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id)))
+                .write(const TracksCompanion(isMissing: Value(true)));
+            removed++;
+          } else if (present && row.isMissing) {
+            await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id)))
+                .write(const TracksCompanion(isMissing: Value(false)));
           }
         }
       });
@@ -271,9 +272,7 @@ class ScanService {
 
       await _setMeta(
         'last_scan_at',
-        stopwatch.elapsedMilliseconds + lastScan > 0
-            ? DateTime.now().millisecondsSinceEpoch.toString()
-            : '0',
+        DateTime.now().millisecondsSinceEpoch.toString(),
       );
       await _setMeta(
         'last_scan_summary',

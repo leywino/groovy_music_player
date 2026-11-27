@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -11,6 +11,10 @@ class ArtworkStore {
   ArtworkStore._(this.directory);
 
   final Directory directory;
+
+  @visibleForTesting
+  factory ArtworkStore.forTesting(Directory directory) =>
+      ArtworkStore._(directory);
 
   static Future<ArtworkStore> open() async {
     final base = await getApplicationSupportDirectory();

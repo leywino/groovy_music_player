@@ -69,7 +69,6 @@ class JustAudioEngine implements AudioEngine {
   @override
   bool get playing => _player.playing;
   @override
-  @override
   int? get androidSessionId => _player.androidAudioSessionId;
 
   @override
