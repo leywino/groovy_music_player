@@ -192,6 +192,13 @@ class LibraryRepository {
     ];
   }
 
+  Future<List<Track>> allTracks() async {
+    final rows = await (_db.select(
+      _db.tracks,
+    )..where((t) => t.isMissing.equals(false))).get();
+    return rows.map(Track.fromRow).toList();
+  }
+
   Stream<List<Album>> watchAlbums({String? artistKey}) {
     final artistFilter = artistKey == null ? '' : 'AND artist_key = ?';
     return _db

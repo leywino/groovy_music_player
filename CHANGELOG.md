@@ -21,7 +21,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Sora/Inter design system with light/dark/system themes and six accents.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
-- Unit, repository, scan, media-session and widget tests (48 tests).
+- M3U/M3U8 playlist import and export with path and unique-filename matching.
+- Unit, repository, scan, media-session and widget tests (51 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed

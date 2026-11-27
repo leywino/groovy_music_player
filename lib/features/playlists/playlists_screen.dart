@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:math';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,7 @@ import '../../app/providers.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
+import '../../domain/m3u.dart';
 import '../../domain/models.dart';
 import '../library/tracks_screen.dart';
 import '../player/track_actions.dart';
@@ -21,6 +24,11 @@ class PlaylistsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Playlists'),
         actions: [
+          IconButton(
+            tooltip: 'Import playlist',
+            onPressed: () => _importPlaylist(context, ref),
+            icon: const Icon(Icons.file_download_outlined),
+          ),
           IconButton(
             tooltip: 'New smart playlist',
             onPressed: () async {
@@ -100,6 +108,55 @@ class PlaylistsScreen extends ConsumerWidget {
       await Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => PlaylistDetailScreen(playlistId: id)),
       );
+    }
+  }
+
+  static Future<void> _importPlaylist(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['m3u', 'm3u8'],
+    );
+    if (files.isEmpty) return;
+    try {
+      final file = files.first;
+      final text = utf8.decode(await file.readAsBytes(), allowMalformed: true);
+      final entries = parseM3u(text);
+      final library = await ref.read(libraryRepositoryProvider).allTracks();
+      final ids = resolveM3uTrackIds(entries, library);
+      if (!context.mounted) return;
+      if (ids.isEmpty) {
+        showGroovySnackBar(
+          context,
+          entries.isEmpty
+              ? 'That playlist contains no track paths'
+              : 'No tracks from that playlist are in your library',
+        );
+        return;
+      }
+      final fallback = file.name.replaceFirst(
+        RegExp(r'\.m3u8?$', caseSensitive: false),
+        '',
+      );
+      final repo = ref.read(playlistRepositoryProvider);
+      final id = await repo.create(
+        name: fallback.trim().isEmpty ? 'Imported playlist' : fallback.trim(),
+      );
+      await repo.addTracks(id, ids);
+      if (!context.mounted) return;
+      showGroovySnackBar(
+        context,
+        'Imported ${ids.length} of ${entries.length} tracks',
+      );
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => PlaylistDetailScreen(playlistId: id)),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        showGroovySnackBar(context, 'Could not read that playlist file');
+      }
     }
   }
 }
@@ -252,6 +309,36 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
     }
   }
 
+  Future<void> _exportPlaylist(Playlist playlist) async {
+    final tracks = playlist.isSmart
+        ? (_smartTracks ??
+              await ref
+                  .read(libraryRepositoryProvider)
+                  .smartPlaylist(playlist.rules ?? SmartRules.empty))
+        : await ref.read(playlistRepositoryProvider).tracks(playlist.id);
+    if (!mounted) return;
+    if (tracks.isEmpty) {
+      showGroovySnackBar(context, 'There are no tracks to export');
+      return;
+    }
+    final safeName = playlist.name
+        .replaceAll(RegExp(r'[\\/:*?"<>|]'), '-')
+        .trim();
+    try {
+      final uri = await FilePicker.saveFile(
+        fileName: '${safeName.isEmpty ? 'playlist' : safeName}.m3u8',
+        bytes: utf8.encode(encodeM3u(tracks)),
+        mimeType: 'audio/x-mpegurl',
+        dialogTitle: 'Export playlist',
+      );
+      if (uri != null && mounted) {
+        showGroovySnackBar(context, 'Playlist exported');
+      }
+    } catch (_) {
+      if (mounted) showGroovySnackBar(context, 'Could not export playlist');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(playlistRepositoryProvider);
@@ -302,6 +389,11 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
                   onPressed: () => _showAddTracks(context, playlist),
                   icon: const Icon(Icons.add_rounded),
                 ),
+              IconButton(
+                tooltip: 'Export playlist',
+                onPressed: () => _exportPlaylist(playlist),
+                icon: const Icon(Icons.ios_share_rounded),
+              ),
             ],
           ),
           body: playlist.isSmart ? _smartBody(playlist) : _normalBody(playlist),

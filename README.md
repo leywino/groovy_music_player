@@ -14,7 +14,8 @@ your listening history — entirely on your device.
 - **Artwork-first interface**: immersive Now Playing, palette-derived backgrounds,
   shared artwork transitions, mini player and queue.
 - **Smart organization**: albums, artists, genres, folders, favorites, recently
-  added/played, most played, static and rule-based smart playlists.
+  added/played, most played, static and rule-based smart playlists, plus M3U
+  playlist import and export.
 - **Real audio features**: Android equalizer, bass boost, virtualizer, ReplayGain,
   playback speed, sleep timer, fade transitions and gapless queue playback.
 - **Listening insights** built from local playback history, with a clear-history
