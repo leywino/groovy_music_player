@@ -31,6 +31,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Cancelled library scans no longer advance the incremental scan watermark.
 - Search typo tolerance now matches common misspellings without false positives.
 - R8 release builds no longer fail on optional Play Core references.
+- Audio focus and the iOS audio session category are configured explicitly
+  through `audio_session` during startup.
 
 ### Changed
 

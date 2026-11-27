@@ -103,7 +103,9 @@ physical Android device (pending).
 - [x] Android release APK builds with R8 and debug-signing fallback.
 - [ ] Android release signing with a real keystore (credentials not present).
 - [ ] iOS build on macOS/Xcode (`Unverified`).
-- [ ] Physical-device playback, notification, headphone and Bluetooth tests.
+- [ ] Physical-device playback, notification, headphone and Bluetooth tests
+  (blocked locally: the Android emulator crashes before boot on this host, so no
+  runtime session has been possible).
 - [x] Documentation synchronized with implementation.
 - [x] CI workflow for analyze/tests/Android build and iOS compile job.
 - [ ] Store metadata, screenshots and final release packaging.
@@ -111,6 +113,9 @@ physical Android device (pending).
 ## Known limitations
 
 - iOS cannot be built or exercised on Linux. No claim of device verification.
+- Runtime Android verification was attempted with the SDK emulator, but the
+  host's emulator/gfxstream stack crashed before Android finished booting. The
+  APK installs and launches are therefore not yet verified on a device.
 - True crossfade and iOS equalizer are not offered; the UI states this.
 - Metadata editing availability varies by container format and parser support.
 - The app icon set was generated from the brand logo; store review assets are
