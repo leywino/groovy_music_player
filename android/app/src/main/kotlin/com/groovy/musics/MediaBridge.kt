@@ -59,7 +59,6 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             MediaStore.Audio.Media.TITLE,
             MediaStore.Audio.Media.ARTIST,
             MediaStore.Audio.Media.ALBUM,
-            MediaStore.Audio.Media.ALBUM_ARTIST,
             MediaStore.Audio.Media.GENRE,
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.TRACK,
@@ -71,8 +70,12 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             MediaStore.Audio.Media.DISPLAY_NAME,
             MediaStore.Audio.Media.MIME_TYPE,
             MediaStore.Audio.Media.ALBUM_ID,
-            MediaStore.Audio.Media.BITRATE,
         )
+        // Bitrate is only guaranteed as a MediaStore column from Android 11.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            projection.add(MediaStore.Audio.Media.BITRATE)
+        }
+        // Android 10 added scoped-storage relative paths.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             projection.add(MediaStore.Audio.Media.RELATIVE_PATH)
         }
@@ -95,8 +98,8 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
             val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
             val albumCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
-            val albumArtistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ARTIST)
-            val genreCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.GENRE)
+            val albumArtistCol = cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM_ARTIST)
+            val genreCol = cursor.getColumnIndex(MediaStore.Audio.Media.GENRE)
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val trackCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
             val yearCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.YEAR)
@@ -107,10 +110,13 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
             val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
             val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-            val bitrateCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.BITRATE)
+            val bitrateCol = cursor.getColumnIndex(MediaStore.Audio.Media.BITRATE)
             val relativeCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
             } else -1
+
+            fun stringAt(index: Int): String? =
+                if (index >= 0 && !cursor.isNull(index)) cursor.getString(index) else null
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
@@ -133,8 +139,8 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
                         "title" to cursor.getString(titleCol),
                         "artist" to cursor.getString(artistCol),
                         "album" to cursor.getString(albumCol),
-                        "albumArtist" to cursor.getString(albumArtistCol),
-                        "genre" to cursor.getString(genreCol),
+                        "albumArtist" to stringAt(albumArtistCol),
+                        "genre" to stringAt(genreCol),
                         "durationMs" to cursor.getLong(durationCol),
                         "trackNumber" to cursor.getInt(trackCol),
                         "year" to cursor.getInt(yearCol),
@@ -146,7 +152,9 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
                         "format" to (mime?.substringAfterLast('/') ?: ""),
                         "folderPath" to folder,
                         "albumId" to cursor.getLong(albumIdCol),
-                        "bitrate" to cursor.getInt(bitrateCol),
+                        "bitrate" to if (bitrateCol >= 0 && !cursor.isNull(bitrateCol)) {
+                            cursor.getInt(bitrateCol)
+                        } else 0,
                     )
                 )
             }
