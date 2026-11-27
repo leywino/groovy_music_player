@@ -100,7 +100,8 @@ physical Android device (pending).
 
 - [x] `dart format`, `flutter analyze`, full test suite.
 - [x] Android debug APK build.
-- [ ] Android release build/signing with real keystore (credentials not present).
+- [x] Android release APK builds with R8 and debug-signing fallback.
+- [ ] Android release signing with a real keystore (credentials not present).
 - [ ] iOS build on macOS/Xcode (`Unverified`).
 - [ ] Physical-device playback, notification, headphone and Bluetooth tests.
 - [x] Documentation synchronized with implementation.

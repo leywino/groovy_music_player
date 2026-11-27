@@ -21,8 +21,16 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Sora/Inter design system with light/dark/system themes and six accents.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
-- Unit, repository, scan and widget tests (40 tests).
+- Unit, repository, scan and widget tests (45 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
+
+### Fixed
+
+- Playback history now tracks manual skips, natural completion and five-second
+  progress checkpoints without duplicate records.
+- Cancelled library scans no longer advance the incremental scan watermark.
+- Search typo tolerance now matches common misspellings without false positives.
+- R8 release builds no longer fail on optional Play Core references.
 
 ### Changed
 
