@@ -181,7 +181,7 @@ class AppServices {
       fadeTransitions: settings.value.fadeTransitions,
       replayGain: settings.value.replayGain,
     );
-    playback.setSpeed(settings.value.speed);
+    await playback.setSpeed(settings.value.speed);
 
     final handler = await AudioService.init(
       builder: () => GroovyAudioHandler(
@@ -237,8 +237,11 @@ class AppServices {
 
   Future<bool> hasAudioPermission() async {
     if (!Platform.isAndroid) return true;
-    final status = await Permission.audio.status;
-    return status.isGranted || status.isLimited;
+    final audio = await Permission.audio.status;
+    if (audio.isGranted || audio.isLimited) return true;
+    // Android 12 and below expose audio through the storage permission.
+    final storage = await Permission.storage.status;
+    return storage.isGranted || storage.isLimited;
   }
 
   Future<bool> requestAudioPermission() async {

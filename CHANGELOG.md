@@ -38,6 +38,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   out-of-range index crash.
 - Removing the playing track resumes the next track from its start, and
   removing the final queue entry clears the persisted queue.
+- Library access checks now honor the storage permission on Android 12 and
+  below, so the first-launch scan is not blocked on older devices.
 - Rescans refresh ReplayGain values and lyrics from changed files.
 - The artwork Hero transition no longer reuses the Hero wrapper as its own
   flight shuttle.
