@@ -244,7 +244,14 @@ class AppServices {
   Future<bool> requestAudioPermission() async {
     if (!Platform.isAndroid) return true;
     final status = await Permission.audio.request();
-    if (status.isGranted || status.isLimited) return true;
+    if (status.isGranted || status.isLimited) {
+      // Android 13+ needs a separate grant before the playback notification
+      // can appear. A denial here does not block library access or playback.
+      if (await Permission.notification.isDenied) {
+        await Permission.notification.request();
+      }
+      return true;
+    }
     // Android 12 and below surface audio access through storage permission.
     final storage = await Permission.storage.request();
     return storage.isGranted;

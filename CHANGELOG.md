@@ -40,6 +40,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - The artwork Hero transition no longer reuses the Hero wrapper as its own
   flight shuttle.
 - Android no longer declares unused network or Bluetooth permissions.
+- Android 13+ now requests notification permission during library setup so
+  playback controls can appear.
 
 ### Changed
 
