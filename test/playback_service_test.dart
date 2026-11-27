@@ -96,6 +96,32 @@ void main() {
     expect(history.records.single.completed, isTrue);
   });
 
+  test(
+    'removing the playing track continues from the next track start',
+    () async {
+      await service.setQueue([testTrack(1), testTrack(2), testTrack(3)]);
+      engine.position = const Duration(seconds: 45);
+
+      await service.removeFromQueue(0);
+
+      expect(service.current?.id, 2);
+      expect(engine.lastInitialPosition, Duration.zero);
+      expect(engine.position, Duration.zero);
+    },
+  );
+
+  test('removing the last queue entry clears persisted state', () async {
+    await service.setQueue([testTrack(1)]);
+    expect(persistence.state, isNotNull);
+
+    await service.removeFromQueue(0);
+
+    expect(service.queue, isEmpty);
+    expect(service.current, isNull);
+    expect(service.snapshot.value.queueLength, 0);
+    expect(persistence.state, isNull);
+  });
+
   test('queue mutations keep the playing track stable', () async {
     await service.setQueue([
       testTrack(1),

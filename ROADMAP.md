@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 55 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 57 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -35,7 +35,7 @@ in this Linux environment.
       `audio_session`/`audio_service` configuration.
 - [x] Playback history lifecycle with completion/skip detection.
 - [x] Error surfacing in snapshot and player UI.
-- [x] Playback unit tests (14).
+- [x] Playback unit tests (16).
 
 **Acceptance:** lifecycle tests pass; APK builds; native session verified on a
 physical Android device (pending).

@@ -349,7 +349,7 @@ class PlaybackService {
     if (_queue.isEmpty) {
       await _closeHistory(completed: false, skipped: true);
       await _engine.stop();
-      _index = 0;
+      _index = -1;
       _emit();
       await _persist(force: true);
       return;
@@ -358,6 +358,8 @@ class PlaybackService {
     if (removingCurrent) {
       await _closeHistory(completed: false, skipped: true);
       _index = _index.clamp(0, _queue.length - 1);
+      await _rebuildKeepingPosition(position: Duration.zero);
+      return;
     }
     await _rebuildKeepingPosition();
   }
@@ -430,19 +432,19 @@ class PlaybackService {
     _emit();
   }
 
-  Future<void> _rebuildKeepingPosition() async {
+  Future<void> _rebuildKeepingPosition({Duration? position}) async {
     final track = current;
     if (track == null) {
       _emit();
       return;
     }
-    final position = _engine.position;
+    final target = position ?? _engine.position;
     final wasPlaying = _engine.playing;
     try {
       await _engine.load(
         _queue.map((t) => t.path).toList(),
         initialIndex: _index,
-        initialPosition: position,
+        initialPosition: target,
       );
       if (wasPlaying) await _engine.play();
       if (wasPlaying) await _ensureHistory();
@@ -637,7 +639,12 @@ class PlaybackService {
   }
 
   Future<void> _persist({bool force = false}) async {
-    if (_queue.isEmpty) return;
+    if (_queue.isEmpty) {
+      _persistTimer?.cancel();
+      _persistTimer = null;
+      await _persistence.clear();
+      return;
+    }
     if (!force) {
       _persistTimer ??= Timer(const Duration(seconds: 3), () {
         _persistTimer = null;

@@ -22,7 +22,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
 - M3U/M3U8 playlist import and export with path and unique-filename matching.
-- Unit, repository, scan, media-session and widget tests (55 tests).
+- Unit, repository, scan, media-session and widget tests (57 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed
@@ -36,6 +36,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   through `audio_session` during startup.
 - Clearing the queue now resets the media session without a stale queue or an
   out-of-range index crash.
+- Removing the playing track resumes the next track from its start, and
+  removing the final queue entry clears the persisted queue.
 - Rescans refresh ReplayGain values and lyrics from changed files.
 - The artwork Hero transition no longer reuses the Hero wrapper as its own
   flight shuttle.
