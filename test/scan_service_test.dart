@@ -149,6 +149,30 @@ void main() {
     expect(after.sizeBytes, 999);
   });
 
+  test(
+    'cancelled metadata pass does not advance the incremental watermark',
+    () async {
+      await scan.scan(full: true);
+      final before = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals('last_scan_at'))).getSingle();
+      source.tracks = [scanned('Alpha', modified: 9000), scanned('Beta')];
+
+      final report = await scan.scan(
+        full: false,
+        onProgress: (progress) {
+          if (progress.phase == ScanPhase.metadata) scan.cancel();
+        },
+      );
+
+      expect(report.cancelled, isTrue);
+      final after = await (db.select(
+        db.appMeta,
+      )..where((t) => t.key.equals('last_scan_at'))).getSingle();
+      expect(after.value, before.value);
+    },
+  );
+
   test('cancellation stops a scan and reports it', () async {
     source.tracks = [for (var i = 0; i < 40; i++) scanned('Track $i')];
     final report = await scan.scan(

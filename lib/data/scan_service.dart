@@ -240,18 +240,32 @@ class ScanService {
           }
         }
 
-        for (final row in existingRows) {
-          final present = seenPaths.contains(row.path);
-          if (!present && full && !row.isMissing) {
-            await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id)))
-                .write(const TracksCompanion(isMissing: Value(true)));
-            removed++;
-          } else if (present && row.isMissing) {
-            await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id)))
-                .write(const TracksCompanion(isMissing: Value(false)));
+        if (!_cancelled) {
+          for (final row in existingRows) {
+            final present = seenPaths.contains(row.path);
+            if (!present && full && !row.isMissing) {
+              await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id)))
+                  .write(const TracksCompanion(isMissing: Value(true)));
+              removed++;
+            } else if (present && row.isMissing) {
+              await (_db.update(_db.tracks)..where((t) => t.id.equals(row.id)))
+                  .write(const TracksCompanion(isMissing: Value(false)));
+            }
           }
         }
       });
+
+      // A cancelled scan must not advance the incremental watermark, otherwise
+      // files skipped after cancellation would never be revisited.
+      if (_cancelled) {
+        return _cancelledReport(
+          stopwatch,
+          added,
+          updated,
+          removed,
+          artworkFound,
+        );
+      }
 
       // Point newly-indexed tracks at album artwork discovered in this run.
       for (final entry in artworkKeys.entries) {
