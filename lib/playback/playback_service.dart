@@ -44,6 +44,8 @@ class PlaybackService {
   int? _historyTrackId;
   bool _startingHistory = false;
   Duration _lastPosition = Duration.zero;
+  int _lastProgressSecond = -1;
+  bool _atEnd = false;
 
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
@@ -83,6 +85,7 @@ class PlaybackService {
       orElse: () => PlaybackRepeatMode.off,
     );
     _speed = (state['speed'] as num?)?.toDouble() ?? 1;
+    _atEnd = false;
     _queue = tracks;
     final originalIds =
         (state['original'] as List?)?.map((e) => '$e').toList() ?? ids;
@@ -139,6 +142,8 @@ class PlaybackService {
     _historyId = null;
     _historyTrackId = null;
     _lastPosition = initialPosition;
+    _lastProgressSecond = -1;
+    _atEnd = false;
     try {
       await _engine.load(
         _queue.map((t) => t.path).toList(),
@@ -171,6 +176,10 @@ class PlaybackService {
 
   Future<void> play() async {
     if (_queue.isEmpty) return;
+    if (_atEnd) {
+      _atEnd = false;
+      await _engine.seekTo(Duration.zero);
+    }
     await _ensureHistory();
     _fadeFactor = _fade ? 0 : 1;
     await _applyVolume();
@@ -199,6 +208,7 @@ class PlaybackService {
   }
 
   Future<void> seek(Duration position) async {
+    _atEnd = false;
     _lastPosition = position;
     await _engine.seekTo(position);
     _emit();
@@ -206,8 +216,10 @@ class PlaybackService {
 
   Future<void> seekToIndex(int index) async {
     if (index < 0 || index >= _queue.length) return;
+    _atEnd = false;
     await _engine.seekToIndex(index);
     if (!_engine.playing) await _engine.play();
+    if (_engine.playing) await _ensureHistory();
     _emit();
   }
 
@@ -217,15 +229,19 @@ class PlaybackService {
       completed: false,
       skipped: _lastPosition < (current?.duration ?? Duration.zero) ~/ 2,
     );
+    _atEnd = false;
     if (_index < _queue.length - 1) {
       _index++;
       await _engine.seekToIndex(_index);
       if (!_engine.playing) await _engine.play();
+      if (_engine.playing) await _ensureHistory();
     } else if (_repeat == PlaybackRepeatMode.all) {
       _index = 0;
       await _engine.seekToIndex(0);
       if (!_engine.playing) await _engine.play();
+      if (_engine.playing) await _ensureHistory();
     } else {
+      _atEnd = true;
       await _engine.pause();
       _emit();
       await _persist(force: true);
@@ -238,7 +254,8 @@ class PlaybackService {
       await seek(Duration.zero);
       return;
     }
-    await _closeHistory(completed: false, skipped: false);
+    await _closeHistory(completed: false, skipped: true);
+    _atEnd = false;
     if (_index > 0) {
       _index--;
     } else if (_repeat == PlaybackRepeatMode.all) {
@@ -246,6 +263,7 @@ class PlaybackService {
     }
     await _engine.seekToIndex(_index);
     if (!_engine.playing) await _engine.play();
+    if (_engine.playing) await _ensureHistory();
   }
 
   Future<void> toggleShuffle() async {
@@ -424,6 +442,7 @@ class PlaybackService {
         initialPosition: position,
       );
       if (wasPlaying) await _engine.play();
+      if (wasPlaying) await _ensureHistory();
     } catch (e) {
       _onError(e);
     }
@@ -435,20 +454,26 @@ class PlaybackService {
     if (index == _index) return;
     final previous = current;
     if (_historyId != null && previous != null) {
-      final played = _engine.position;
+      final played = _lastPosition;
+      final completed =
+          previous.duration > Duration.zero &&
+          played >= previous.duration - const Duration(seconds: 1);
       unawaited(
         _history?.finish(
           _historyId!,
           msPlayed: played.inMilliseconds,
-          completed: false,
-          skipped: false,
+          completed: completed,
+          skipped: !completed,
           trackId: _historyTrackId,
         ),
       );
       _historyId = null;
+      _historyTrackId = null;
     }
     _index = index;
+    _atEnd = false;
     _lastPosition = Duration.zero;
+    _lastProgressSecond = -1;
     if (_engine.playing) unawaited(_ensureHistory());
     unawaited(_applyVolume());
     _emit();
@@ -459,7 +484,8 @@ class PlaybackService {
     _lastPosition = position;
     final snap = snapshot.value;
     snapshot.value = snap.copyWith(position: position);
-    if (_engine.playing && position.inSeconds % 5 == 0) {
+    if (_engine.playing && position.inSeconds >= _lastProgressSecond + 5) {
+      _lastProgressSecond = position.inSeconds;
       unawaited(_saveProgress());
     }
   }
@@ -502,6 +528,7 @@ class PlaybackService {
           await _engine.play();
           await _ensureHistory();
         case PlaybackRepeatMode.off:
+          _atEnd = true;
           await _engine.pause();
           _emit();
           await _persist(force: true);
@@ -521,10 +548,14 @@ class PlaybackService {
     if (history == null || track == null || _startingHistory) return;
     if (_historyId != null && _historyTrackId == track.id) return;
     _startingHistory = true;
-    final id = await history.recordStart(track.id);
-    _historyId = id;
-    _historyTrackId = track.id;
-    _startingHistory = false;
+    try {
+      final id = await history.recordStart(track.id);
+      _historyId = id;
+      _historyTrackId = track.id;
+      _lastProgressSecond = _engine.position.inSeconds;
+    } finally {
+      _startingHistory = false;
+    }
   }
 
   Future<void> _closeHistory({

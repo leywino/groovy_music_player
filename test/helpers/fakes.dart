@@ -155,6 +155,11 @@ class FakeAudioEngine implements AudioEngine {
 
   void complete() => _processing.add(ProcessingState.completed);
 
+  void emitPosition(Duration value) {
+    position = value;
+    _position.add(value);
+  }
+
   @override
   Future<void> dispose() async {
     // Broadcast controllers can wait on their listeners' event-loop delivery;

@@ -170,6 +170,64 @@ void main() {
     expect(engine.lastInitialIndex, 2);
   });
 
+  test('manual next records the new track in history', () async {
+    await service.setQueue([testTrack(1), testTrack(2)]);
+    expect(history.records, hasLength(1));
+
+    await service.next();
+
+    expect(service.current?.id, 2);
+    expect(history.records, hasLength(2));
+    expect(history.records.last.trackId, 2);
+    expect(history.records.first.skipped, isTrue);
+  });
+
+  test('natural track advance marks the previous track completed', () async {
+    await service.setQueue([testTrack(1), testTrack(2)]);
+    engine.emitPosition(const Duration(minutes: 2, seconds: 59));
+
+    engine.seekToIndex(1);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(history.records.first.completed, isTrue);
+    expect(history.records.first.skipped, isFalse);
+    expect(service.current?.id, 2);
+  });
+
+  test('progress writes are throttled to five-second intervals', () async {
+    await service.setQueue([testTrack(1)]);
+    expect(history.records.single.progress, isEmpty);
+
+    for (var i = 0; i < 10; i++) {
+      engine.emitPosition(Duration(milliseconds: 5000 + i * 100));
+    }
+    await Future<void>.delayed(Duration.zero);
+    expect(history.records.single.progress, hasLength(1));
+
+    engine.emitPosition(const Duration(seconds: 6));
+    await Future<void>.delayed(Duration.zero);
+    expect(history.records.single.progress, hasLength(1));
+
+    engine.emitPosition(const Duration(seconds: 10));
+    await Future<void>.delayed(Duration.zero);
+    expect(history.records.single.progress, hasLength(2));
+  });
+
+  test('play after the queue ends restarts from the beginning', () async {
+    await service.setQueue([testTrack(1)], autoPlay: false);
+    engine.position = const Duration(minutes: 3);
+    await service.play();
+    await service.setRepeat(PlaybackRepeatMode.off);
+    engine.complete();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(engine.playing, isFalse);
+    await service.play();
+
+    expect(engine.playing, isTrue);
+    expect(engine.position, Duration.zero);
+  });
+
   test('empty queue ignores play and next', () async {
     await service.play();
     await service.next();
