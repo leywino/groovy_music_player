@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
@@ -145,6 +146,8 @@ class AppServices {
 
   static Future<AppServices> bootstrap() async {
     final prefs = await SharedPreferences.getInstance();
+    final audioSession = await AudioSession.instance;
+    await audioSession.configure(AudioSessionConfiguration.music());
     final settings = SettingsController(prefs);
     final db = await GroovyDatabase.open();
     final artwork = await ArtworkStore.open();
