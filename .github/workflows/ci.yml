@@ -29,6 +29,26 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+  golden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.0
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Verify golden baselines
+        run: flutter test test/golden
+      - name: Upload visual diffs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: test/failures
+          if-no-files-found: ignore
+
   android:
     runs-on: ubuntu-latest
     needs: analyze-and-test
