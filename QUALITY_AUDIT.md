@@ -8,7 +8,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 105 passing (62 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 31 golden) |
+| `flutter test` | 107 passing (62 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 33 golden) |
 | `flutter test test/golden` | 30 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
@@ -26,7 +26,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 - Database access is reactive and indexed; no full-library loads for lists.
 - Search keeps exact matches when fuzzy typo fallback adds results, including
   matches outside the fuzzy projection.
-- Design tokens exist for colour, spacing, typography and motion, and 31 golden
+- Design tokens exist for colour, spacing, typography and motion, and 33 golden
   baselines cover screens, states, themes, text scaling and a tablet layout.
 - All screens have empty/error/loading treatment, and the equalizer reports
   platform limits instead of faking availability.
@@ -73,7 +73,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 - Lyrics for embedded plain text and LRC with active-line highlighting,
   auto-follow and tap-to-seek.
 - Five-star ratings settable from track actions and shown in track information.
-- Deterministic golden harness, 31 reviewed baselines and reusable fixtures.
+- Deterministic golden harness, 33 reviewed baselines and reusable fixtures.
 - Home, library and tablet layout overflows and text-scaling defects.
 - Album/artist track numbering and artwork-style preview correctness.
 - All-time listening insight chart and monthly aggregation.

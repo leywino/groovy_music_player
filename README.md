@@ -67,7 +67,7 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 
 ## Verification status
 
-105 automated tests, analysis, debug and release builds pass on Linux. Runtime device
+107 automated tests, analysis, debug and release builds pass on Linux. Runtime device
 testing remains outstanding: the Android emulator crashes before boot on this
 host, and iOS configuration cannot be built or device-tested here. See
 ROADMAP.md for the remaining release checks.

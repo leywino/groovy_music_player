@@ -148,4 +148,24 @@ void main() {
     await expectGolden(tester, 'now_playing_no_artwork');
     await closeGolden(tester);
   });
+
+  testWidgets('now playing compact height', (tester) async {
+    await setViewport(tester, size: const Size(360, 640), pixelRatio: 1);
+    final harness = await rich(tester);
+    await tester.pumpWidget(goldenApp(harness, const NowPlayingScreen()));
+    await settleGolden(tester);
+    await expectGolden(tester, 'now_playing_compact');
+    await closeGolden(tester);
+  });
+
+  testWidgets('queue sheet compact height', (tester) async {
+    await setViewport(tester, size: const Size(360, 640), pixelRatio: 1);
+    final harness = await rich(tester);
+    await tester.pumpWidget(goldenApp(harness, const NowPlayingScreen()));
+    await settleGolden(tester);
+    await tester.tap(find.byIcon(Icons.queue_music_rounded));
+    await settleGolden(tester);
+    await expectGolden(tester, 'queue_compact');
+    await closeGolden(tester);
+  });
 }

@@ -4,7 +4,7 @@ Last review: 2026-11-28. Branch `rebuild/music-player`.
 
 ## Evidence
 
-Thirty-one golden baselines were rendered and inspected through labelled contact
+Thirty-three golden baselines were rendered and inspected through labelled contact
 sheets at phone and tablet sizes. Reviewed screens:
 
 - Onboarding, home (dark, light, 1.3× text), library, songs, albums, artists.

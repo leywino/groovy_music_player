@@ -101,9 +101,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       Expanded(
                         child: LayoutBuilder(
                           builder: (context, constraints) {
+                            final artFraction = constraints.maxHeight < 660
+                                ? 0.38
+                                : 0.48;
                             final artSize = math.min(
                               constraints.maxWidth - 64,
-                              math.min(380.0, constraints.maxHeight * 0.48),
+                              math.min(
+                                380.0,
+                                constraints.maxHeight * artFraction,
+                              ),
                             );
                             return SingleChildScrollView(
                               physics: const ClampingScrollPhysics(),
