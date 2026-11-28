@@ -418,93 +418,158 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
 
   Widget _normalBody(Playlist playlist) {
     final repo = ref.watch(playlistRepositoryProvider);
-    return StreamBuilder<List<Track>>(
-      stream: repo.watchTracks(playlist.id),
-      builder: (context, snapshot) {
-        final tracks = snapshot.data ?? const <Track>[];
-        if (tracks.isEmpty) {
-          return EmptyState(
-            icon: Icons.music_note_rounded,
-            title: 'This playlist is empty',
-            message: 'Add songs to start building this collection.',
-            action: FilledButton.icon(
-              onPressed: () => _showAddTracks(context, playlist),
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Add songs'),
-            ),
-          );
-        }
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${tracks.length} tracks · ${formatTotalDuration(tracks.fold<Duration>(Duration.zero, (s, t) => s + t.duration))}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
+    return StreamBuilder<int>(
+      stream: repo.watchMissingCount(playlist.id),
+      builder: (context, missingSnapshot) {
+        final missing = missingSnapshot.data ?? 0;
+        return StreamBuilder<List<Track>>(
+          stream: repo.watchTracks(playlist.id),
+          builder: (context, snapshot) {
+            final tracks = snapshot.data ?? const <Track>[];
+            if (tracks.isEmpty && missing == 0) {
+              return EmptyState(
+                icon: Icons.music_note_rounded,
+                title: 'This playlist is empty',
+                message: 'Add songs to start building this collection.',
+                action: FilledButton.icon(
+                  onPressed: () => _showAddTracks(context, playlist),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Add songs'),
+                ),
+              );
+            }
+            if (tracks.isEmpty) {
+              return EmptyState(
+                icon: Icons.folder_off_rounded,
+                title: plural(missing, 'unavailable track'),
+                message: 'The files were moved or deleted. Remove the stale entries to clean up this playlist.',
+                action: FilledButton.icon(
+                  onPressed: () => _removeMissing(playlist),
+                  icon: const Icon(Icons.cleaning_services_rounded),
+                  label: const Text('Remove unavailable'),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                if (missing > 0) _missingBanner(playlist, missing),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${tracks.length} tracks · ${formatTotalDuration(tracks.fold<Duration>(Duration.zero, (s, t) => s + t.duration))}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      IconButton.filled(
+                        tooltip: 'Play',
+                        onPressed: () =>
+                            ref.read(playbackProvider).setQueue(tracks),
+                        icon: const Icon(Icons.play_arrow_rounded),
+                      ),
+                      const SizedBox(width: 6),
+                      IconButton(
+                        tooltip: 'Shuffle',
+                        onPressed: () async {
+                          final service = ref.read(playbackProvider);
+                          if (!service.shuffle) await service.toggleShuffle();
+                          await service.setQueue(
+                            tracks,
+                            startIndex: Random().nextInt(tracks.length),
+                          );
+                        },
+                        icon: const Icon(Icons.shuffle_rounded),
+                      ),
+                    ],
                   ),
-                  IconButton.filled(
-                    tooltip: 'Play',
-                    onPressed: () =>
-                        ref.read(playbackProvider).setQueue(tracks),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                  ),
-                  const SizedBox(width: 6),
-                  IconButton(
-                    tooltip: 'Shuffle',
-                    onPressed: () async {
-                      final service = ref.read(playbackProvider);
-                      if (!service.shuffle) await service.toggleShuffle();
-                      await service.setQueue(
-                        tracks,
-                        startIndex: Random().nextInt(tracks.length),
+                ),
+                Expanded(
+                  child: ReorderableListView.builder(
+                    padding: const EdgeInsets.only(bottom: 32),
+                    buildDefaultDragHandles: false,
+                    itemCount: tracks.length,
+                    onReorderItem: (oldIndex, newIndex) {
+                      final ids = tracks.map((t) => t.id).toList();
+                      final moving = ids.removeAt(oldIndex);
+                      ids.insert(newIndex, moving);
+                      repo.reorderByTrackIds(playlist.id, ids);
+                    },
+                    itemBuilder: (context, i) {
+                      final track = tracks[i];
+                      return Material(
+                        key: ValueKey(track.id),
+                        color: Colors.transparent,
+                        child: TrackTile(
+                          track: track,
+                          subtitle: track.displayArtist,
+                          onTap: () => ref
+                              .read(playbackProvider)
+                              .playTrack(track, context: tracks, startIndex: i),
+                          onMore: () => showTrackActions(
+                            context,
+                            ref,
+                            track,
+                            contextTracks: tracks,
+                            index: i,
+                          ),
+                        ),
                       );
                     },
-                    icon: const Icon(Icons.shuffle_rounded),
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ReorderableListView.builder(
-                padding: const EdgeInsets.only(bottom: 32),
-                buildDefaultDragHandles: false,
-                itemCount: tracks.length,
-                onReorderItem: (oldIndex, newIndex) {
-                  final ids = tracks.map((t) => t.id).toList();
-                  final moving = ids.removeAt(oldIndex);
-                  ids.insert(newIndex, moving);
-                  repo.reorderByTrackIds(playlist.id, ids);
-                },
-                itemBuilder: (context, i) {
-                  final track = tracks[i];
-                  return Material(
-                    key: ValueKey(track.id),
-                    color: Colors.transparent,
-                    child: TrackTile(
-                      track: track,
-                      subtitle: track.displayArtist,
-                      onTap: () => ref
-                          .read(playbackProvider)
-                          .playTrack(track, context: tracks, startIndex: i),
-                      onMore: () => showTrackActions(
-                        context,
-                        ref,
-                        track,
-                        contextTracks: tracks,
-                        index: i,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+                ),
+              ],
+            );
+          },
         );
       },
+    );
+  }
+
+  Widget _missingBanner(Playlist playlist, int missing) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+      padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.folder_off_rounded,
+            size: 20,
+            color: Theme.of(context).colorScheme.onErrorContainer,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              plural(missing, 'unavailable track'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onErrorContainer,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => _removeMissing(playlist),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _removeMissing(Playlist playlist) async {
+    final removed = await ref
+        .read(playlistRepositoryProvider)
+        .removeMissing(playlist.id);
+    if (!mounted) return;
+    showGroovySnackBar(
+      context,
+      removed == 0
+          ? 'No unavailable tracks'
+          : 'Removed $removed unavailable ${plural(removed, 'track')}',
     );
   }
 

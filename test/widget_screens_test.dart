@@ -7,6 +7,7 @@ import 'package:groovy_music_player/features/library/album_detail_screen.dart';
 import 'package:groovy_music_player/features/library/artist_detail_screen.dart';
 import 'package:groovy_music_player/features/library/tracks_screen.dart';
 import 'package:groovy_music_player/features/player/queue_sheet.dart';
+import 'package:groovy_music_player/features/playlists/playlists_screen.dart';
 import 'package:groovy_music_player/features/search/search_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -106,6 +107,36 @@ void main() {
     await settle(tester);
 
     expect(find.text('Aurora'), findsOneWidget);
+
+    await close(tester);
+  });
+
+  testWidgets('playlist reports and removes unavailable tracks', (
+    tester,
+  ) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    final trackId = await harness.seedTrack(title: 'Gone');
+    await harness.markMissing(trackId);
+    final playlistId = await harness.services.playlists.create(name: 'Stale');
+    await harness.services.playlists.addTracks(playlistId, [trackId]);
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: PlaylistDetailScreen(playlistId: playlistId),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    expect(find.text('1 unavailable track'), findsOneWidget);
+    await tester.tap(find.text('Remove unavailable'));
+    await settle(tester);
+
+    expect(find.text('This playlist is empty'), findsOneWidget);
+    expect((await harness.services.playlists.byId(playlistId))?.trackCount, 0);
 
     await close(tester);
   });

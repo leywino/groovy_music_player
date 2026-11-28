@@ -193,6 +193,20 @@ void main() {
       expect(await playlists.byId(id), isNull);
     });
 
+    test('reports and removes unavailable entries', () async {
+      final a = await insertTrack(db, title: 'A');
+      final b = await insertTrack(db, title: 'B', missing: true);
+      final id = await playlists.create(name: 'Mixed');
+      await playlists.addTracks(id, [a, b]);
+
+      expect(await playlists.watchMissingCount(id).first, 1);
+      expect((await playlists.tracks(id)).map((t) => t.title), ['A']);
+
+      expect(await playlists.removeMissing(id), 1);
+      expect(await playlists.watchMissingCount(id).first, 0);
+      expect((await playlists.byId(id))?.trackCount, 1);
+    });
+
     test('smart playlist persists rules', () async {
       final id = await playlists.create(
         name: 'Favorites',

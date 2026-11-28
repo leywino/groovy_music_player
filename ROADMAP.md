@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 108 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 110 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -56,6 +56,8 @@ physical Android device (pending).
 - [x] Songs, albums, artists, genres, folders.
 - [x] Static and smart playlists, favorites, queue management.
 - [x] M3U/M3U8 playlist import and export.
+- [x] Playlist recovery for unavailable tracks, including M3U imports with
+      missing files.
 - [x] Recently added/played, most played.
 - [x] Search with history and filters.
 - [x] Playback history and statistics.

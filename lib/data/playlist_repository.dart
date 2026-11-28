@@ -223,6 +223,44 @@ class PlaylistRepository {
     return rows.map((row) => Track.fromRow(_toRow(row))).toList();
   }
 
+  /// Number of playlist entries whose files are currently unavailable.
+  Stream<int> watchMissingCount(int playlistId) {
+    return _db
+        .customSelect(
+          '''
+      SELECT COUNT(*) AS n FROM playlist_items i
+      JOIN tracks t ON t.id = i.track_id
+      WHERE i.playlist_id = ? AND t.is_missing = 1
+      ''',
+          variables: [Variable<int>(playlistId)],
+          readsFrom: {_db.playlistItems, _db.tracks},
+        )
+        .watchSingle()
+        .map((row) => row.read<int>('n'));
+  }
+
+  Future<int> removeMissing(int playlistId) async {
+    final missing = await _db
+        .customSelect(
+          '''
+      SELECT t.id AS id FROM playlist_items i
+      JOIN tracks t ON t.id = i.track_id
+      WHERE i.playlist_id = ? AND t.is_missing = 1
+      ''',
+          variables: [Variable<int>(playlistId)],
+          readsFrom: {_db.playlistItems, _db.tracks},
+        )
+        .get();
+    final ids = missing.map((row) => row.read<int>('id')).toList();
+    if (ids.isEmpty) return 0;
+    await (_db.delete(_db.playlistItems)
+          ..where((i) => i.playlistId.equals(playlistId) & i.trackId.isIn(ids)))
+        .go();
+    await _normalize(playlistId);
+    await _touch(playlistId);
+    return ids.length;
+  }
+
   TrackRow _toRow(QueryRow row) {
     return TrackRow(
       id: row.read<int>('id'),

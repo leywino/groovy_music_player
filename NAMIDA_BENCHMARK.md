@@ -68,7 +68,7 @@ Status vocabulary:
 | Local recommendations | "Smort"/Lost Memories | Missing | Medium | Both | Offline rediscovery queries |
 | Smart playlists | Yes | Complete and verified | — | Both | More fields |
 | Backup/restore | Local sync exists | Complete | High | Both | Versioned JSON export/import |
-| M3U import/export | Yes | Complete and verified | — | Both | — |
+| M3U import/export | Yes | Complete and verified | — | Both | Missing-file recovery in playlists |
 | Global selection | Yes | Partially implemented | Medium | Both | Cross-screen selection controller |
 | Swipe actions | Yes | Missing | Medium | Both | Dismissible queue/library rows |
 | Play next/add to queue | Yes | Complete and verified | — | Both | — |

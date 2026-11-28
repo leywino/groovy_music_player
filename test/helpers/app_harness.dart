@@ -152,6 +152,12 @@ class TestHarness {
         );
   }
 
+  Future<void> markMissing(int trackId) async {
+    await (db.update(db.tracks)..where((t) => t.id.equals(trackId))).write(
+      const TracksCompanion(isMissing: Value(true)),
+    );
+  }
+
   /// Places fixture artwork in the cache under [key].
   void seedArtwork(String key, List<int> bytes) {
     File('${temp.path}/$key.jpg').writeAsBytesSync(bytes);

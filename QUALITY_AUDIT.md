@@ -8,7 +8,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 108 passing (63 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 33 golden) |
+| `flutter test` | 110 passing (65 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 33 golden) |
 | `flutter test test/golden` | 33 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
@@ -49,7 +49,6 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 4. No bookmarks, waveform seekbar or offline rediscovery surface.
 5. Home sections cannot be reordered or hidden beyond two toggles.
 6. Queue supports one persisted session and cannot save or switch between named sessions.
-7. M3U import/export exists, but missing-track recovery is not exposed.
 
 ### Visual/accessibility
 
@@ -85,11 +84,13 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 - Folder index exclusions and `cover`/`folder`/`albumart`/`front` artwork
   fallback on Android MediaStore and iOS sandbox folders.
 - Swipe-to-remove on queue rows, covered by a widget test.
+- Playlists surface unavailable tracks with a one-tap removal action, including
+  entries imported from M3U files whose files no longer exist.
 - Device, performance and golden testing documentation.
 
 ## Remediation order
 
 1. Accessibility semantics and compact/landscape goldens.
-2. Queue swipe actions and saved sessions; missing M3U track recovery.
+2. Multiple named saved queue sessions.
 3. Cold-start and device performance budgets.
 4. Platform validation when a working device/macOS host is available.
