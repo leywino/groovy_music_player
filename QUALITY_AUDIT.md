@@ -8,7 +8,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 101 passing (58 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 31 golden) |
+| `flutter test` | 105 passing (62 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 31 golden) |
 | `flutter test test/golden` | 30 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
@@ -46,28 +46,27 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 
 ### Product
 
-4. No excluded-folder configuration and no folder artwork fallback.
-5. No bookmarks, waveform seekbar or offline rediscovery surface.
-6. Home sections cannot be reordered or hidden beyond two toggles.
-7. Queue lacks swipe-to-remove and does not survive a second saved session.
-8. M3U import/export exists, but missing-track recovery is not exposed.
+4. No bookmarks, waveform seekbar or offline rediscovery surface.
+5. Home sections cannot be reordered or hidden beyond two toggles.
+6. Queue lacks swipe-to-remove and does not survive a second saved session.
+7. M3U import/export exists, but missing-track recovery is not exposed.
 
 ### Visual/accessibility
 
-9. Semantics, contrast and focus-order regression coverage is absent; only
+8. Semantics, contrast and focus-order regression coverage is absent; only
    large-text rendering is covered by goldens.
-10. Mini-player and Now Playing have no compact-height golden coverage.
-11. Several icon-only controls rely on tooltips but not explicit semantic
+9. Mini-player and Now Playing have no compact-height golden coverage.
+10. Several icon-only controls rely on tooltips but not explicit semantic
     labels.
-12. Landscape/tablet layouts are untested; Now Playing is portrait-locked at
+11. Landscape/tablet layouts are untested; Now Playing is portrait-locked at
     the application level.
 
 ### Engineering
 
-13. No database migration tests because the schema is still v1.
-14. No measured cold-start, scan, scroll, memory or battery budgets on devices.
-15. CI runs goldens as a dedicated Linux job but cannot compare iOS rendering.
-16. Integration tests exist but have never run on a device.
+12. No database migration tests because the schema is still v1.
+13. No measured cold-start, scan, scroll, memory or battery budgets on devices.
+14. CI runs goldens as a dedicated Linux job but cannot compare iOS rendering.
+15. Integration tests exist but have never run on a device.
 
 ## Resolved since baseline
 
@@ -83,12 +82,13 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 - Unused package-rename dev dependency removed.
 - Versioned local backup/restore for settings, queue, stats, ratings, playlists
   and history, with merge-safe restore and tests.
+- Folder index exclusions and `cover`/`folder`/`albumart`/`front` artwork
+  fallback on Android MediaStore and iOS sandbox folders.
 - Device, performance and golden testing documentation.
 
 ## Remediation order
 
-1. Folder artwork and index exclusions.
-2. Accessibility semantics and compact/landscape goldens.
-3. Queue swipe actions and saved sessions; missing M3U track recovery.
-4. Cold-start and device performance budgets.
-5. Platform validation when a working device/macOS host is available.
+1. Accessibility semantics and compact/landscape goldens.
+2. Queue swipe actions and saved sessions; missing M3U track recovery.
+3. Cold-start and device performance budgets.
+4. Platform validation when a working device/macOS host is available.

@@ -2,6 +2,7 @@ package com.leywin.groovy
 
 import android.content.ContentUris
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.provider.MediaStore
@@ -35,6 +36,18 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
                 val size = (call.argument<Number>("size") ?: 1024).toInt()
                 Thread {
                     val bytes = if (uri == null) null else loadArtwork(uri, size)
+                    activity.runOnUiThread { result.success(bytes) }
+                }.start()
+            }
+            "loadFolderArtwork" -> {
+                val folder = call.argument<String>("folder")
+                val size = (call.argument<Number>("size") ?: 1024).toInt()
+                Thread {
+                    val bytes = if (folder.isNullOrBlank()) {
+                        null
+                    } else {
+                        loadFolderArtwork(folder, size)
+                    }
                     activity.runOnUiThread { result.success(bytes) }
                 }.start()
             }
@@ -160,6 +173,86 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             }
         }
         return out
+    }
+
+    /**
+     * Looks for conventional folder artwork (`cover.jpg`, `folder.jpg`, ...)
+     * next to the audio file. MediaStore only exposes this through the images
+     * collection on scoped storage, so match the directory instead of guessing
+     * a filesystem path.
+     */
+    private fun loadFolderArtwork(folder: String, requestedSize: Int): ByteArray? {
+        val normalized = folder.trimEnd('/')
+        if (normalized.isEmpty()) return null
+        val preferred = listOf("cover", "folder", "albumart", "front", "album", "artwork")
+        val projection = mutableListOf(
+            MediaStore.Images.Media._ID,
+            MediaStore.Images.Media.DISPLAY_NAME,
+        )
+        val relativeColumn: String? =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaStore.Images.Media.RELATIVE_PATH
+            } else {
+                null
+            }
+        if (relativeColumn != null) projection.add(relativeColumn)
+        val selection: String
+        val args: Array<String>
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            selection = "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?"
+            args = arrayOf("$normalized/%")
+        } else {
+            @Suppress("DEPRECATION")
+            selection = "${MediaStore.Images.Media.DATA} LIKE ?"
+            args = arrayOf("$normalized/%")
+        }
+        var bestId: Long? = null
+        var bestScore = Int.MAX_VALUE
+        try {
+            activity.contentResolver.query(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                projection.toTypedArray(),
+                selection,
+                args,
+                null,
+            )?.use { cursor ->
+                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                val nameCol = cursor.getColumnIndexOrThrow(
+                    MediaStore.Images.Media.DISPLAY_NAME
+                )
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(nameCol) ?: continue
+                    val stem = name.substringBeforeLast('.').trim().lowercase()
+                    val score = preferred.indexOf(stem)
+                    if (score >= 0 && score < bestScore) {
+                        bestScore = score
+                        bestId = cursor.getLong(idCol)
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            return null
+        }
+        val id = bestId ?: return null
+        val uri = ContentUris.withAppendedId(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            id,
+        )
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                activity.contentResolver.loadThumbnail(
+                    uri,
+                    Size(requestedSize, requestedSize),
+                    null,
+                ).toJpeg()
+            } else {
+                activity.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream)?.toJpeg()
+                }
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun loadArtwork(uriString: String, requestedSize: Int): ByteArray? {

@@ -282,6 +282,7 @@ void main() {
   testWidgets('library management', (tester) async {
     await setViewport(tester, size: phoneLarge);
     final harness = await rich(tester);
+    await harness.services.settings.excludeFolder('/music/Harbor');
     await tester.pumpWidget(
       goldenApp(harness, const LibraryManagementScreen()),
     );

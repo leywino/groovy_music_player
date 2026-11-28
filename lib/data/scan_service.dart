@@ -53,11 +53,31 @@ class ScanReport {
 }
 
 class ScanService {
-  ScanService(this._db, this._source, this._artwork);
+  ScanService(
+    this._db,
+    this._source,
+    this._artwork, {
+    List<String> Function()? excludedFolders,
+  }) : _excludedFolders = excludedFolders ?? (() => const []);
 
   final GroovyDatabase _db;
   final MediaSource _source;
   final ArtworkStore _artwork;
+  final List<String> Function() _excludedFolders;
+
+  bool _isExcluded(String folderPath) {
+    final folder = folderPath.replaceAll('\\', '/').toLowerCase();
+    for (final raw in _excludedFolders()) {
+      final excluded = raw
+          .trim()
+          .replaceAll('\\', '/')
+          .toLowerCase()
+          .replaceFirst(RegExp(r'/+$'), '');
+      if (excluded.isEmpty) continue;
+      if (folder == excluded || folder.startsWith('$excluded/')) return true;
+    }
+    return false;
+  }
 
   bool _cancelled = false;
   bool _running = false;
@@ -89,12 +109,12 @@ class ScanService {
       onProgress?.call(const ScanProgress(phase: ScanPhase.discovering));
       final lastScan = await _lastScanAt();
       final since = full || lastScan == 0 ? 0 : lastScan - 120000;
-      final discovered = await _source.scan(
+      final discovered = (await _source.scan(
         sinceMs: since,
         onProgress: (count) => onProgress?.call(
           ScanProgress(phase: ScanPhase.discovering, processed: count),
         ),
-      );
+      )).where((track) => !_isExcluded(track.folderPath)).toList();
 
       if (_cancelled) {
         return _cancelledReport(

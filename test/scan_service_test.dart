@@ -16,6 +16,7 @@ ScannedTrack scanned(
   int modified = 1000,
   int size = 512,
   double? replayGain,
+  String folder = '/music',
 }) => ScannedTrack(
   uri: 'file:///music/$name.mp3',
   filePath: '/music/$name.mp3',
@@ -31,7 +32,7 @@ ScannedTrack scanned(
   dateAddedMs: 1000,
   dateModifiedMs: modified,
   sizeBytes: size,
-  folderPath: '/music',
+  folderPath: folder,
   format: 'mp3',
   replayGainTrack: replayGain,
 );
@@ -188,6 +189,28 @@ void main() {
       expect(after.value, before.value);
     },
   );
+
+  test('excluded folders and their children are not indexed', () async {
+    var excluded = ['/music/private'];
+    final filtered = ScanService(
+      db,
+      source,
+      ArtworkStore.forTesting(temp),
+      excludedFolders: () => excluded,
+    );
+    source.tracks = [
+      scanned('Kept'),
+      scanned('Hidden', folder: '/music/private'),
+      scanned('Nested', folder: '/music/private/deep'),
+    ];
+
+    await filtered.scan(full: true);
+    expect((await library.watchTracks().first).map((t) => t.title), ['Kept']);
+
+    excluded = [];
+    await filtered.scan(full: true);
+    expect(await library.watchTracks().first, hasLength(3));
+  });
 
   test('cancellation stops a scan and reports it', () async {
     source.tracks = [for (var i = 0; i < 40; i++) scanned('Track $i')];

@@ -24,16 +24,16 @@ Status vocabulary:
 | Local audio indexing | Powerful taglib indexer | Complete and verified | — | Both | Maintain incremental scan tests |
 | Incremental scanning | Yes | Complete and verified | — | Both | — |
 | Scan cancellation safety | Not documented | Complete and verified | — | Both | — |
-| Folder library | Yes | Complete and verified | — | Both | Add folder exclusions |
-| Excluded folders | Yes | Missing | High | Both | Settings list + scan filtering |
+| Folder library | Yes | Complete and verified | — | Both | Index exclusions in library management |
+| Excluded folders | Yes | Complete and verified | — | Both | Settings-managed exclusions filter scans |
 | Artist separators | Configurable | Missing | Medium | Both | Tag splitting during index |
 | Genre separators | Configurable | Missing | Medium | Both | Tag splitting during index |
 | Duplicate prevention | Yes | Complete and verified | — | Both | — |
 | Minimum file size/duration | Yes | Missing | Low | Both | Index filters |
 | Missing/renamed file recovery | Partial | Complete and verified | — | Both | — |
 | Tag editing | Yes | Partially implemented | High | Both | Device verification; more formats |
-| Artwork extraction/cache | Yes | Complete and verified | — | Both | Folder artwork currently embedded-only |
-| External folder artwork | Yes | Missing | High | Both | `cover.jpg`/`folder.jpg` discovery |
+| Artwork extraction/cache | Yes | Complete and verified | — | Both | Embedded, MediaStore and folder fallback |
+| External folder artwork | Yes | Complete and verified | — | Both | `cover`/`folder`/`albumart`/`front` fallback |
 | Advanced sorting | Broad | Partially implemented | Medium | Both | Year, date added, rating, duration |
 | Typo-tolerant search | Yes | Complete and verified | — | Both | — |
 | Lyrics search | Yes | Missing | Low | Both | Index embedded lyrics |
@@ -91,13 +91,11 @@ Status vocabulary:
 
 1. **Reliability before parity.** Notification, lock-screen, interruption and
    restoration paths need device evidence before they can be called verified.
-2. **Folder artwork and exclusions** are the highest-value missing offline
-   library features; they use local data only.
-3. **Waveform, bookmarks and offline rediscovery** are valuable but follow the
+2. **Waveform, bookmarks and offline rediscovery** are valuable but follow the
    correctness and visual-testing work.
-4. True overlapping crossfade, pitch control and visualizers are engine-level
+3. True overlapping crossfade, pitch control and visualizers are engine-level
    projects. They are not exposed in the UI until implemented honestly.
-5. Streaming, video, accounts, cloud libraries and desktop features remain out
+4. Streaming, video, accounts, cloud libraries and desktop features remain out
    of scope by product definition.
 
 ## Implemented after this benchmark

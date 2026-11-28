@@ -33,7 +33,9 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Versioned local backup and restore: playlists, favourites, ratings, history,
   queue, settings and playback statistics export to JSON and merge on import
   without deleting current data.
-- Unit, repository, scan, media-session, widget and golden tests (101 tests).
+- Folder index exclusions managed from library management, and album artwork
+  fallback from `cover`/`folder`/`albumart`/`front` images on Android and iOS.
+- Unit, repository, scan, media-session, widget and golden tests (105 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed

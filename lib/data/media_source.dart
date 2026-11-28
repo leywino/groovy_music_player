@@ -182,7 +182,16 @@ class AndroidMediaSource implements MediaSource {
     } on PlatformException {
       // Some devices lack a thumbnail provider; fall back to embedded art.
     }
-    return null;
+    if (track.folderPath.isEmpty) return null;
+    try {
+      final bytes = await _channel.invokeMethod<Uint8List>(
+        'loadFolderArtwork',
+        {'folder': track.folderPath, 'size': 1024},
+      );
+      return bytes != null && bytes.isNotEmpty ? bytes : null;
+    } on PlatformException {
+      return null;
+    }
   }
 }
 
@@ -255,8 +264,51 @@ class DirectoryMediaSource implements MediaSource {
     return result;
   }
 
+  static const _artworkNames = {
+    'cover',
+    'folder',
+    'albumart',
+    'front',
+    'album',
+    'artwork',
+  };
+  static const _artworkExtensions = {'.jpg', '.jpeg', '.png', '.webp'};
+
   @override
-  Future<Uint8List?> artworkFor(ScannedTrack track) async => track.artworkBytes;
+  Future<Uint8List?> artworkFor(ScannedTrack track) async {
+    if (track.artworkBytes != null && track.artworkBytes!.isNotEmpty) {
+      return track.artworkBytes;
+    }
+    final folder = track.folderPath;
+    if (folder.isEmpty) return null;
+    try {
+      final entries = Directory(folder).listSync(followLinks: false);
+      final candidates = <File>[];
+      for (final entry in entries) {
+        if (entry is! File) continue;
+        final name = p.basenameWithoutExtension(entry.path).toLowerCase();
+        final extension = p.extension(entry.path).toLowerCase();
+        if (_artworkNames.contains(name) &&
+            _artworkExtensions.contains(extension)) {
+          candidates.add(entry);
+        }
+      }
+      if (candidates.isEmpty) return null;
+      candidates.sort(
+        (a, b) => _artworkNames
+            .toList()
+            .indexOf(p.basenameWithoutExtension(a.path).toLowerCase())
+            .compareTo(
+              _artworkNames.toList().indexOf(
+                p.basenameWithoutExtension(b.path).toLowerCase(),
+              ),
+            ),
+      );
+      return await candidates.first.readAsBytes();
+    } catch (_) {
+      return null;
+    }
+  }
 }
 
 class IsolateReader {

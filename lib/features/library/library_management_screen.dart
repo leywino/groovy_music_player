@@ -37,6 +37,68 @@ class _LibraryManagementScreenState
     setState(() => _key = UniqueKey());
   }
 
+  Future<void> _addExcludedFolder() async {
+    final services = ref.read(servicesProvider);
+    final folders = await services.library.watchFolders().first;
+    final excluded = services.settings.value.excludedFolders;
+    final choices = folders
+        .where((folder) => !excluded.contains(folder.path))
+        .toList();
+    if (!mounted) return;
+    if (choices.isEmpty) {
+      showGroovySnackBar(context, 'No folders available to exclude');
+      return;
+    }
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.6,
+        child: Column(
+          children: [
+            const SheetHeading(title: 'Exclude a folder'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Text(
+                'Tracks in this folder will be hidden on the next full scan. '
+                'Your audio files are never deleted.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: choices.length,
+                itemBuilder: (context, i) {
+                  final folder = choices[i];
+                  return ListTile(
+                    leading: const Icon(Icons.folder_outlined),
+                    title: Text(
+                      folder.path,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text('${folder.count} tracks'),
+                    onTap: () => Navigator.pop(context, folder.path),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected == null || !mounted) return;
+    await services.settings.excludeFolder(selected);
+    await _scan(true);
+  }
+
+  Future<void> _removeExcludedFolder(String path) async {
+    final services = ref.read(servicesProvider);
+    await services.settings.includeFolder(path);
+    await _scan(true);
+  }
+
   @override
   Widget build(BuildContext context) {
     final services = ref.watch(servicesProvider);
@@ -45,7 +107,7 @@ class _LibraryManagementScreenState
     return Scaffold(
       appBar: AppBar(title: const Text('Manage library')),
       body: AnimatedBuilder(
-        animation: services.scan,
+        animation: Listenable.merge([services.scan, services.settings]),
         builder: (context, _) {
           final scanning = services.scan.running;
           final progress = services.scan.progress;
@@ -318,6 +380,47 @@ class _LibraryManagementScreenState
                   );
                 },
               ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'EXCLUDED FOLDERS',
+                      style: _label(scheme, text),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: scanning ? null : _addExcludedFolder,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('Add'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (services.settings.value.excludedFolders.isEmpty)
+                Text(
+                  'No excluded folders. Excluded folders stay on disk but are '
+                  'hidden from the library.',
+                  style: text.bodySmall,
+                )
+              else
+                ...services.settings.value.excludedFolders.map(
+                  (path) => ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.folder_off_outlined),
+                    title: Text(
+                      path,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: TextButton(
+                      onPressed: scanning
+                          ? null
+                          : () => _removeExcludedFolder(path),
+                      child: const Text('Include'),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 24),
               Text('MISSING FILES', style: _label(scheme, text)),
               const SizedBox(height: 6),

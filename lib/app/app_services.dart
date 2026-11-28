@@ -169,7 +169,12 @@ class AppServices {
     final library = LibraryRepository(db);
     final playlists = PlaylistRepository(db);
     final history = HistoryRepository(db);
-    final scanner = ScanService(db, mediaSource, artwork);
+    final scanner = ScanService(
+      db,
+      mediaSource,
+      artwork,
+      excludedFolders: () => settings.value.excludedFolders,
+    );
     final scan = ScanController(scanner);
 
     final persistence = PrefsPlaybackPersistence(prefs);

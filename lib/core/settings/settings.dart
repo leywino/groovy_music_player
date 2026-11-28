@@ -21,6 +21,7 @@ class AppSettings {
     this.showInsights = true,
     this.hasOnboarded = false,
     this.lastImportAt,
+    this.excludedFolders = const [],
   });
 
   final ThemePreference theme;
@@ -34,6 +35,7 @@ class AppSettings {
   final bool showInsights;
   final bool hasOnboarded;
   final DateTime? lastImportAt;
+  final List<String> excludedFolders;
 
   Map<String, Object?> toJson() => {
     'theme': theme.name,
@@ -47,6 +49,7 @@ class AppSettings {
     'showInsights': showInsights,
     'onboarded': hasOnboarded,
     'lastImport': lastImportAt?.toIso8601String(),
+    'excludedFolders': excludedFolders,
   };
 
   static AppSettings fromJson(Map<String, Object?> map) {
@@ -74,6 +77,11 @@ class AppSettings {
       lastImportAt: map['lastImport'] == null
           ? null
           : DateTime.tryParse(map['lastImport'] as String),
+      excludedFolders:
+          (map['excludedFolders'] as List?)?.whereType<String>().toList(
+            growable: false,
+          ) ??
+          const [],
     );
   }
 
@@ -89,6 +97,7 @@ class AppSettings {
     bool? showInsights,
     bool? hasOnboarded,
     DateTime? lastImportAt,
+    List<String>? excludedFolders,
   }) => AppSettings(
     theme: theme ?? this.theme,
     accentIndex: accentIndex ?? this.accentIndex,
@@ -101,6 +110,7 @@ class AppSettings {
     showInsights: showInsights ?? this.showInsights,
     hasOnboarded: hasOnboarded ?? this.hasOnboarded,
     lastImportAt: lastImportAt ?? this.lastImportAt,
+    excludedFolders: excludedFolders ?? this.excludedFolders,
   );
 }
 
@@ -157,4 +167,22 @@ class SettingsController extends ChangeNotifier
       _update(_value.copyWith(hasOnboarded: true));
   Future<void> markImported() =>
       _update(_value.copyWith(lastImportAt: DateTime.now()));
+
+  Future<void> excludeFolder(String path) {
+    final folder = path.trim();
+    if (folder.isEmpty || _value.excludedFolders.contains(folder)) {
+      return Future.value();
+    }
+    return _update(
+      _value.copyWith(excludedFolders: [..._value.excludedFolders, folder]),
+    );
+  }
+
+  Future<void> includeFolder(String path) => _update(
+    _value.copyWith(
+      excludedFolders: _value.excludedFolders
+          .where((folder) => folder != path)
+          .toList(growable: false),
+    ),
+  );
 }
