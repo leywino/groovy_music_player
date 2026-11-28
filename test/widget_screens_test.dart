@@ -3,12 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:groovy_music_player/app/groovy_app.dart';
 import 'package:groovy_music_player/core/settings/settings.dart';
 import 'package:groovy_music_player/core/theme/app_theme.dart';
+import 'package:groovy_music_player/features/home/home_screen.dart';
 import 'package:groovy_music_player/features/library/album_detail_screen.dart';
 import 'package:groovy_music_player/features/library/artist_detail_screen.dart';
 import 'package:groovy_music_player/features/library/tracks_screen.dart';
 import 'package:groovy_music_player/features/player/queue_sheet.dart';
 import 'package:groovy_music_player/features/playlists/playlists_screen.dart';
 import 'package:groovy_music_player/features/search/search_screen.dart';
+import 'package:groovy_music_player/features/settings/home_sections_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers/app_harness.dart';
@@ -137,6 +139,89 @@ void main() {
 
     expect(find.text('This playlist is empty'), findsOneWidget);
     expect((await harness.services.playlists.byId(playlistId))?.trackCount, 0);
+
+    await close(tester);
+  });
+
+  testWidgets('home sections can be hidden and reordered', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 2000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(
+      title: 'Aurora',
+      artist: 'Nova',
+      album: 'Night',
+      favorite: true,
+    );
+    await harness.seedTrack(
+      title: 'Comet',
+      artist: 'Nova',
+      album: 'Night',
+      favorite: true,
+    );
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: ValueListenableBuilder<AppSettings>(
+            valueListenable: harness.services.settings,
+            builder: (_, _, _) => HomeScreen(now: DateTime(2024, 3, 2, 10)),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Recently added'), findsOneWidget);
+    expect(find.text('Favorites'), findsOneWidget);
+
+    await harness.services.settings.setHomeSectionHidden(
+      HomeSection.recentlyAdded,
+      true,
+    );
+    await settle(tester);
+    expect(find.text('Recently added'), findsNothing);
+
+    final reordered = [
+      HomeSection.favorites,
+      ...harness.services.settings.value.homeSections.where(
+        (section) => section != HomeSection.favorites,
+      ),
+    ];
+    await harness.services.settings.setHomeSections(reordered);
+    await settle(tester);
+    expect(
+      tester.getTopLeft(find.text('Favorites')).dy,
+      lessThan(tester.getTopLeft(find.text('Albums for you')).dy),
+    );
+
+    await close(tester);
+  });
+
+  testWidgets('home sections screen toggles visibility', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: const HomeSectionsScreen(),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Recently added'), findsOneWidget);
+
+    await tester.tap(find.byType(Switch).at(2));
+    await settle(tester);
+
+    expect(
+      harness.services.settings.value.hiddenHomeSections,
+      contains(HomeSection.recentlyAdded),
+    );
+    expect(find.text('Hidden'), findsOneWidget);
 
     await close(tester);
   });

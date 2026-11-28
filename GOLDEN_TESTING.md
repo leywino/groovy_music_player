@@ -55,14 +55,15 @@ risk-based variants are preferred.
 
 ## Coverage
 
-Current baselines (33):
+Current baselines (34):
 
 - Onboarding, home dark, home light compact, home at 1.3× text.
 - Library, songs, albums, artists, genres, folders, playlists.
 - Album detail, artist detail, Now Playing, Now Playing without artwork.
 - Queue sheet, lyrics, search results, search empty, insights, settings, theme.
 - Equalizer unavailable state, track info, metadata editor, management.
-- Smart playlist editor, tablet song list.
+- Smart playlist editor, home-section editor, tablet song list.
+- Compact-height Now Playing (360 × 640) and queue sheet.
 - Component track-tile states, empty/error/loading states, mini-player.
 - Compact 360×640 Now Playing and queue sheet layouts.
 

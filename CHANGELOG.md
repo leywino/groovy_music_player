@@ -40,7 +40,9 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Swipe-to-remove queue rows alongside the existing remove controls.
 - Named saved queue sessions with availability remapping and restore-position
   preservation.
-- Unit, repository, scan, media-session, widget and golden tests (113 tests).
+- Reorderable and hideable Home sections with a dedicated editor and persisted
+  ordering.
+- Unit, repository, scan, media-session, widget and golden tests (116 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed

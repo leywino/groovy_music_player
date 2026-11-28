@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/settings/settings.dart';
+import 'home_sections_screen.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/artwork_view.dart';
 
@@ -140,17 +141,14 @@ class ThemeScreen extends ConsumerWidget {
             value: value.reduceMotion,
             onChanged: settings.setReduceMotion,
           ),
-          SwitchListTile(
+          ListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Recently added on Home'),
-            value: value.showRecentlyAdded,
-            onChanged: settings.setShowRecentlyAdded,
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Listening insights on Home'),
-            value: value.showInsights,
-            onChanged: settings.setShowInsights,
+            title: const Text('Home sections'),
+            subtitle: const Text('Reorder or hide Home shelves'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const HomeSectionsScreen()),
+            ),
           ),
           const SizedBox(height: 24),
           Text(

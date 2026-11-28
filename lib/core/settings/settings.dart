@@ -8,6 +8,30 @@ enum ThemePreference { system, dark, light }
 
 enum ArtworkStyle { rounded, circle, square }
 
+enum HomeSection {
+  continueListening,
+  recentlyPlayed,
+  recentlyAdded,
+  albums,
+  artists,
+  favorites,
+  insights,
+}
+
+extension HomeSectionCopy on HomeSection {
+  String get label => switch (this) {
+    HomeSection.continueListening => 'Continue listening',
+    HomeSection.recentlyPlayed => 'Recently played',
+    HomeSection.recentlyAdded => 'Recently added',
+    HomeSection.albums => 'Albums for you',
+    HomeSection.artists => 'Artists in rotation',
+    HomeSection.favorites => 'Favorites',
+    HomeSection.insights => 'Listening insights',
+  };
+}
+
+const defaultHomeSections = HomeSection.values;
+
 class AppSettings {
   const AppSettings({
     this.theme = ThemePreference.dark,
@@ -17,8 +41,8 @@ class AppSettings {
     this.fadeTransitions = true,
     this.replayGain = false,
     this.speed = 1.0,
-    this.showRecentlyAdded = true,
-    this.showInsights = true,
+    this.homeSections = defaultHomeSections,
+    this.hiddenHomeSections = const {},
     this.hasOnboarded = false,
     this.lastImportAt,
     this.excludedFolders = const [],
@@ -31,8 +55,8 @@ class AppSettings {
   final bool fadeTransitions;
   final bool replayGain;
   final double speed;
-  final bool showRecentlyAdded;
-  final bool showInsights;
+  final List<HomeSection> homeSections;
+  final Set<HomeSection> hiddenHomeSections;
   final bool hasOnboarded;
   final DateTime? lastImportAt;
   final List<String> excludedFolders;
@@ -45,8 +69,11 @@ class AppSettings {
     'fade': fadeTransitions,
     'replayGain': replayGain,
     'speed': speed,
-    'showRecent': showRecentlyAdded,
-    'showInsights': showInsights,
+    'homeSections': [for (final section in homeSections) section.name],
+    'hiddenHomeSections': [
+      for (final section in HomeSection.values)
+        if (hiddenHomeSections.contains(section)) section.name,
+    ],
     'onboarded': hasOnboarded,
     'lastImport': lastImportAt?.toIso8601String(),
     'excludedFolders': excludedFolders,
@@ -55,6 +82,18 @@ class AppSettings {
   static AppSettings fromJson(Map<String, Object?> map) {
     T enumValue<T extends Enum>(List<T> values, String? name, T fallback) =>
         values.where((v) => v.name == name).firstOrNull ?? fallback;
+    final storedOrder = (map['homeSections'] as List?)
+        ?.whereType<String>()
+        .map((name) => enumValue(HomeSection.values, name, HomeSection.albums))
+        .toList();
+    final order = <HomeSection>[];
+    for (final section in [...?storedOrder, ...HomeSection.values]) {
+      if (!order.contains(section)) order.add(section);
+    }
+    final storedHidden = (map['hiddenHomeSections'] as List?)
+        ?.whereType<String>()
+        .map((name) => enumValue(HomeSection.values, name, HomeSection.albums))
+        .toSet();
     return AppSettings(
       theme: enumValue(
         ThemePreference.values,
@@ -71,8 +110,13 @@ class AppSettings {
       fadeTransitions: map['fade'] as bool? ?? true,
       replayGain: map['replayGain'] as bool? ?? false,
       speed: (map['speed'] as num?)?.toDouble() ?? 1.0,
-      showRecentlyAdded: map['showRecent'] as bool? ?? true,
-      showInsights: map['showInsights'] as bool? ?? true,
+      homeSections: order,
+      hiddenHomeSections:
+          storedHidden ??
+          {
+            if (map['showRecent'] == false) HomeSection.recentlyAdded,
+            if (map['showInsights'] == false) HomeSection.insights,
+          },
       hasOnboarded: map['onboarded'] as bool? ?? false,
       lastImportAt: map['lastImport'] == null
           ? null
@@ -93,8 +137,8 @@ class AppSettings {
     bool? fadeTransitions,
     bool? replayGain,
     double? speed,
-    bool? showRecentlyAdded,
-    bool? showInsights,
+    List<HomeSection>? homeSections,
+    Set<HomeSection>? hiddenHomeSections,
     bool? hasOnboarded,
     DateTime? lastImportAt,
     List<String>? excludedFolders,
@@ -106,8 +150,8 @@ class AppSettings {
     fadeTransitions: fadeTransitions ?? this.fadeTransitions,
     replayGain: replayGain ?? this.replayGain,
     speed: speed ?? this.speed,
-    showRecentlyAdded: showRecentlyAdded ?? this.showRecentlyAdded,
-    showInsights: showInsights ?? this.showInsights,
+    homeSections: homeSections ?? this.homeSections,
+    hiddenHomeSections: hiddenHomeSections ?? this.hiddenHomeSections,
     hasOnboarded: hasOnboarded ?? this.hasOnboarded,
     lastImportAt: lastImportAt ?? this.lastImportAt,
     excludedFolders: excludedFolders ?? this.excludedFolders,
@@ -159,10 +203,14 @@ class SettingsController extends ChangeNotifier
   Future<void> setReplayGain(bool value) =>
       _update(_value.copyWith(replayGain: value));
   Future<void> setSpeed(double value) => _update(_value.copyWith(speed: value));
-  Future<void> setShowRecentlyAdded(bool value) =>
-      _update(_value.copyWith(showRecentlyAdded: value));
-  Future<void> setShowInsights(bool value) =>
-      _update(_value.copyWith(showInsights: value));
+  Future<void> setHomeSections(List<HomeSection> sections) =>
+      _update(_value.copyWith(homeSections: sections));
+  Future<void> setHomeSectionHidden(HomeSection section, bool hidden) {
+    final next = {..._value.hiddenHomeSections};
+    hidden ? next.add(section) : next.remove(section);
+    return _update(_value.copyWith(hiddenHomeSections: next));
+  }
+
   Future<void> completeOnboarding() =>
       _update(_value.copyWith(hasOnboarded: true));
   Future<void> markImported() =>

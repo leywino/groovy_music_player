@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
@@ -48,6 +49,198 @@ class HomeScreen extends ConsumerWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     double shelfHeight(double art) => art + 18 + 40 * textScale;
 
+    final sections = <HomeSection, List<Widget>>{
+      HomeSection.continueListening: recent.isEmpty
+          ? const <Widget>[]
+          : [_ContinueCard(track: recent.first, contextTracks: recent)],
+      HomeSection.recentlyPlayed: recent.isEmpty
+          ? const <Widget>[]
+          : [
+              SectionHeader(
+                title: 'Jump back in',
+                onAction: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CollectionTracksScreen(
+                      title: 'Recently played',
+                      tracks: recent,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: shelfHeight(118),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: recent.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 14),
+                  itemBuilder: (context, i) => SizedBox(
+                    width: 118,
+                    child: AlbumCard(
+                      size: 118,
+                      album: Album(
+                        key: recent[i].albumKey,
+                        title: recent[i].displayAlbum,
+                        albumArtist: recent[i].displayArtist,
+                        year: 0,
+                        trackCount: 0,
+                        duration: Duration.zero,
+                        artworkKey: recent[i].artworkKey,
+                      ),
+                      onTap: () => ref
+                          .read(playbackProvider)
+                          .playTrack(recent[i], context: recent, startIndex: i),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+      HomeSection.recentlyAdded: added.isEmpty
+          ? const <Widget>[]
+          : [
+              SectionHeader(
+                title: 'Recently added',
+                onAction: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CollectionTracksScreen(
+                      title: 'Recently added',
+                      tracks: added,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: shelfHeight(118),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: added.length,
+                  separatorBuilder: (_, _) => const SizedBox(width: 14),
+                  itemBuilder: (context, i) => AlbumCard(
+                    size: 118,
+                    album: Album(
+                      key: added[i].albumKey,
+                      title: added[i].title,
+                      albumArtist: added[i].displayArtist,
+                      year: 0,
+                      trackCount: 0,
+                      duration: Duration.zero,
+                      artworkKey: added[i].artworkKey,
+                    ),
+                    onTap: () => ref
+                        .read(playbackProvider)
+                        .playTrack(added[i], context: added, startIndex: i),
+                  ),
+                ),
+              ),
+            ],
+      HomeSection.albums: albums.isEmpty
+          ? const <Widget>[]
+          : [
+              SectionHeader(
+                title: 'Albums for you',
+                onAction: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AlbumsScreen())),
+              ),
+              SizedBox(
+                height: shelfHeight(142),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: min(albums.length, 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 14),
+                  itemBuilder: (context, i) => AlbumCard(
+                    album: albums[i],
+                    size: 142,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            AlbumDetailScreen(albumKey: albums[i].key),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+      HomeSection.artists: artists.isEmpty
+          ? const <Widget>[]
+          : [
+              SectionHeader(
+                title: 'Artists in rotation',
+                onAction: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const ArtistsScreen()),
+                ),
+              ),
+              SizedBox(
+                height: shelfHeight(118),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: min(artists.length, 12),
+                  separatorBuilder: (_, _) => const SizedBox(width: 16),
+                  itemBuilder: (context, i) => ArtistAvatar(
+                    artist: artists[i],
+                    size: 118,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ArtistDetailScreen(artistKey: artists[i].key),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+      HomeSection.favorites: favorites.isEmpty
+          ? const <Widget>[]
+          : [
+              SectionHeader(
+                title: 'Favorites',
+                onAction: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => CollectionTracksScreen(
+                      title: 'Favorites',
+                      tracks: favorites,
+                    ),
+                  ),
+                ),
+              ),
+              for (var i = 0; i < min(favorites.length, 4); i++)
+                TrackTile(
+                  track: favorites[i],
+                  subtitle:
+                      '${favorites[i].displayArtist} · ${favorites[i].displayAlbum}',
+                  onTap: () => ref
+                      .read(playbackProvider)
+                      .playTrack(
+                        favorites[i],
+                        context: favorites,
+                        startIndex: i,
+                      ),
+                  onMore: () => showTrackActions(
+                    context,
+                    ref,
+                    favorites[i],
+                    contextTracks: favorites,
+                    index: i,
+                  ),
+                ),
+            ],
+      HomeSection.insights: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+          child: _InsightCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const LibraryManagementScreen(),
+              ),
+            ),
+          ),
+        ),
+      ],
+    };
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -91,183 +284,9 @@ class HomeScreen extends ConsumerWidget {
                   style: text.bodySmall,
                 ),
               ),
-            if (recent.isNotEmpty)
-              _ContinueCard(track: recent.first, contextTracks: recent),
-            if (recent.isNotEmpty) ...[
-              SectionHeader(
-                title: 'Jump back in',
-                onAction: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => CollectionTracksScreen(
-                      title: 'Recently played',
-                      tracks: recent,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: shelfHeight(118),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: recent.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => SizedBox(
-                    width: 118,
-                    child: AlbumCard(
-                      size: 118,
-                      album: Album(
-                        key: recent[i].albumKey,
-                        title: recent[i].displayAlbum,
-                        albumArtist: recent[i].displayArtist,
-                        year: 0,
-                        trackCount: 0,
-                        duration: Duration.zero,
-                        artworkKey: recent[i].artworkKey,
-                      ),
-                      onTap: () => ref
-                          .read(playbackProvider)
-                          .playTrack(recent[i], context: recent, startIndex: i),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            if (added.isNotEmpty) ...[
-              SectionHeader(
-                title: 'Recently added',
-                onAction: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => CollectionTracksScreen(
-                      title: 'Recently added',
-                      tracks: added,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(
-                height: shelfHeight(118),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: added.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => AlbumCard(
-                    size: 118,
-                    album: Album(
-                      key: added[i].albumKey,
-                      title: added[i].title,
-                      albumArtist: added[i].displayArtist,
-                      year: 0,
-                      trackCount: 0,
-                      duration: Duration.zero,
-                      artworkKey: added[i].artworkKey,
-                    ),
-                    onTap: () => ref
-                        .read(playbackProvider)
-                        .playTrack(added[i], context: added, startIndex: i),
-                  ),
-                ),
-              ),
-            ],
-            if (albums.isNotEmpty) ...[
-              SectionHeader(
-                title: 'Albums for you',
-                onAction: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const AlbumsScreen())),
-              ),
-              SizedBox(
-                height: shelfHeight(142),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: min(albums.length, 12),
-                  separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => AlbumCard(
-                    album: albums[i],
-                    size: 142,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            AlbumDetailScreen(albumKey: albums[i].key),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            if (artists.isNotEmpty) ...[
-              SectionHeader(
-                title: 'Artists in rotation',
-                onAction: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const ArtistsScreen()),
-                ),
-              ),
-              SizedBox(
-                height: shelfHeight(118),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: min(artists.length, 12),
-                  separatorBuilder: (_, _) => const SizedBox(width: 16),
-                  itemBuilder: (context, i) => ArtistAvatar(
-                    artist: artists[i],
-                    size: 118,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ArtistDetailScreen(artistKey: artists[i].key),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            if (favorites.isNotEmpty) ...[
-              SectionHeader(
-                title: 'Favorites',
-                onAction: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => CollectionTracksScreen(
-                      title: 'Favorites',
-                      tracks: favorites,
-                    ),
-                  ),
-                ),
-              ),
-              for (var i = 0; i < min(favorites.length, 4); i++)
-                TrackTile(
-                  track: favorites[i],
-                  subtitle:
-                      '${favorites[i].displayArtist} · ${favorites[i].displayAlbum}',
-                  onTap: () => ref
-                      .read(playbackProvider)
-                      .playTrack(
-                        favorites[i],
-                        context: favorites,
-                        startIndex: i,
-                      ),
-                  onMore: () => showTrackActions(
-                    context,
-                    ref,
-                    favorites[i],
-                    contextTracks: favorites,
-                    index: i,
-                  ),
-                ),
-            ],
-            if (settings.value.showInsights)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
-                child: _InsightCard(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const LibraryManagementScreen(),
-                    ),
-                  ),
-                ),
-              ),
+            for (final section in settings.value.homeSections)
+              if (!settings.value.hiddenHomeSections.contains(section))
+                ...sections[section]!,
           ],
         ),
       ),

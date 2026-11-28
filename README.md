@@ -27,7 +27,7 @@ your listening history — entirely on your device.
 - **Listening insights** built from local playback history, with a clear-history
   control.
 - **Personalization**: light/dark/system themes, six accents, artwork shapes,
-  reduced motion and configurable home sections.
+  reduced motion and reorderable, hideable home sections.
 
 No account, no ads, no network calls, no streaming.
 
@@ -68,7 +68,7 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 
 ## Verification status
 
-113 automated tests, analysis, debug and release builds pass on Linux. Runtime device
+116 automated tests, analysis, debug and release builds pass on Linux. Runtime device
 testing remains outstanding: the Android emulator crashes before boot on this
 host, and iOS configuration cannot be built or device-tested here. See
 ROADMAP.md for the remaining release checks.

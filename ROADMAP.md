@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 113 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 116 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -101,7 +101,7 @@ physical Android device (pending).
 
 ## Phase 10 — Release-quality hardening — In progress
 
-- [x] Deterministic golden harness with 33 reviewed baselines.
+- [x] Deterministic golden harness with 34 reviewed baselines.
 - [x] Responsive phone/tablet and 1.3× text golden coverage.
 - [x] 10,000-track library benchmark and documented repository budgets.
 - [x] Device, visual QA, golden and performance documentation.
@@ -113,7 +113,9 @@ physical Android device (pending).
 - [x] Folder exclusions with destructive-free rescans and folder artwork fallback
       (`cover`/`folder`/`albumart`/`front`) on Android and iOS.
 - [x] Named saved queue sessions with availability remapping.
-- [ ] Accessibility semantics and compact/landscape golden coverage.
+- [x] Reorderable and hideable home sections with persisted ordering.
+- [x] Compact-height Now Playing and queue golden coverage.
+- [ ] Accessibility semantics, focus coverage and landscape goldens.
 - [ ] Physical-device validation and real release signing.
 
 ## Phase 9 — Verification and release — In progress

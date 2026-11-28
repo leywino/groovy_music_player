@@ -4,14 +4,15 @@ Last review: 2026-11-28. Branch `rebuild/music-player`.
 
 ## Evidence
 
-Thirty-three golden baselines were rendered and inspected through labelled contact
+Thirty-four golden baselines were rendered and inspected through labelled contact
 sheets at phone and tablet sizes. Reviewed screens:
 
 - Onboarding, home (dark, light, 1.3× text), library, songs, albums, artists.
 - Genres, folders, playlists, album detail, artist detail.
 - Now Playing (artwork and fallback), queue, lyrics, search results/empty.
 - Insights (all-time), settings, theme, equalizer unavailable, track info.
-- Metadata editor, library management, smart playlist editor, tablet songs.
+- Metadata editor, library management, smart playlist editor, home sections,
+  compact Now Playing/queue, tablet songs.
 - Track-tile states, empty/error/skeleton states, mini-player.
 
 Golden evidence lives in `test/golden/goldens/`. Contact sheets were review

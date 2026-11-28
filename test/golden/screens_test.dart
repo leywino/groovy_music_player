@@ -15,6 +15,8 @@ import 'package:groovy_music_player/features/player/now_playing_screen.dart';
 import 'package:groovy_music_player/features/playlists/playlists_screen.dart';
 import 'package:groovy_music_player/features/search/search_screen.dart';
 import 'package:groovy_music_player/features/settings/settings_screen.dart';
+import 'package:groovy_music_player/core/settings/settings.dart';
+import 'package:groovy_music_player/features/settings/home_sections_screen.dart';
 import 'package:groovy_music_player/features/settings/theme_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -245,6 +247,19 @@ void main() {
     await tester.pumpWidget(goldenApp(harness, const ThemeScreen()));
     await settleGolden(tester);
     await expectGolden(tester, 'theme');
+    await closeGolden(tester);
+  });
+
+  testWidgets('home sections', (tester) async {
+    await setViewport(tester);
+    final harness = await rich(tester);
+    await harness.services.settings.setHomeSectionHidden(
+      HomeSection.insights,
+      true,
+    );
+    await tester.pumpWidget(goldenApp(harness, const HomeSectionsScreen()));
+    await settleGolden(tester);
+    await expectGolden(tester, 'home_sections');
     await closeGolden(tester);
   });
 

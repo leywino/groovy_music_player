@@ -39,7 +39,7 @@ Status vocabulary:
 | Lyrics search | Yes | Missing | Low | Both | Index embedded lyrics |
 | Queue persistence | Yes | Complete and verified | — | Both | — |
 | Multiple saved queues | Named queues | Complete and verified | — | Both | Named queue library with remapping |
-| Home composition | Yes | Partially implemented | Medium | Both | Reorder/hide sections |
+| Home composition | Yes | Complete and verified | — | Both | Reorder and hide shelves in settings |
 | Ratings | Yes | Complete and verified | — | Both | — |
 | Moods/tags/languages | Yes | Missing | Low | Both | Optional metadata dimensions |
 | Most played/stats | Yes | Complete and verified | — | Both | Year summary, devices |
