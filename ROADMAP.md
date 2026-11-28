@@ -105,6 +105,9 @@ lock screen, background playback and force-stop restore verified on Android 17
 - [x] Deterministic golden harness with 34 reviewed baselines.
 - [x] Responsive phone/tablet and 1.3× text golden coverage.
 - [x] 10,000-track library benchmark and documented repository budgets.
+- [x] Release cold start measured on Android 17 (A015): 398–658 ms with a
+  restored queue. Debug-build 4.7 s is explicitly not treated as representative.
+- [x] Home verified at 130% system font without overflow.
 - [x] Device, visual QA, golden and performance documentation.
 - [x] Search keeps exact matches when fuzzy fallback adds results.
 - [x] Offline LRC/plain lyrics viewer with active-line highlighting and seek.

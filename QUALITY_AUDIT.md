@@ -63,7 +63,8 @@ Date: 2026-11-28. Branch `main`.
 ### Engineering
 
 8. No database migration tests because the schema is still v1.
-9. No measured cold-start, scan, scroll, memory or battery budgets on devices.
+9. Cold start is measured on one Android device; scan, scroll, memory, battery
+   and iOS budgets are still unmeasured.
 10. CI runs goldens as a dedicated Linux job but cannot compare iOS rendering.
 11. Integration tests exist but have never run on a device.
 
@@ -98,6 +99,6 @@ Date: 2026-11-28. Branch `main`.
 ## Remediation order
 
 1. Accessibility semantics, focus coverage and landscape goldens.
-2. Cold-start and device performance budgets.
+2. Scroll, scan, memory, battery and iOS performance budgets.
 3. Remaining platform checks: Bluetooth/headset unplug, calls/audio focus,
    sleep-timer expiry and iOS on a macOS host.

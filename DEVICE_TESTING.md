@@ -123,7 +123,8 @@ Known limitations:
 
 ## Run — 2026-11-28 — A015, Android 17 (SDK 37)
 
-Build: `com.leywin.groovy` 3.0.0+9, debug APK. Final code commit for the run:
+Build: `com.leywin.groovy` 3.0.0+9. Debug APK for in-app checks and a release
+APK (debug-signed) for cold-start timings. Final code commit for the run:
 `fd7a351` plus the documentation update that records it. Evidence is under
 `/tmp/opencode/device/` on the validation host (local-only; not committed).
 
@@ -145,11 +146,13 @@ Build: `com.leywin.groovy` 3.0.0+9, debug APK. Final code commit for the run:
 | Equalizer enable and presets | PASS after fix | Rock: +5/+3/−1/+3/+5 dB; `66_eq_rock_fixed.png` |
 | Manual equalizer band edit | PASS | +9 dB and preset selection cleared; `67_eq_manual.png` |
 | Bass boost / virtualizer | PASS | Bass boost 57%; framework lists Equalizer, Dynamic Bass Boost, Virtualizer; `78_bass_real.png`, `79_bass_effect.png` |
-| Sleep timer set, active info, cancel | PASS (expiry not waited) | 'Sleep timer set for 15 minutes'; `81_sleep_set.png`, `82_sleep_active.png`, `83_sleep_cancelled.png` |
+| Sleep timer set, active info, cancel | PASS (expiry not waited) | 'Sleep timer set for 15 minutes'; `81_sleep_set.png`, `82_sleep_active.png`, `83_sleep_cancelled.png`, `100_sleep_after_cancel.png` |
 | Lyrics empty state | PASS | `84_lyrics_empty.png` |
 | Track information/sample rate | PASS after fix | `91_track_info.png` shows 44.1 kHz |
 | Media-button key events | PASS | adb key events toggled play/pause and next/previous via media session |
-| Large font/display | NOT RUN | — |
+| Release cold start and restored session | PASS | 658 / 522 / 398 / 404 ms with 51 tracks; `97_release_cold_start.png` |
+| Home at 130% font | PASS | no overflow or clipping; `99_font_130.png` |
+| Other screens at 130% / display scaling | NOT RUN | — |
 | Headset unplug/Bluetooth loss | NOT RUN | protected `AUDIO_BECOMING_NOISY` broadcast rejected for shell; no headset available |
 | Incoming call / audio focus loss | NOT RUN | placing a real call on the user device was not appropriate |
 | Sleep-timer expiry | NOT RUN | 15-minute minimum was not waited out |

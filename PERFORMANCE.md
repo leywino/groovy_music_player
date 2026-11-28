@@ -64,6 +64,24 @@ These are engineering targets, not device measurements.
 | Scan | no main-isolate metadata parsing |
 | Memory | bounded image cache, no whole-library widget tree |
 
+## Android device start-up (2026-11-28)
+
+Device: A015, Android 17 (SDK 37), arm64-v8a, 51 indexed tracks. APK:
+`app-release.apk` (67.7 MB, debug signing), installed over the debug build.
+
+| Measurement | Result |
+|---|---|
+| Debug cold start (`am start -W`, 51 tracks) | 4,699 ms |
+| Release cold start after install | 658 ms |
+| Release cold starts, three repeats | 522 ms, 398 ms, 404 ms |
+| Home at 130% system font | Rendered without overflow or clipping |
+
+The release APK restored the previous queue and mini-player on every cold
+start, so start-up includes persisted-session restore. These are single-device
+wall-clock numbers from `am start -W`, not profiler frame timings. The debug
+number is reported only to show why debug builds must not be used for
+performance claims.
+
 ## Existing safeguards
 
 - Drift indexes on album, artist, genre, folder, search fields and flags.
@@ -77,7 +95,7 @@ These are engineering targets, not device measurements.
 
 ## Not yet measured
 
-- Cold/warm start on a physical device.
+- Warm start and process-death timing across a larger library.
 - Frame timings while scrolling a 10k library with artwork.
 - Artwork cache hit/miss rates on device.
 - Full and incremental scan durations on real storage.
@@ -89,7 +107,7 @@ These are engineering targets, not device measurements.
 
 1. Run `flutter run --profile` on a mid-range Android device with 1k, 10k and
    50k-track libraries; capture DevTools frame charts and memory.
-2. Time cold start, first list, search, artwork load and scan.
+2. Time first list, search, artwork load and scan on device.
 3. Fix any query plan missing an index using `EXPLAIN QUERY PLAN`.
 4. Add a repeatable UI scroll benchmark where possible.
 5. Re-run the repository benchmark on device-class hardware and record results
