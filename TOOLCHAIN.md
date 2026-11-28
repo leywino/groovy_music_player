@@ -30,6 +30,11 @@ Verified against the development machine during reconstruction.
 - `android/gradle.properties` keeps the Flutter template flags
   `android.newDsl=false` and `android.builtInKotlin=false` required by this
   Flutter/AGP combination.
+- Release APKs are built with `tool/build_release.sh`, which deletes only the
+  generated `GeneratedPluginRegistrant.java` before building. Debug builds
+  register `integration_test`; a stale registrant combined with Gradle's
+  release exclusion of dev plugins otherwise fails with
+  `package dev.flutter.plugins.integration_test does not exist`.
 - Release builds enable R8/minification and read signing values from
   `android/key.properties` when present.
 - iOS deployment target and Swift version are set in `ios/Runner.xcodeproj`.

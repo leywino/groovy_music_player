@@ -47,6 +47,10 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 
 ### Fixed
 
+- Release APK builds remove the stale generated plugin registrant first, so a
+  preceding debug build cannot leak the dev-only integration-test plugin into
+  release compilation.
+
 - Playback history now tracks manual skips, natural completion and five-second
   progress checkpoints without duplicate records.
 - Cancelled library scans no longer advance the incremental scan watermark.

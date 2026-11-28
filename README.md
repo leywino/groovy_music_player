@@ -48,6 +48,14 @@ flutter test
 flutter run
 ```
 
+Release builds should use the wrapper script so a stale generated plugin
+registrant cannot leak the dev-only `integration_test` plugin into release
+compilation:
+
+```bash
+tool/build_release.sh
+```
+
 Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 15.0+. Building iOS needs macOS with Xcode.
 
