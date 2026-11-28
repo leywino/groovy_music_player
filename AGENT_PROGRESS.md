@@ -1,7 +1,9 @@
-# AGENT_PROGRESS.md — Groovy 3.1 experience overhaul
+# AGENT_PROGRESS.md — Groovy 3.2 validation & hardening
 
-Engineering handoff for the Groovy 3.1 UI/UX overhaul. Read this before touching
-code in a new session.
+Engineering handoff for Groovy 3.2: validation of the 3.1 experience overhaul,
+real-device defects, accessibility, performance measurement, Android/data
+reliability and iOS readiness. The 3.1 design is preserved unless a measured
+defect requires a change. Read this before touching code in a new session.
 
 ## A. Project overview
 
@@ -11,14 +13,14 @@ code in a new session.
   responsive layouts and regression coverage — without changing playback,
   persistence or platform behaviour.
 - **Branch:** `main`
-- **Version:** `3.1.0+10` (was `3.0.0+9`)
-- **Starting commit:** `bbccb0b`
-- **Latest completed commit:** `fc8c8ad` (docs checkpoint).
+- **Version:** `3.1.0+10` (3.2 is hardening; no release version bump yet)
+- **Starting commit:** `b272e94`
+- **Latest completed commit:** `b272e94` (3.1 final docs).
 - **Working tree at start:** pre-existing user changes preserved and never
   committed with overhaul work:
   - `M analysis_options.yaml` (`macos/**`, `linux/**` analyzer excludes)
   - `D groovy-logo/pdf/logo-*.pdf` (4 unreferenced brand PDFs)
-- **Last update:** 2026-11-28
+- **Last update:** 2026-11-29
 
 ## B. Overall progress
 
@@ -37,8 +39,8 @@ code in a new session.
 
 ## C. Current phase
 
-**3.1 experience overhaul complete.** Automated validation passes. Remaining
-work is device validation and optional follow-ups listed in section J.
+**3.2 validation and hardening in progress.** See section K for the milestone
+checklist and measured evidence.
 
 ## D. Completed work
 
@@ -169,7 +171,15 @@ None. All intended 3.1 code and tests are complete.
 - Performance was not re-measured; the mini player only rebuilds itself on
   progress updates, but no new benchmark was recorded.
 
-## J. Next-session instructions
+## J. Next-session instructions (3.2)
+
+1. Read section K first; it records what was actually verified and how.
+2. Device target is the A015 over `adb connect 192.168.0.168:5555`.
+3. Release APK is debug-signed; production signing keys are still unavailable.
+4. Preserve `analysis_options.yaml` and the deleted logo PDFs; never stage them.
+5. Do not claim iOS compatibility: no macOS/Xcode build has been run.
+
+## J1. Legacy 3.1 next-session instructions
 
 1. Read this file, then `git status --short` and `git log -5 --oneline`.
 2. Inspect `lib/features/player/player_scaffold.dart`, `mini_player.dart`,
@@ -185,3 +195,57 @@ None. All intended 3.1 code and tests are complete.
 6. Preserve the pre-existing user changes from section A; never stage them.
 7. If a visual change is intended, update goldens only after reviewing a
    contact sheet; add a baseline for new behaviour rather than replacing one.
+
+## K. Groovy 3.2 — validation & hardening
+
+### K1. Plan
+
+- [x] Audit the 3.1 tree, commits, docs and pre-existing user changes.
+- [x] Physical-device pass: navigation, mini player, player, landscape, large
+      text, queue, notification, restore, cold start, memory.
+- [x] Accessibility fixes: single semantics nodes on cards/tabs, contextual
+      “See all”, decorative progress, contrast-safe accents, 44 px targets.
+- [x] Accessibility tests: contrast, card labels, section actions, touch
+      targets, slider, keyboard traversal, settings labels, reduced motion.
+- [x] Sleep-timer expiry and cancel regression tests (injectable clock).
+- [x] Database: v1 schema snapshot, fresh creation, indexes, reopen,
+      constraints, cascade, rollback, partial rows.
+- [x] Backup: malformed records no longer abort restore; failed track-stat
+      restore rolls back atomically.
+- [ ] Notification artwork `content://` verification on device.
+- [ ] Scroll/queue/progress measurements and documented budgets.
+- [ ] Release build verification and signing-blocker documentation.
+- [ ] iOS readiness audit and build checklist.
+- [ ] Full format/analyze/test/golden/coverage run and doc updates.
+
+### K2. Device evidence (A015, Android 17/API 37)
+
+- Release `3.1.0+10`, 1080×2400, density 420, connected over TCP
+  `192.168.0.168:5555`.
+- Verified: home/library/albums/album detail, mini player, full player,
+  landscape player (`ROTATION_90`), settings without mini player, queue sheet
+  and clear confirmation, notification with artwork, 130% text, force-stop
+  restore preserving queue/mini player.
+- Cold starts after force-stop: 435, 309, 367, 312 ms (`am start -W`).
+- Memory after use: TOTAL PSS 201,967 KB; Native Heap 35,157 KB; Code
+  26,876 KB.
+- Confirmed defect: SystemUI artwork loader logged
+  `ErrnoException: open failed: ENOENT` for the app-private file URI.
+- Confirmed defect: screen readers announced duplicated card labels, ambiguous
+  “See all” actions and a bare `14` progress value.
+- Blocked: Bluetooth/headset unplug and incoming calls (protected system
+  events); iOS build (no macOS/Xcode); production signing keys.
+
+### K3. Defects fixed so far
+
+- Card/tab semantics duplicated child text; now one actionable node.
+- “See all” actions did not name their section; now “See all <section>”.
+- Mini-player/continue-card progress exposed a meaningless numeric description;
+  now decorative (`ExcludeSemantics`).
+- Light-theme accents failed 4.5:1 when used as text; `AppTheme` now derives a
+  contrast-safe accent, and `onPrimary` picks the higher-contrast foreground.
+- Track-row overflow menu was 36 px; now ≥44 px.
+- Malformed backup values (`favorite: "yes"`, non-numeric ratings, bad saved
+  queues/settings) could abort a restore; they are now skipped/reset safely.
+- Sleep-timer expiry had no regression coverage and used an uninjectable wall
+  clock; added `clock` injection and expiry/cancel tests.

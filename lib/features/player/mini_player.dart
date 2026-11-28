@@ -33,8 +33,7 @@ class MiniPlayer extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
                   child: Semantics(
                     button: true,
-                    label:
-                        'Open player. ${track.title} by ${track.displayArtist}',
+                    label: 'Open player',
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
@@ -77,9 +76,11 @@ class MiniPlayer extends ConsumerWidget {
                               children: [
                                 SizedBox(
                                   height: 2.5,
-                                  child: LinearProgressIndicator(
-                                    value: snap.progress.clamp(0.0, 1.0),
-                                    backgroundColor: Colors.transparent,
+                                  child: ExcludeSemantics(
+                                    child: LinearProgressIndicator(
+                                      value: snap.progress.clamp(0.0, 1.0),
+                                      backgroundColor: Colors.transparent,
+                                    ),
                                   ),
                                 ),
                                 Padding(
