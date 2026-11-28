@@ -22,7 +22,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
 - M3U/M3U8 playlist import and export with path and unique-filename matching.
-- Deterministic golden suite: 33 screen, component and state baselines across
+- Deterministic golden suite: 34 screen, component and state baselines across
   themes, text scaling, compact height and a tablet viewport.
 - Monthly listening rhythm for all-time insights.
 - Offline lyrics viewer for embedded plain text and LRC, with active-line
@@ -42,7 +42,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   preservation.
 - Reorderable and hideable Home sections with a dedicated editor and persisted
   ordering.
-- Unit, repository, scan, media-session, widget and golden tests (116 tests).
+- Unit, repository, scan, media-session, widget and golden tests (122 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed
@@ -76,6 +76,14 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Android no longer declares unused network or Bluetooth permissions.
 - Android 13+ now requests notification permission during library setup so
   playback controls can appear.
+- Album artwork falls back across tracks and applies to unchanged rows on a
+  rescan, so an album cover is not lost when the first track has no embedded
+  image.
+- Applying the saved playback speed at startup no longer clears the persisted
+  queue before it can be restored.
+- Equalizer presets now display the band gains reported by the Android audio
+  framework, and manual band edits clear the preset selection.
+- Android track information reports the MediaStore sample rate when available.
 
 ### Changed
 
@@ -93,6 +101,9 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 
 ### Known limitations
 
+- Android runtime checks were performed on one physical Android 17 device
+  (A015). Bluetooth/headset unplug, call/audio-focus interruption, sleep-timer
+  expiry and large-font/landscape combinations remain unverified.
 - iOS builds and device behaviour are not verified in this environment.
 - Crossfade is a volume fade, not overlapping-decoder crossfade.
 - Equalizer is Android-only; iOS reports it as unavailable.

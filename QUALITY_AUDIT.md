@@ -1,6 +1,6 @@
 # Quality audit
 
-Date: 2026-11-28. Branch `rebuild/music-player`.
+Date: 2026-11-28. Branch `main`.
 
 ## Baseline
 
@@ -8,14 +8,15 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 116 passing (70 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 34 golden) |
-| `flutter test test/golden` | 33 passing without baseline updates |
+| `flutter test` | 122 passing (76 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 34 golden) |
+| `flutter test test/golden` | 34 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
 | iOS build | Not runnable on Linux |
-| Device/simulator run | Blocked: host emulator crashes before boot |
+| Physical Android | A015, Android 17/SDK 37: partial validation (2026-11-28) |
+| Android emulator | Blocked: crashes before boot on this host |
 | Library benchmark | 10,000-track in-memory fixture passing |
-| Working tree | Clean at audit update |
+| User-owned changes | `analysis_options.yaml` and logo PDF deletions preserved outside this work |
 
 ## What is strong
 
@@ -36,9 +37,11 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 
 ### Critical / correctness
 
-1. **No runtime evidence.** Notification controls, lock-screen metadata, audio
-   focus, headphone unplug, Bluetooth, process death and iOS background audio
-   are unverified. This remains the largest release risk.
+1. **Partial runtime evidence.** Android 17 validation covered playback,
+   background audio, notification and lock-screen controls, seek/queue/repeat,
+   force-stop restore, equalizer/bass/virtualizer, sleep timer and track info.
+   Bluetooth, headset unplug, incoming calls, audio-focus loss and iOS remain
+   unverified. These are the largest remaining release risks.
 2. **No release signing.** Release builds use the debug key. This is documented
    but must not be presented as production signing.
 3. **iOS integration is unbuilt.** The SwiftPM setup has not been compiled or
@@ -86,10 +89,15 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
   a dedicated editor.
 - Playlists surface unavailable tracks with a one-tap removal action, including
   entries imported from M3U files whose files no longer exist.
+- Physical Android validation of playback, media session, lock screen,
+  force-stop restore, queue, equalizer, sleep timer and artwork fallback.
+- Device fixes for album artwork fallback, startup queue loss, equalizer
+  preset levels and MediaStore sample rate, with regressions.
 - Device, performance and golden testing documentation.
 
 ## Remediation order
 
 1. Accessibility semantics, focus coverage and landscape goldens.
 2. Cold-start and device performance budgets.
-3. Platform validation when a working device/macOS host is available.
+3. Remaining platform checks: Bluetooth/headset unplug, calls/audio focus,
+   sleep-timer expiry and iOS on a macOS host.

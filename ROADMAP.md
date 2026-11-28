@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 116 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 122 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -37,8 +37,9 @@ in this Linux environment.
 - [x] Error surfacing in snapshot and player UI.
 - [x] Playback unit tests (16).
 
-**Acceptance:** lifecycle tests pass; APK builds; native session verified on a
-physical Android device (pending).
+**Acceptance:** lifecycle tests pass; APK builds; native session, notification,
+lock screen, background playback and force-stop restore verified on Android 17
+(A015) on 2026-11-28. iOS remains unverified.
 
 ## Phase 3 — Library — Done
 
@@ -116,7 +117,9 @@ physical Android device (pending).
 - [x] Reorderable and hideable home sections with persisted ordering.
 - [x] Compact-height Now Playing and queue golden coverage.
 - [ ] Accessibility semantics, focus coverage and landscape goldens.
-- [ ] Physical-device validation and real release signing.
+- [ ] Real release signing and store packaging.
+- [ ] Remaining device matrix: Bluetooth/headset unplug, calls/audio focus,
+  sleep-timer expiry, large-font/landscape and iOS.
 
 ## Phase 9 — Verification and release — In progress
 
@@ -125,9 +128,12 @@ physical Android device (pending).
 - [x] Android release APK builds with R8 and debug-signing fallback.
 - [ ] Android release signing with a real keystore (credentials not present).
 - [ ] iOS build on macOS/Xcode (`Unverified`).
-- [ ] Physical-device playback, notification, headphone and Bluetooth tests
-  (blocked locally: the Android emulator crashes before boot on this host, so no
-  runtime session has been possible).
+- [x] Physical Android playback, notification, lock screen, background audio,
+  queue/seek/repeat, force-stop restore and equalizer checks (A015, Android 17).
+- [ ] Headset unplug, Bluetooth route loss and call/audio-focus interruption
+  checks (protected system events; not automatable with adb on the test device).
+- [ ] Sleep-timer expiry (scheduling and cancellation verified; 15-minute
+  minimum was not waited out).
 - [x] Documentation synchronized with implementation.
 - [x] CI workflow for analyze/tests/Android build and iOS compile job.
 - [ ] Store metadata, screenshots and final release packaging.
@@ -135,9 +141,10 @@ physical Android device (pending).
 ## Known limitations
 
 - iOS cannot be built or exercised on Linux. No claim of device verification.
-- Runtime Android verification was attempted with the SDK emulator, but the
-  host's emulator/gfxstream stack crashed before Android finished booting. The
-  APK installs and launches are therefore not yet verified on a device.
+- Android runtime verification was performed on one Android 17 device (A015).
+  The host emulator still crashes before boot, and iOS cannot be built here.
+  Bluetooth/headset unplug, calls/audio focus, sleep-timer expiry and the wider
+  device matrix remain unverified.
 - True crossfade and iOS equalizer are not offered; the UI states this.
 - Metadata editing availability varies by container format and parser support.
 - The app icon set was generated from the brand logo; store review assets are

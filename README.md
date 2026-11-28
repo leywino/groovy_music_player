@@ -76,7 +76,11 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 
 ## Verification status
 
-116 automated tests, analysis, debug and release builds pass on Linux. Runtime device
-testing remains outstanding: the Android emulator crashes before boot on this
-host, and iOS configuration cannot be built or device-tested here. See
-ROADMAP.md for the remaining release checks.
+122 automated tests, analysis, debug and release builds pass on Linux. Android
+17 device validation on an A015 covered onboarding, library scanning and
+artwork fallback, playback, background audio, notification and lock-screen
+controls, queue/seek/repeat/shuffle, force-stop restore, equalizer presets,
+bass boost, virtualizer, sleep timer, lyrics empty state and track information.
+Bluetooth/headset unplug, call/audio-focus interruption, timer expiry and iOS
+remain unverified; iOS cannot be built on Linux. See DEVICE_TESTING.md for
+evidence and ROADMAP.md for remaining release checks.
