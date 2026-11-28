@@ -184,6 +184,9 @@ class AlbumDetailScreen extends ConsumerWidget {
                           track: track,
                           showArtwork: false,
                           showIndex: true,
+                          index: track.trackNumber > 0
+                              ? track.trackNumber
+                              : i + 1,
                           subtitle: track.artist,
                           onTap: () => ref
                               .read(playbackProvider)

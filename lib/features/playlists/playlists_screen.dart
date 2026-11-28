@@ -195,7 +195,7 @@ class _PlaylistTile extends ConsumerWidget {
       ),
       subtitle: Text(
         playlist.isSmart
-            ? 'Smart playlist · ${playlist.rules?.rules.length ?? 0} rules'
+            ? 'Smart playlist · ${plural(playlist.rules?.rules.length ?? 0, 'rule')}'
             : plural(playlist.trackCount, 'track'),
       ),
       trailing: const Icon(Icons.chevron_right_rounded),

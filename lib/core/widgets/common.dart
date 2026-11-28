@@ -160,9 +160,17 @@ class SectionSkeleton extends StatelessWidget {
 }
 
 class PlayingIndicator extends StatefulWidget {
-  const PlayingIndicator({super.key, required this.trackId, this.size = 16});
+  const PlayingIndicator({
+    super.key,
+    required this.trackId,
+    this.size = 16,
+    this.fallback,
+  });
   final int trackId;
   final double size;
+
+  /// Shown when this track is not the current one, typically a track number.
+  final Widget? fallback;
 
   @override
   State<PlayingIndicator> createState() => _PlayingIndicatorState();
@@ -205,7 +213,7 @@ class _PlayingIndicatorState extends State<PlayingIndicator> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isCurrent) return const SizedBox.shrink();
+    if (!_isCurrent) return widget.fallback ?? const SizedBox.shrink();
     final color = Theme.of(context).colorScheme.primary;
     if (!_playing) {
       return Icon(Icons.graphic_eq_rounded, size: widget.size, color: color);
@@ -323,7 +331,17 @@ class _TrackTileState extends ConsumerState<TrackTile> {
                 SizedBox(
                   width: 30,
                   child: Center(
-                    child: PlayingIndicator(trackId: track.id, size: 15),
+                    child: PlayingIndicator(
+                      trackId: track.id,
+                      size: 15,
+                      fallback: Text(
+                        '${widget.index ?? 1}',
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               if (widget.showArtwork)

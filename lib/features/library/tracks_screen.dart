@@ -116,25 +116,9 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
                 ),
               ),
               Expanded(
-                child: ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 32),
-                  itemCount: tracks.length,
-                  itemBuilder: (context, i) => TrackTile(
-                    track: tracks[i],
-                    showArtwork: true,
-                    subtitle:
-                        '${tracks[i].displayArtist} · ${tracks[i].displayAlbum}',
-                    onTap: () => ref
-                        .read(playbackProvider)
-                        .playTrack(tracks[i], context: tracks, startIndex: i),
-                    onMore: () => showTrackActions(
-                      context,
-                      ref,
-                      tracks[i],
-                      contextTracks: tracks,
-                      index: i,
-                    ),
-                  ),
+                child: _TrackList(
+                  tracks: tracks,
+                  subtitle: (t) => '${t.displayArtist} · ${t.displayAlbum}',
                 ),
               ),
             ],
@@ -401,27 +385,62 @@ class CollectionTracksScreen extends ConsumerWidget {
                   ),
                 ),
                 Expanded(
-                  child: ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 32),
-                    itemCount: tracks.length,
-                    itemBuilder: (context, i) => TrackTile(
-                      track: tracks[i],
-                      subtitle: tracks[i].displayArtist,
-                      onTap: () => ref
-                          .read(playbackProvider)
-                          .playTrack(tracks[i], context: tracks, startIndex: i),
-                      onMore: () => showTrackActions(
-                        context,
-                        ref,
-                        tracks[i],
-                        contextTracks: tracks,
-                        index: i,
-                      ),
-                    ),
+                  child: _TrackList(
+                    tracks: tracks,
+                    subtitle: (t) => t.displayArtist,
                   ),
                 ),
               ],
             ),
+    );
+  }
+}
+
+/// Single-column on phones, two balanced columns on tablets and large phones.
+class _TrackList extends ConsumerWidget {
+  const _TrackList({required this.tracks, required this.subtitle});
+
+  final List<Track> tracks;
+  final String Function(Track) subtitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    Widget tile(int i) => TrackTile(
+      track: tracks[i],
+      showArtwork: true,
+      subtitle: subtitle(tracks[i]),
+      onTap: () => ref
+          .read(playbackProvider)
+          .playTrack(tracks[i], context: tracks, startIndex: i),
+      onMore: () => showTrackActions(
+        context,
+        ref,
+        tracks[i],
+        contextTracks: tracks,
+        index: i,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 760) {
+          return ListView.builder(
+            padding: const EdgeInsets.only(bottom: 32),
+            itemCount: tracks.length,
+            itemBuilder: (context, i) => tile(i),
+          );
+        }
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 32),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 8,
+            mainAxisExtent: 72,
+          ),
+          itemCount: tracks.length,
+          itemBuilder: (context, i) => tile(i),
+        );
+      },
     );
   }
 }

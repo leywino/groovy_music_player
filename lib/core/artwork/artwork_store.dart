@@ -11,10 +11,20 @@ class ArtworkStore {
   ArtworkStore._(this.directory);
 
   final Directory directory;
+  final Map<String, Uint8List> _memoryImages = {};
 
   @visibleForTesting
   factory ArtworkStore.forTesting(Directory directory) =>
       ArtworkStore._(directory);
+
+  /// Supplies artwork bytes directly so widget tests never depend on file
+  /// decoding timing in the test binding.
+  @visibleForTesting
+  void useMemoryImage(String key, Uint8List bytes) {
+    _memoryImages[key] = bytes;
+  }
+
+  Uint8List? memoryImage(String key) => _memoryImages[key];
 
   static Future<ArtworkStore> open() async {
     final base = await getApplicationSupportDirectory();

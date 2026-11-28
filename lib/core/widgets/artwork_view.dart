@@ -15,6 +15,7 @@ class ArtworkView extends ConsumerWidget {
     required this.artworkKey,
     required this.size,
     this.radius,
+    this.artworkStyle,
     this.heroTag,
     this.fit = BoxFit.cover,
     this.semanticLabel,
@@ -23,13 +24,15 @@ class ArtworkView extends ConsumerWidget {
   final String? artworkKey;
   final double size;
   final double? radius;
+  final ArtworkStyle? artworkStyle;
   final Object? heroTag;
   final BoxFit fit;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final style = ref.watch(settingsProvider).value.artworkStyle;
+    final style =
+        artworkStyle ?? ref.watch(settingsProvider).value.artworkStyle;
     final theme = Theme.of(context);
     final effectiveRadius = switch (style) {
       ArtworkStyle.circle => size / 2,
@@ -37,21 +40,35 @@ class ArtworkView extends ConsumerWidget {
       ArtworkStyle.rounded => radius ?? (size * 0.12).clamp(6, 20),
     };
     final store = ref.watch(servicesProvider).artwork;
-    final file = store.fileFor(artworkKey);
+    final bytes = store.memoryImage(artworkKey ?? '');
+    final file = bytes == null ? store.fileFor(artworkKey) : null;
     Widget image;
-    if (file == null) {
+    if (bytes == null && file == null) {
       image = _FallbackArtwork(seed: artworkKey ?? '', size: size);
     } else {
-      image = Image.file(
-        file,
-        width: size,
-        height: size,
-        fit: fit,
-        cacheWidth: (size * MediaQuery.devicePixelRatioOf(context)).round(),
-        filterQuality: FilterQuality.medium,
-        errorBuilder: (_, _, _) =>
-            _FallbackArtwork(seed: artworkKey ?? '', size: size),
-      );
+      final cacheWidth = (size * MediaQuery.devicePixelRatioOf(context))
+          .round();
+      image = bytes != null
+          ? Image.memory(
+              bytes,
+              width: size,
+              height: size,
+              fit: fit,
+              cacheWidth: cacheWidth,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, _, _) =>
+                  _FallbackArtwork(seed: artworkKey ?? '', size: size),
+            )
+          : Image.file(
+              file!,
+              width: size,
+              height: size,
+              fit: fit,
+              cacheWidth: cacheWidth,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (_, _, _) =>
+                  _FallbackArtwork(seed: artworkKey ?? '', size: size),
+            );
     }
     image = ClipRRect(
       borderRadius: BorderRadius.circular(effectiveRadius),
@@ -134,20 +151,29 @@ class ArtworkBackdrop extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final file = ref.watch(servicesProvider).artwork.fileFor(artworkKey);
+    final store = ref.watch(servicesProvider).artwork;
+    final bytes = store.memoryImage(artworkKey ?? '');
+    final file = bytes == null ? store.fileFor(artworkKey) : null;
     return Stack(
       fit: StackFit.expand,
       children: [
         ColoredBox(color: scheme.surface),
-        if (file != null)
+        if (bytes != null || file != null)
           ImageFiltered(
             imageFilter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-            child: Image.file(
-              file,
-              fit: BoxFit.cover,
-              cacheWidth: 240,
-              errorBuilder: (_, _, _) => const SizedBox.shrink(),
-            ),
+            child: bytes != null
+                ? Image.memory(
+                    bytes,
+                    fit: BoxFit.cover,
+                    cacheWidth: 240,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  )
+                : Image.file(
+                    file!,
+                    fit: BoxFit.cover,
+                    cacheWidth: 240,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
           ),
         DecoratedBox(
           decoration: BoxDecoration(
@@ -187,10 +213,12 @@ final artworkPaletteProvider = FutureProvider.family<ArtworkPalette, String?>((
 });
 
 Future<ArtworkPalette> _extractPalette(Ref ref, String key) async {
-  final file = ref.read(servicesProvider).artwork.fileFor(key);
-  if (file == null) return ArtworkPalette.fallback;
+  final store = ref.read(servicesProvider).artwork;
+  final memory = store.memoryImage(key);
+  final file = memory == null ? store.fileFor(key) : null;
+  if (memory == null && file == null) return ArtworkPalette.fallback;
   try {
-    final bytes = await file.readAsBytes();
+    final bytes = memory ?? await file!.readAsBytes();
     final codec = await ui.instantiateImageCodec(bytes, targetWidth: 56);
     final frame = await codec.getNextFrame();
     final data = await frame.image.toByteData(

@@ -109,6 +109,7 @@ class ThemeScreen extends ConsumerWidget {
                           ArtworkView(
                             artworkKey: null,
                             size: 72,
+                            artworkStyle: style,
                             radius: switch (style) {
                               ArtworkStyle.circle => 36,
                               ArtworkStyle.square => 3,

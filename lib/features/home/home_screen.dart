@@ -16,7 +16,10 @@ import '../player/track_actions.dart';
 import '../settings/theme_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.now});
+
+  /// Fixed clock for deterministic golden tests.
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,11 +39,14 @@ class HomeScreen extends ConsumerWidget {
       return _EmptyHome(scanning: services.scan.running);
     }
 
-    final greeting = switch (DateTime.now().hour) {
+    final greeting = switch ((now ?? DateTime.now()).hour) {
       < 12 => 'Good morning',
       < 18 => 'Good afternoon',
       _ => 'Good evening',
     };
+    // Horizontal shelves must grow with the accessibility text scale.
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    double shelfHeight(double art) => art + 18 + 40 * textScale;
 
     return Scaffold(
       body: SafeArea(
@@ -100,7 +106,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               SizedBox(
-                height: 158,
+                height: shelfHeight(118),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -140,7 +146,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               SizedBox(
-                height: 158,
+                height: shelfHeight(118),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -172,7 +178,7 @@ class HomeScreen extends ConsumerWidget {
                 ).push(MaterialPageRoute(builder: (_) => const AlbumsScreen())),
               ),
               SizedBox(
-                height: 200,
+                height: shelfHeight(142),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -199,7 +205,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               SizedBox(
-                height: 176,
+                height: shelfHeight(118),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),

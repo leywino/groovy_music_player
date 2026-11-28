@@ -174,6 +174,7 @@ class ArtistDetailScreen extends ConsumerWidget {
                             TrackTile(
                               track: top[i],
                               showIndex: true,
+                              index: i + 1,
                               onTap: () => ref
                                   .read(playbackProvider)
                                   .playTrack(
