@@ -145,6 +145,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             _controller.clear();
                             _onChanged('');
                           },
+                          tooltip: 'Clear search',
                           icon: const Icon(Icons.close_rounded),
                         ),
                   filled: true,

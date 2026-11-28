@@ -56,6 +56,7 @@ class ArtistDetailScreen extends ConsumerWidget {
                     backgroundColor: scheme.surface,
                     leading: IconButton(
                       onPressed: () => Navigator.maybePop(context),
+                      tooltip: 'Back',
                       icon: const Icon(Icons.arrow_back_rounded),
                     ),
                     flexibleSpace: FlexibleSpaceBar(
