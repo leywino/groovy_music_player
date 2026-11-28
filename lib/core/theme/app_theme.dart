@@ -29,14 +29,18 @@ class AppColors {
 
 class AppTheme {
   static ThemeData build({required bool dark, required Color accent}) {
+    final surface = dark ? AppColors.ink : AppColors.paper;
+    // Accents are also used for text (active rows, links and labels). Adjust a
+    // brand accent just enough to keep 4.5:1 against the page background.
+    final primary = _readableAccent(accent, surface);
     final scheme =
         ColorScheme.fromSeed(
           seedColor: accent,
           brightness: dark ? Brightness.dark : Brightness.light,
         ).copyWith(
-          primary: accent,
-          onPrimary: _onColor(accent),
-          surface: dark ? AppColors.ink : AppColors.paper,
+          primary: primary,
+          onPrimary: _onColor(primary),
+          surface: surface,
           surfaceContainerLowest: dark
               ? const Color(0xFF08080A)
               : const Color(0xFFFBF9F5),
@@ -244,8 +248,37 @@ class AppTheme {
     );
   }
 
-  static Color _onColor(Color color) =>
-      color.computeLuminance() > 0.55 ? const Color(0xFF141014) : Colors.white;
+  /// Picks the foreground with the stronger contrast, so filled accents stay
+  /// readable across the full accent palette.
+  static Color _onColor(Color color) {
+    final onWhite = contrastRatio(Colors.white, color);
+    final onBlack = contrastRatio(const Color(0xFF141014), color);
+    return onWhite >= onBlack ? Colors.white : const Color(0xFF141014);
+  }
+
+  /// WCAG relative-luminance contrast ratio between two opaque colours.
+  static double contrastRatio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final lighter = la > lb ? la : lb;
+    final darker = la > lb ? lb : la;
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
+  static Color _readableAccent(Color accent, Color background) {
+    if (contrastRatio(accent, background) >= 4.5) return accent;
+    final backgroundIsLight = background.computeLuminance() > 0.5;
+    var hsl = HSLColor.fromColor(accent);
+    for (var step = 0; step < 24; step++) {
+      final lightness = backgroundIsLight
+          ? (hsl.lightness - 0.03).clamp(0.0, 1.0)
+          : (hsl.lightness + 0.03).clamp(0.0, 1.0);
+      hsl = hsl.withLightness(lightness);
+      final candidate = hsl.toColor();
+      if (contrastRatio(candidate, background) >= 4.5) return candidate;
+    }
+    return backgroundIsLight ? Colors.black : Colors.white;
+  }
 
   static TextTheme _textTheme(TextTheme base, ColorScheme scheme) {
     TextStyle display(

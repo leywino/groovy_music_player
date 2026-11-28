@@ -540,10 +540,12 @@ class _ContinueCard extends ConsumerWidget {
                       ),
                     ),
                     if (isCurrent)
-                      LinearProgressIndicator(
-                        value: progress.clamp(0.0, 1.0),
-                        minHeight: 2.5,
-                        backgroundColor: Colors.transparent,
+                      ExcludeSemantics(
+                        child: LinearProgressIndicator(
+                          value: progress.clamp(0.0, 1.0),
+                          minHeight: 2.5,
+                          backgroundColor: Colors.transparent,
+                        ),
                       ),
                   ],
                 ),

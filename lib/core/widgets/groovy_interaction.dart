@@ -46,18 +46,23 @@ class _PressableState extends State<Pressable> {
     setState(() => _pressed = value);
   }
 
+  void _activate() {
+    if (widget.haptic) GroovyHaptics.tap();
+    widget.onTap?.call();
+  }
+
+  void _longPress() {
+    if (widget.haptic) GroovyHaptics.action();
+    widget.onLongPress?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final interactive = widget.enabled && widget.onTap != null;
     final radius = widget.borderRadius ?? BorderRadius.circular(AppRadii.lg);
     Widget surface = InkWell(
-      onTap: interactive
-          ? () {
-              if (widget.haptic) GroovyHaptics.tap();
-              widget.onTap!();
-            }
-          : null,
-      onLongPress: interactive ? widget.onLongPress : null,
+      onTap: interactive ? _activate : null,
+      onLongPress: interactive ? _longPress : null,
       onHighlightChanged: interactive ? _setPressed : null,
       borderRadius: radius,
       child: widget.child,
@@ -73,6 +78,13 @@ class _PressableState extends State<Pressable> {
     return Semantics(
       button: interactive,
       label: widget.semanticLabel,
+      onTap: interactive ? _activate : null,
+      onLongPress: interactive && widget.onLongPress != null
+          ? _longPress
+          : null,
+      // The label already describes the card; excluding descendants avoids
+      // announcing the title, artist and image twice.
+      excludeSemantics: widget.semanticLabel != null,
       child: Material(color: Colors.transparent, child: surface),
     );
   }

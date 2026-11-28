@@ -137,6 +137,8 @@ class _NavItem extends StatelessWidget {
       selected: selected,
       button: true,
       label: '${item.label} tab',
+      onTap: onTap,
+      excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),

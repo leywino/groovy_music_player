@@ -52,21 +52,27 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
           if (onAction != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                foregroundColor: scheme.onSurfaceVariant,
-                padding: const EdgeInsets.only(left: 10, right: 2),
-                minimumSize: const Size(0, 40),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(actionLabel, style: text.labelMedium),
-                  const SizedBox(width: 2),
-                  const Icon(Icons.chevron_right_rounded, size: 17),
-                ],
+            Semantics(
+              button: true,
+              label: 'See all $title',
+              onTap: onAction,
+              excludeSemantics: true,
+              child: TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  foregroundColor: scheme.onSurfaceVariant,
+                  padding: const EdgeInsets.only(left: 10, right: 2),
+                  minimumSize: const Size(0, 40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(actionLabel, style: text.labelMedium),
+                    const SizedBox(width: 2),
+                    const Icon(Icons.chevron_right_rounded, size: 17),
+                  ],
+                ),
               ),
             ),
         ],
@@ -410,7 +416,7 @@ class _TrackTileState extends ConsumerState<TrackTile> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
       button: true,
-      label: '${track.title} by ${track.displayArtist}',
+      selected: active,
       child: AnimatedContainer(
         duration: AppMotion.scale(context, AppMotion.fast),
         curve: AppMotion.curve,
@@ -512,7 +518,6 @@ class _TrackTileState extends ConsumerState<TrackTile> {
                     if (widget.onMore != null)
                       IconButton(
                         onPressed: widget.onMore,
-                        visualDensity: VisualDensity.compact,
                         iconSize: 20,
                         color: scheme.onSurfaceVariant,
                         icon: const Icon(Icons.more_horiz_rounded),
