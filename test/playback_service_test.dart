@@ -196,6 +196,26 @@ void main() {
     expect(engine.lastInitialIndex, 2);
   });
 
+  test('setting speed before restore keeps the saved queue', () async {
+    persistence.state = {
+      'ids': [11, 12],
+      'original': [11, 12],
+      'index': 1,
+      'currentId': 12,
+      'positionMs': 9000,
+      'shuffle': false,
+      'repeat': 'off',
+      'speed': 1.0,
+    };
+
+    await service.setSpeed(1.5);
+
+    expect(persistence.state, isNotNull);
+    await service.restore();
+    expect(service.queue.map((t) => t.id), [11, 12]);
+    expect(service.current?.id, 12);
+  });
+
   test('manual next records the new track in history', () async {
     await service.setQueue([testTrack(1), testTrack(2)]);
     expect(history.records, hasLength(1));

@@ -393,7 +393,9 @@ class PlaybackService {
     _speed = speed.clamp(0.5, 2.0);
     await _engine.setSpeed(_speed);
     _emit();
-    await _persist(force: true);
+    // Speed can be applied before the queue is restored at startup; persisting
+    // an empty queue here would erase the saved session we are about to load.
+    if (_queue.isNotEmpty) await _persist(force: true);
   }
 
   void configure({required bool fadeTransitions, required bool replayGain}) {
