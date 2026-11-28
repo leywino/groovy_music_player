@@ -430,8 +430,13 @@ class LibraryRepository {
         if (score > 0.25) scored.add((score, row.read(_db.tracks.id)!));
       }
       scored.sort((a, b) => b.$1.compareTo(a.$1));
-      final ids = scored.take(limit).map((e) => e.$2).toList();
-      rows = await byIdsAsRows(ids);
+      // Keep strict hits even when the fuzzy projection is capped.
+      final known = rows.map((row) => row.id).toSet();
+      final ids = [
+        for (final entry in scored.take(limit))
+          if (known.add(entry.$2)) entry.$2,
+      ];
+      rows = [...rows, ...await byIdsAsRows(ids)];
     }
     scoredSort(rows, queryText);
     return rows.map(Track.fromRow).toList();

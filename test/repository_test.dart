@@ -127,6 +127,15 @@ void main() {
       await insertTrack(db, title: 'Midnight City');
       expect(await library.search('zzzzzz'), isEmpty);
     });
+
+    test('keeps strict matches when fuzzy fallback adds results', () async {
+      await insertTrack(db, title: 'Aurora', artist: 'Nova');
+      await insertTrack(db, title: 'Aurors', artist: 'Other');
+
+      final results = await library.search('aurora');
+      expect(results.map((t) => t.title), contains('Aurora'));
+      expect(results.first.title, 'Aurora');
+    });
   });
 
   group('smart playlists', () {
