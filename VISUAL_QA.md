@@ -1,6 +1,6 @@
 # Visual QA
 
-Last review: 2026-11-28. Branch `rebuild/music-player`.
+Last review: 2026-11-28. Branch `main`.
 
 ## Evidence
 
@@ -18,9 +18,12 @@ sheets at phone and tablet sizes. Reviewed screens:
 Golden evidence lives in `test/golden/goldens/`. Contact sheets were review
 artifacts in `/tmp/opencode` and are not committed.
 
-No emulator or device screenshots exist. The host emulator crashes before boot
-(gfxstream SIGSEGV), and iOS cannot be built on Linux. No runtime screenshot
-claim is made.
+Runtime screenshots were also captured on an A015 running Android 17 during
+device validation: onboarding, home, album detail, Now Playing, queue,
+equalizer, sleep timer, lyrics empty state and track information. Those images
+live under `/tmp/opencode/device/` on the validation host and are not committed.
+The host emulator still crashes before boot, and iOS cannot be built on Linux,
+so no iOS runtime screenshot claim is made.
 
 ## Defects found and corrected
 
@@ -37,6 +40,8 @@ claim is made.
 | All-time insights chart was empty for older history | Monthly aggregation anchored at latest play |
 | Track-info bitrate fixture read 1 kbps | Seed bitrate stored in bits per second |
 | Metadata editor golden showed read-only state | Fixture tracks expose a file path |
+| Equalizer presets showed 0 dB despite selecting a preset | Native bridge returns the real band levels |
+| Track information showed a missing sample rate | Android MediaStore sample rate is queried and stored |
 
 ## Current assessment
 
