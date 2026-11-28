@@ -232,7 +232,11 @@ class _EnhancementSlider extends StatelessWidget {
           child: Slider(
             value: value.toDouble().clamp(0, 1000),
             max: 1000,
-            onChanged: enabled ? (v) => onChanged(v.round()) : null,
+            onChanged: enabled
+                ? (v) {
+                    onChanged(v.round());
+                  }
+                : null,
           ),
         ),
         SizedBox(

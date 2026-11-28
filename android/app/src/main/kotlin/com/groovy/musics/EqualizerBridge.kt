@@ -38,8 +38,13 @@ class EqualizerBridge : MethodChannel.MethodCallHandler {
                 }
                 "usePreset" -> {
                     val preset = (call.argument<Number>("preset") ?: 0).toInt()
-                    equalizer?.usePreset(preset.toShort())
-                    result.success(true)
+                    val eq = equalizer
+                    if (eq == null) {
+                        result.success(null)
+                    } else {
+                        eq.usePreset(preset.toShort())
+                        result.success(describe())
+                    }
                 }
                 "setBassBoost" -> {
                     val strength = (call.argument<Number>("strength") ?: 0).toInt()
@@ -75,12 +80,26 @@ class EqualizerBridge : MethodChannel.MethodCallHandler {
             null
         }
         bassBoost = try {
-            BassBoost(0, session).also { it.enabled = false }
+            val effect = BassBoost(0, session)
+            if (!effect.strengthSupported) {
+                effect.release()
+                null
+            } else {
+                effect.enabled = false
+                effect
+            }
         } catch (_: Exception) {
             null
         }
         virtualizer = try {
-            Virtualizer(0, session).also { it.enabled = false }
+            val effect = Virtualizer(0, session)
+            if (!effect.strengthSupported) {
+                effect.release()
+                null
+            } else {
+                effect.enabled = false
+                effect
+            }
         } catch (_: Exception) {
             null
         }
@@ -102,12 +121,16 @@ class EqualizerBridge : MethodChannel.MethodCallHandler {
         val presets = (0 until eq.numberOfPresets.toInt()).map { i ->
             mapOf("index" to i, "name" to eq.getPresetName(i.toShort()))
         }
+        val levels = (0 until eq.numberOfBands.toInt()).map { i ->
+            eq.getBandLevel(i.toShort()).toInt()
+        }
         return mapOf(
             "available" to true,
             "bands" to bands,
             "minLevel" to range[0].toInt(),
             "maxLevel" to range[1].toInt(),
             "presets" to presets,
+            "bandLevels" to levels,
             "bassBoostAvailable" to (bassBoost != null),
             "virtualizerAvailable" to (virtualizer != null),
         )

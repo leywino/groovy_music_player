@@ -76,7 +76,8 @@ class EqualizerState {
 /// iOS does not offer a system equalizer for AVPlayer playback; the state
 /// reports `available: false` so the UI can explain the limitation honestly.
 class EqualizerController {
-  EqualizerController() : _supported = !kIsWeb && Platform.isAndroid;
+  EqualizerController({bool? androidOverride})
+    : _supported = androidOverride ?? (!kIsWeb && Platform.isAndroid);
 
   static const _channel = MethodChannel('groovy/audio_effects');
   final bool _supported;
@@ -113,16 +114,18 @@ class EqualizerController {
         final map = (raw as Map).cast<String, dynamic>();
         return EqPreset((map['index'] as num).toInt(), map['name'] as String);
       }).toList();
+      final levels = _levelsFrom(data);
       state.value = EqualizerState(
         available: true,
         bands: bands,
         presets: presets,
         enabled: _pending?.enabled ?? false,
-        bandLevels: _pending?.bandLevels ?? {for (final b in bands) b.index: 0},
+        bandLevels: levels ?? {for (final b in bands) b.index: 0},
         bassBoostAvailable: data['bassBoostAvailable'] as bool? ?? false,
         bassBoost: _pending?.bassBoost ?? 0,
         virtualizerAvailable: data['virtualizerAvailable'] as bool? ?? false,
         virtualizer: _pending?.virtualizer ?? 0,
+        selectedPreset: _pending?.selectedPreset,
       );
       final pending = _pending;
       _pending = null;
@@ -153,7 +156,7 @@ class EqualizerController {
   Future<void> setBandLevel(int band, int level) async {
     if (!_supported) return;
     final levels = {...state.value.bandLevels, band: level};
-    state.value = state.value.copyWith(bandLevels: levels);
+    state.value = state.value.copyWith(bandLevels: levels, selectedPreset: -1);
     if (state.value.available) {
       await _channel.invokeMethod('setBandLevel', {
         'band': band,
@@ -165,15 +168,28 @@ class EqualizerController {
   Future<void> applyPreset(int preset) async {
     if (!_supported) return;
     state.value = state.value.copyWith(selectedPreset: preset);
-    if (state.value.available) {
-      await _channel.invokeMethod('usePreset', {'preset': preset});
-      // Reflect device-applied levels in the UI.
-      final levels = {...state.value.bandLevels};
-      for (final band in state.value.bands) {
-        levels.putIfAbsent(band.index, () => 0);
+    if (!state.value.available) return;
+    try {
+      final data = await _channel.invokeMapMethod<String, dynamic>(
+        'usePreset',
+        {'preset': preset},
+      );
+      final levels = _levelsFrom(data);
+      if (levels != null) {
+        state.value = state.value.copyWith(
+          bandLevels: levels,
+          selectedPreset: preset,
+        );
       }
-      state.value = state.value.copyWith(bandLevels: levels);
+    } on PlatformException catch (e) {
+      state.value = state.value.copyWith(selectedPreset: -1, error: e.message);
     }
+  }
+
+  Map<int, int>? _levelsFrom(Map<String, dynamic>? data) {
+    final raw = data?['bandLevels'];
+    if (raw is! List) return null;
+    return {for (var i = 0; i < raw.length; i++) i: (raw[i] as num).toInt()};
   }
 
   Future<void> setBassBoost(int strength) async {
