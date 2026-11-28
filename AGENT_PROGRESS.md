@@ -138,8 +138,8 @@ None. All intended 3.1 code and tests are complete.
 | Commit | Message | Work |
 |---|---|---|
 | `431f4a1` | docs: start Groovy 3.1 experience overhaul | audit + progress file |
-| pending | feat(ui): overhaul product experience | design system, mini player, screens, tests, goldens, docs |
-| pending | docs: record 3.1 checkpoint hash | hash + status sync |
+| `c80e344` | feat(ui): overhaul product experience for 3.1 | design system, mini player, screens, tests, goldens, docs |
+| pending | docs: record 3.1 checkpoint hash | hash + status snapshot sync |
 
 ## H. Testing status
 
