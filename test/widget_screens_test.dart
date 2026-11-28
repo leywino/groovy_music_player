@@ -231,4 +231,56 @@ void main() {
 
     await close(tester);
   });
+
+  testWidgets('saves and restores a queue session', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(title: 'Aurora', artist: 'Nova', album: 'Night');
+    await harness.seedTrack(title: 'Comet', artist: 'Nova', album: 'Night');
+    final tracks = await harness.services.library.allTracks();
+    await harness.services.playback.setQueue(tracks, autoPlay: false);
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: TextButton(
+                    onPressed: () => showQueueSheet(context, ref),
+                    child: const Text('Open queue'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Open queue'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('Saved queues'));
+    await settle(tester);
+
+    expect(find.text('No saved queues'), findsOneWidget);
+    await tester.tap(find.text('Save current'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField).last, 'Road trip');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await settle(tester);
+    expect(find.text('Road trip'), findsOneWidget);
+
+    await harness.services.playback.clearQueue();
+    await settle(tester);
+    expect(harness.services.playback.queue, isEmpty);
+
+    await tester.tap(find.byTooltip('Restore queue'));
+    await settle(tester);
+    expect(harness.services.playback.queue, hasLength(2));
+
+    await close(tester);
+  });
 }

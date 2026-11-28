@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/name_dialog.dart';
 import '../../domain/models.dart';
+import 'saved_queues_sheet.dart';
 
 Future<void> showQueueSheet(BuildContext context, WidgetRef ref) {
   return showGroovySheet(context, builder: (_) => const _QueueSheet());
@@ -35,6 +37,11 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  IconButton(
+                    tooltip: 'Saved queues',
+                    onPressed: () => showSavedQueuesSheet(context, ref),
+                    icon: const Icon(Icons.bookmarks_outlined),
+                  ),
                   TextButton(
                     onPressed: queue.isEmpty
                         ? null
@@ -184,31 +191,12 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
     WidgetRef ref,
     List<Track> queue,
   ) async {
-    final controller = TextEditingController(text: 'Current queue');
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Save queue as playlist'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(labelText: 'Playlist name'),
-          onSubmitted: (value) => Navigator.pop(context, value),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
+    final name = await showNameDialog(
+      context,
+      title: 'Save queue as playlist',
+      label: 'Playlist name',
+      initialValue: 'Current queue',
     );
-    controller.dispose();
     if (name == null || name.trim().isEmpty) return;
     final services = ref.read(servicesProvider);
     final id = await services.playlists.create(name: name.trim());

@@ -7,7 +7,8 @@ your listening history — entirely on your device.
 
 ## Highlights
 
-- **Reliable background playback** with queue persistence, media notifications,
+- **Reliable background playback** with queue persistence, named saved queue
+  sessions, media notifications,
   lock-screen controls, audio focus and interruption handling.
 - **Offline library** indexed from Android MediaStore or iOS app storage, with
   incremental scans, duplicate detection, folder exclusions, folder artwork
@@ -67,7 +68,7 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 
 ## Verification status
 
-110 automated tests, analysis, debug and release builds pass on Linux. Runtime device
+113 automated tests, analysis, debug and release builds pass on Linux. Runtime device
 testing remains outstanding: the Android emulator crashes before boot on this
 host, and iOS configuration cannot be built or device-tested here. See
 ROADMAP.md for the remaining release checks.

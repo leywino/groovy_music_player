@@ -38,7 +38,7 @@ Status vocabulary:
 | Typo-tolerant search | Yes | Complete and verified | — | Both | — |
 | Lyrics search | Yes | Missing | Low | Both | Index embedded lyrics |
 | Queue persistence | Yes | Complete and verified | — | Both | — |
-| Multiple saved queues | Named queues | Partially implemented | Medium | Both | Queue library |
+| Multiple saved queues | Named queues | Complete and verified | — | Both | Named queue library with remapping |
 | Home composition | Yes | Partially implemented | Medium | Both | Reorder/hide sections |
 | Ratings | Yes | Complete and verified | — | Both | — |
 | Moods/tags/languages | Yes | Missing | Low | Both | Optional metadata dimensions |

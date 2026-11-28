@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 110 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 113 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -112,6 +112,7 @@ physical Android device (pending).
       and settings.
 - [x] Folder exclusions with destructive-free rescans and folder artwork fallback
       (`cover`/`folder`/`albumart`/`front`) on Android and iOS.
+- [x] Named saved queue sessions with availability remapping.
 - [ ] Accessibility semantics and compact/landscape golden coverage.
 - [ ] Physical-device validation and real release signing.
 

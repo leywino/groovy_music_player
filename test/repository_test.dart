@@ -4,6 +4,7 @@ import 'package:groovy_music_player/core/db/groovy_database.dart';
 import 'package:groovy_music_player/data/history_repository.dart';
 import 'package:groovy_music_player/data/library_repository.dart';
 import 'package:groovy_music_player/data/playlist_repository.dart';
+import 'package:groovy_music_player/data/queue_session_repository.dart';
 import 'package:groovy_music_player/domain/models.dart';
 
 Future<int> insertTrack(
@@ -46,12 +47,14 @@ void main() {
   late LibraryRepository library;
   late PlaylistRepository playlists;
   late HistoryRepository history;
+  late QueueSessionRepository queueSessions;
 
   setUp(() {
     db = GroovyDatabase.memory();
     library = LibraryRepository(db);
     playlists = PlaylistRepository(db);
     history = HistoryRepository(db);
+    queueSessions = QueueSessionRepository(db);
   });
 
   tearDown(() => db.close());
@@ -303,6 +306,57 @@ void main() {
       final summary = await history.watchSummary().first;
       expect(summary.plays, 0);
       expect(await library.watchTracks().first, hasLength(1));
+    });
+  });
+
+  group('saved queues', () {
+    test('saves, resolves in order, remaps a missing current track', () async {
+      final a = await library.byIds([await insertTrack(db, title: 'Alpha')]);
+      final b = await library.byIds([await insertTrack(db, title: 'Bravo')]);
+      await queueSessions.save(
+        name: 'Night drive',
+        tracks: [...a, ...b],
+        index: 1,
+        positionMs: 45000,
+      );
+
+      final sessions = await queueSessions.list();
+      expect(sessions, hasLength(1));
+      expect(sessions.single.name, 'Night drive');
+      expect(sessions.single.paths, [a.single.path, b.single.path]);
+
+      var resolved = await queueSessions.resolve(sessions.single);
+      expect(resolved.tracks.map((t) => t.title), ['Alpha', 'Bravo']);
+      expect(resolved.index, 1);
+      expect(resolved.positionMs, 45000);
+
+      await (db.update(db.tracks)..where((t) => t.id.equals(b.single.id)))
+          .write(const TracksCompanion(isMissing: Value(true)));
+      resolved = await queueSessions.resolve(sessions.single);
+      expect(resolved.tracks.map((t) => t.title), ['Alpha']);
+      expect(resolved.index, 0);
+      expect(resolved.positionMs, 0);
+
+      await queueSessions.delete(sessions.single.id);
+      expect(await queueSessions.list(), isEmpty);
+    });
+
+    test('keeps a restored position for the same current track', () async {
+      final tracks = await library.byIds([
+        await insertTrack(db, title: 'Alpha'),
+        await insertTrack(db, title: 'Bravo'),
+      ]);
+      await queueSessions.save(
+        name: 'Saved',
+        tracks: tracks,
+        index: 0,
+        positionMs: 12000,
+      );
+      final resolved = await queueSessions.resolve(
+        (await queueSessions.list()).single,
+      );
+      expect(resolved.index, 0);
+      expect(resolved.positionMs, 12000);
     });
   });
 }

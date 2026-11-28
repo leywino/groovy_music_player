@@ -38,7 +38,9 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Playlist recovery UI for unavailable tracks, including M3U imports whose
   referenced files are gone.
 - Swipe-to-remove queue rows alongside the existing remove controls.
-- Unit, repository, scan, media-session, widget and golden tests (110 tests).
+- Named saved queue sessions with availability remapping and restore-position
+  preservation.
+- Unit, repository, scan, media-session, widget and golden tests (113 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed

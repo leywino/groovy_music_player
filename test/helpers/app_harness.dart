@@ -16,6 +16,7 @@ import 'package:groovy_music_player/data/library_repository.dart';
 import 'package:groovy_music_player/data/media_source.dart';
 import 'package:groovy_music_player/data/metadata_writer.dart';
 import 'package:groovy_music_player/data/playlist_repository.dart';
+import 'package:groovy_music_player/data/queue_session_repository.dart';
 import 'package:groovy_music_player/data/scan_service.dart';
 import 'package:groovy_music_player/playback/audio_handler.dart';
 import 'package:groovy_music_player/playback/equalizer.dart';
@@ -52,6 +53,7 @@ class TestHarness {
     final library = LibraryRepository(db);
     final playlists = PlaylistRepository(db);
     final history = HistoryRepository(db);
+    final queueSessions = QueueSessionRepository(db);
     final scanner = ScanService(db, mediaSource, artwork);
     final scan = ScanController(scanner);
     final playback = PlaybackService(
@@ -84,6 +86,7 @@ class TestHarness {
       equalizer: EqualizerController(),
       metadata: MetadataWriter(),
       backup: backup,
+      queueSessions: queueSessions,
       musicDirectory: temp,
     );
     return TestHarness._(services: services, temp: temp, db: db);

@@ -20,6 +20,7 @@ import '../data/library_repository.dart';
 import '../data/media_source.dart';
 import '../data/metadata_writer.dart';
 import '../data/playlist_repository.dart';
+import '../data/queue_session_repository.dart';
 import '../data/scan_service.dart';
 import '../playback/audio_engine.dart';
 import '../playback/audio_handler.dart';
@@ -127,6 +128,7 @@ class AppServices {
     required this.equalizer,
     required this.metadata,
     required this.backup,
+    required this.queueSessions,
     required this.musicDirectory,
   });
 
@@ -145,6 +147,7 @@ class AppServices {
   final EqualizerController equalizer;
   final MetadataWriter metadata;
   final BackupService backup;
+  final QueueSessionRepository queueSessions;
   final Directory musicDirectory;
 
   static Future<AppServices> bootstrap() async {
@@ -169,6 +172,7 @@ class AppServices {
     final library = LibraryRepository(db);
     final playlists = PlaylistRepository(db);
     final history = HistoryRepository(db);
+    final queueSessions = QueueSessionRepository(db);
     final scanner = ScanService(
       db,
       mediaSource,
@@ -246,6 +250,7 @@ class AppServices {
       equalizer: equalizer,
       metadata: MetadataWriter(),
       backup: backup,
+      queueSessions: queueSessions,
       musicDirectory: musicDirectory,
     );
   }
