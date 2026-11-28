@@ -93,13 +93,26 @@ class TestHarness {
     int playCount = 0,
     bool favorite = false,
     int durationMs = 180000,
+    String? artworkKey,
+    int? lastPlayedAt,
+    int rating = 0,
+    int trackNumber = 1,
+    int discNumber = 1,
+    int year = 2024,
+    int sizeBytes = 5000000,
+    String format = 'FLAC',
+    int bitrate = 900000,
+    int sampleRate = 44100,
+    int channels = 2,
   }) {
     final token = '$title ${artist.toLowerCase()}';
+    final fileName = '${title.replaceAll(' ', '_')}.${format.toLowerCase()}';
     return db
         .into(db.tracks)
         .insert(
           TracksCompanion.insert(
-            path: 'file:///music/${title.replaceAll(' ', '_')}.mp3',
+            path: 'file:///music/$fileName',
+            filePath: Value('/music/$fileName'),
             title: title,
             artist: Value(artist),
             album: Value(album),
@@ -109,12 +122,29 @@ class TestHarness {
             genre: Value(genre),
             folderPath: Value('/music/$artist'),
             durationMs: Value(durationMs),
+            sizeBytes: Value(sizeBytes),
+            format: Value(format),
+            bitrate: Value(bitrate),
+            sampleRate: Value(sampleRate),
+            channels: Value(channels),
             dateAdded: Value(DateTime(2024, 1, 1).millisecondsSinceEpoch),
             searchText: Value(token.toLowerCase()),
             playCount: Value(playCount),
+            lastPlayedAt: Value(lastPlayedAt),
+            rating: Value(rating),
+            artworkKey: Value(artworkKey),
+            trackNumber: Value(trackNumber),
+            discNumber: Value(discNumber),
+            year: Value(year),
             isFavorite: Value(favorite),
           ),
         );
+  }
+
+  /// Places fixture artwork in the cache under [key].
+  void seedArtwork(String key, List<int> bytes) {
+    File('${temp.path}/$key.jpg').writeAsBytesSync(bytes);
+    services.artwork.useMemoryImage(key, Uint8List.fromList(bytes));
   }
 
   void dispose() {
