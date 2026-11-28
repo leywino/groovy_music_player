@@ -13,12 +13,14 @@ class PlaybackService {
     required this._persistence,
     this._history,
     this._trackLoader,
-  });
+    DateTime Function()? clock,
+  }) : _now = clock ?? DateTime.now;
 
   final AudioEngine _engine;
   final PlaybackPersistence _persistence;
   final PlaybackHistory? _history;
   final Future<List<Track>> Function(List<int> ids)? _trackLoader;
+  final DateTime Function() _now;
 
   final ValueNotifier<PlaybackSnapshot> snapshot = ValueNotifier(
     const PlaybackSnapshot(),
@@ -411,12 +413,12 @@ class PlaybackService {
 
   Future<void> startSleepTimer(Duration duration) async {
     _sleepTimer?.cancel();
-    _sleepDeadline = DateTime.now().add(duration);
+    _sleepDeadline = _now().add(duration);
     _emit();
     _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
       final deadline = _sleepDeadline;
       if (deadline == null) return;
-      if (DateTime.now().isAfter(deadline)) {
+      if (_now().isAfter(deadline)) {
         timer.cancel();
         _sleepDeadline = null;
         await pause();
