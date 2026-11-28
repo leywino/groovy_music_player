@@ -14,7 +14,8 @@ your listening history — entirely on your device.
   incremental scans, duplicate detection, folder exclusions, folder artwork
   fallback and missing-file recovery.
 - **Artwork-first interface**: immersive Now Playing, palette-derived backgrounds,
-  shared artwork transitions, mini player and queue.
+  shared artwork transitions, a persistent mini player across library screens,
+  responsive landscape layouts and queue.
 - **Smart organization**: albums, artists, genres, folders, favorites, recently
   added/played, most played, static and rule-based smart playlists, plus M3U
   playlist import and export.
@@ -76,11 +77,13 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 
 ## Verification status
 
-122 automated tests, analysis, debug and release builds pass on Linux. Android
-17 device validation on an A015 covered onboarding, library scanning and
-artwork fallback, playback, background audio, notification and lock-screen
-controls, queue/seek/repeat/shuffle, force-stop restore, equalizer presets,
-bass boost, virtualizer, sleep timer, lyrics empty state and track information.
-Bluetooth/headset unplug, call/audio-focus interruption, timer expiry and iOS
-remain unverified; iOS cannot be built on Linux. See DEVICE_TESTING.md for
-evidence and ROADMAP.md for remaining release checks.
+132 automated tests (38 golden baselines), analysis, debug and release builds
+pass on Linux. Android 17 device validation on an A015 covered onboarding,
+library scanning and artwork fallback, playback, background audio, notification
+and lock-screen controls, queue/seek/repeat/shuffle, force-stop restore,
+equalizer presets, bass boost, virtualizer, sleep timer, lyrics empty state and
+track information. The 3.1 experience overhaul has automated and golden
+coverage but has not been re-validated on a physical device. Bluetooth/headset
+unplug, call/audio-focus interruption, timer expiry and iOS remain unverified;
+iOS cannot be built on Linux. See DEVICE_TESTING.md for evidence and
+ROADMAP.md for remaining release checks.

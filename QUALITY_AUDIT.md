@@ -8,8 +8,8 @@ Date: 2026-11-28. Branch `main`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 122 passing (76 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 34 golden) |
-| `flutter test test/golden` | 34 passing without baseline updates |
+| `flutter test` | 132 passing (82 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 38 golden) |
+| `flutter test test/golden` | 38 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
 | iOS build | Not runnable on Linux |
@@ -53,12 +53,13 @@ Date: 2026-11-28. Branch `main`.
 
 ### Visual/accessibility
 
-5. Semantics, contrast and focus-order regression coverage is absent; only
-   large-text and compact-height rendering are covered by goldens.
-6. Several icon-only controls rely on tooltips but not explicit semantic
-   labels.
-7. Landscape/tablet layouts are untested; Now Playing is portrait-locked at
-   the application level.
+5. Semantics now cover navigation tabs, cards, track rows, player controls and
+   lyrics, but focus-order regression coverage is still absent.
+6. Icon-only controls carry tooltips and semantic labels; contrast has not been
+   measured with an automated checker.
+7. Landscape is enabled and covered by goldens (home, player) plus a
+   large-text songs golden; physical-device landscape, foldables and dynamic
+   safe areas remain unverified.
 
 ### Engineering
 
@@ -70,6 +71,14 @@ Date: 2026-11-28. Branch `main`.
 
 ## Resolved since baseline
 
+- Persistent mini player on pushed library, playlist, album, artist and
+  track-info screens, with route-aware exclusion on the player and settings.
+- Shared motion/radius/spacing tokens, pressable cards and haptic feedback.
+- Home, library, player, queue, search and settings visual pass with 38
+  reviewed goldens, including landscape and large-text coverage.
+- Insights card navigated to the wrong screen; queue clear had no confirmation;
+  search shelves ignored text scale; home shelves repeated albums.
+- Navigation, card and player semantics, plus landscape orientation support.
 - Lyrics for embedded plain text and LRC with active-line highlighting,
   auto-follow and tap-to-seek.
 - Five-star ratings settable from track actions and shown in track information.

@@ -6,14 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/settings/settings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
 import '../../domain/models.dart';
 import '../library/album_detail_screen.dart';
 import '../library/tracks_screen.dart';
 import '../library/artist_detail_screen.dart';
-import '../library/library_management_screen.dart';
+import '../insights/insights_screen.dart';
 import '../player/track_actions.dart';
+import '../../playback/audio_engine.dart';
 import '../settings/theme_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -26,7 +28,6 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final services = ref.watch(servicesProvider);
     final text = Theme.of(context).textTheme;
-    final scheme = Theme.of(context).colorScheme;
     final trackCount = ref.watch(trackCountProvider).value ?? 0;
     final recent = ref.watch(recentlyPlayedProvider).value ?? const <Track>[];
     final added = ref.watch(recentlyAddedProvider).value ?? const <Track>[];
@@ -48,6 +49,9 @@ class HomeScreen extends ConsumerWidget {
     // Horizontal shelves must grow with the accessibility text scale.
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     double shelfHeight(double art) => art + 18 + 40 * textScale;
+
+    final recentAlbums = _uniqueAlbums(recent);
+    final addedAlbums = _uniqueAlbums(added);
 
     final sections = <HomeSection, List<Widget>>{
       HomeSection.continueListening: recent.isEmpty
@@ -72,24 +76,28 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: recent.length,
+                  itemCount: recentAlbums.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (context, i) => SizedBox(
                     width: 118,
                     child: AlbumCard(
                       size: 118,
                       album: Album(
-                        key: recent[i].albumKey,
-                        title: recent[i].displayAlbum,
-                        albumArtist: recent[i].displayArtist,
+                        key: recentAlbums[i].albumKey,
+                        title: recentAlbums[i].displayAlbum,
+                        albumArtist: recentAlbums[i].displayArtist,
                         year: 0,
                         trackCount: 0,
                         duration: Duration.zero,
-                        artworkKey: recent[i].artworkKey,
+                        artworkKey: recentAlbums[i].artworkKey,
                       ),
                       onTap: () => ref
                           .read(playbackProvider)
-                          .playTrack(recent[i], context: recent, startIndex: i),
+                          .playTrack(
+                            recentAlbums[i],
+                            context: recent,
+                            startIndex: recent.indexOf(recentAlbums[i]),
+                          ),
                     ),
                   ),
                 ),
@@ -114,22 +122,26 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: added.length,
+                  itemCount: addedAlbums.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (context, i) => AlbumCard(
                     size: 118,
                     album: Album(
-                      key: added[i].albumKey,
-                      title: added[i].title,
-                      albumArtist: added[i].displayArtist,
+                      key: addedAlbums[i].albumKey,
+                      title: addedAlbums[i].displayAlbum,
+                      albumArtist: addedAlbums[i].displayArtist,
                       year: 0,
                       trackCount: 0,
                       duration: Duration.zero,
-                      artworkKey: added[i].artworkKey,
+                      artworkKey: addedAlbums[i].artworkKey,
                     ),
                     onTap: () => ref
                         .read(playbackProvider)
-                        .playTrack(added[i], context: added, startIndex: i),
+                        .playTrack(
+                          addedAlbums[i],
+                          context: added,
+                          startIndex: added.indexOf(addedAlbums[i]),
+                        ),
                   ),
                 ),
               ),
@@ -231,11 +243,9 @@ class HomeScreen extends ConsumerWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
           child: _InsightCard(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => const LibraryManagementScreen(),
-              ),
-            ),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const InsightsScreen())),
           ),
         ),
       ],
@@ -247,41 +257,36 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 40),
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 12, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          greeting,
-                          style: text.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text('Your music', style: text.displaySmall),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Customize appearance',
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const ThemeScreen()),
-                    ),
-                    icon: const Icon(Icons.palette_outlined),
-                  ),
-                ],
+            ScreenHeader(
+              title: 'Your music',
+              subtitle: '$greeting · ${plural(trackCount, 'track')}',
+              padding: const EdgeInsets.fromLTRB(20, 14, 10, 2),
+              trailing: IconButton(
+                tooltip: 'Customize appearance',
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const ThemeScreen())),
+                icon: const Icon(Icons.palette_outlined),
               ),
             ),
             if (settings.value.lastImportAt != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                child: Text(
-                  'Libraries are local. Nothing leaves this device.',
-                  style: text.bodySmall,
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 13,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Libraries are local. Nothing leaves this device.',
+                        style: text.bodySmall,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             for (final section in settings.value.homeSections)
@@ -292,6 +297,16 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+List<Track> _uniqueAlbums(List<Track> tracks, {int limit = 12}) {
+  final seen = <String>{};
+  final unique = <Track>[];
+  for (final track in tracks) {
+    if (seen.add(track.albumKey)) unique.add(track);
+    if (unique.length == limit) break;
+  }
+  return unique;
 }
 
 class _EmptyHome extends ConsumerWidget {
@@ -423,72 +438,120 @@ class _ContinueCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
-      child: Material(
-        color: scheme.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(24),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: () => ref
-              .read(playbackProvider)
-              .playTrack(
-                track,
-                context: contextTracks,
-                startIndex: contextTracks.indexOf(track),
+    final service = ref.watch(playbackProvider);
+    return ValueListenableBuilder<PlaybackSnapshot>(
+      valueListenable: service.snapshot,
+      builder: (context, snap, _) {
+        final isCurrent = snap.current?.id == track.id;
+        final progress = isCurrent ? snap.progress : 0.0;
+        void play() {
+          service.playTrack(
+            track,
+            context: contextTracks,
+            startIndex: contextTracks.indexOf(track),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.alphaBlend(
+                    scheme.primary.withValues(alpha: 0.22),
+                    scheme.surfaceContainerLow,
+                  ),
+                  scheme.surfaceContainerLow,
+                ],
               ),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              children: [
-                ArtworkView(artworkKey: track.artworkKey, size: 84, radius: 16),
-                const SizedBox(width: 15),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'CONTINUE LISTENING',
-                        style: text.labelSmall?.copyWith(
-                          letterSpacing: 1.2,
-                          color: scheme.primary,
-                        ),
+              border: Border.all(color: scheme.primary.withValues(alpha: 0.18)),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(24),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: play,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          ArtworkView(
+                            artworkKey: track.artworkKey,
+                            size: 82,
+                            radius: 17,
+                          ),
+                          const SizedBox(width: 15),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isCurrent
+                                      ? 'NOW PLAYING'
+                                      : 'CONTINUE LISTENING',
+                                  style: text.labelSmall?.copyWith(
+                                    letterSpacing: 1.2,
+                                    color: scheme.primary,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  track.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.titleMedium,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  track.displayArtist,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: isCurrent ? service.toggle : play,
+                            tooltip: isCurrent && snap.playing
+                                ? 'Pause'
+                                : 'Play',
+                            style: IconButton.styleFrom(
+                              backgroundColor: scheme.onSurface,
+                              foregroundColor: scheme.surface,
+                              minimumSize: const Size(48, 48),
+                            ),
+                            icon: Icon(
+                              isCurrent && snap.playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        track.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.titleMedium,
+                    ),
+                    if (isCurrent)
+                      LinearProgressIndicator(
+                        value: progress.clamp(0.0, 1.0),
+                        minHeight: 2.5,
+                        backgroundColor: Colors.transparent,
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        track.displayArtist,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall,
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: scheme.onSurface,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    color: scheme.surface,
-                    size: 26,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

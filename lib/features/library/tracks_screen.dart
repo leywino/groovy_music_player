@@ -7,6 +7,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../data/library_repository.dart';
 import '../../domain/models.dart';
+import '../player/player_scaffold.dart';
 import '../player/track_actions.dart';
 import 'album_detail_screen.dart';
 import 'artist_detail_screen.dart';
@@ -26,7 +27,7 @@ class _SongsScreenState extends ConsumerState<SongsScreen> {
   @override
   Widget build(BuildContext context) {
     final repository = ref.watch(libraryRepositoryProvider);
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(
         title: const Text('Songs'),
         actions: [
@@ -135,7 +136,7 @@ class AlbumsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final albums = ref.watch(albumsProvider);
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(title: const Text('Albums')),
       body: albums.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -184,7 +185,7 @@ class ArtistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final artists = ref.watch(artistsProvider);
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(title: const Text('Artists')),
       body: artists.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -225,7 +226,7 @@ class GenresScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final genres = ref.watch(libraryRepositoryProvider).watchGenres();
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(title: const Text('Genres')),
       body: StreamBuilder<List<GenreCount>>(
         stream: genres,
@@ -279,7 +280,7 @@ class FoldersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final folders = ref.watch(libraryRepositoryProvider).watchFolders();
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(title: const Text('Folders')),
       body: StreamBuilder<List<FolderCount>>(
         stream: folders,
@@ -354,7 +355,7 @@ class CollectionTracksScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(title: Text(title)),
       body: tracks.isEmpty
           ? EmptyState(

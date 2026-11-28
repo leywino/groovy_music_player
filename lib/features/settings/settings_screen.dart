@@ -28,18 +28,12 @@ class SettingsScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 48),
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text('Settings', style: text.displaySmall),
+            const ScreenHeader(
+              title: 'Settings',
+              subtitle: 'Make Groovy feel like yours.',
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 4),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              child: Text(
-                'Make Groovy feel like yours.',
-                style: text.bodySmall,
-              ),
-            ),
-            _SectionLabel('APPEARANCE', scheme, text),
+            _SectionLabel('Appearance', scheme, text),
             ListTile(
               leading: const Icon(Icons.palette_outlined),
               title: const Text('Theme & personalization'),
@@ -50,7 +44,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const ThemeScreen())),
             ),
-            _SectionLabel('PLAYBACK', scheme, text),
+            _SectionLabel('Playback', scheme, text),
             SwitchListTile(
               secondary: const Icon(Icons.waves_rounded),
               title: const Text('Fade transitions'),
@@ -88,7 +82,7 @@ class SettingsScreen extends ConsumerWidget {
                 },
               ),
             ),
-            _SectionLabel('LIBRARY', scheme, text),
+            _SectionLabel('Library', scheme, text),
             ListTile(
               leading: const Icon(Icons.radar_rounded),
               title: const Text('Scan library'),
@@ -138,7 +132,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            _SectionLabel('PRIVACY & DATA', scheme, text),
+            _SectionLabel('Privacy & data', scheme, text),
             ListTile(
               leading: const Icon(Icons.cloud_upload_outlined),
               title: const Text('Back up data'),
@@ -274,7 +268,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
               ),
             ),
-            _SectionLabel('ABOUT', scheme, text),
+            _SectionLabel('About', scheme, text),
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
               title: const Text('About Groovy'),
@@ -289,13 +283,13 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: 'Groovy',
-                applicationVersion: '3.0.0',
+                applicationVersion: '3.1.0',
               ),
             ),
             const SizedBox(height: 20),
             Center(
               child: Text(
-                'Groovy 3.0.0 · Offline by design',
+                'Groovy 3.1.0 · Offline by design',
                 style: text.bodySmall,
               ),
             ),
@@ -321,11 +315,11 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 8),
+      padding: const EdgeInsets.fromLTRB(20, 26, 20, 6),
       child: Text(
         title,
-        style: text.labelSmall?.copyWith(
-          letterSpacing: 1.4,
+        style: text.labelMedium?.copyWith(
+          letterSpacing: 0.1,
           color: scheme.onSurfaceVariant,
           fontWeight: FontWeight.w600,
         ),

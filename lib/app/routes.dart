@@ -25,22 +25,30 @@ Route<T> groovyRoute<T>(Widget page, {bool fullscreen = false}) {
 
 Route<T> nowPlayingRoute<T>(Widget page) {
   return PageRouteBuilder<T>(
+    settings: const RouteSettings(name: 'now-playing'),
     opaque: false,
-    barrierColor: Colors.black54,
-    transitionDuration: const Duration(milliseconds: 420),
-    reverseTransitionDuration: AppMotion.medium,
+    barrierColor: Colors.black.withValues(alpha: 0.35),
+    transitionDuration: const Duration(milliseconds: 400),
+    reverseTransitionDuration: const Duration(milliseconds: 260),
     pageBuilder: (_, _, _) => page,
     transitionsBuilder: (_, animation, _, child) {
-      final curved = CurvedAnimation(
+      final slide = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
+        curve: AppMotion.emphasized,
       );
-      return SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 1),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
+      final fade = CurvedAnimation(
+        parent: animation,
+        curve: const Interval(0, 0.55, curve: Curves.easeOut),
+      );
+      return FadeTransition(
+        opacity: fade,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.12),
+            end: Offset.zero,
+          ).animate(slide),
+          child: child,
+        ),
       );
     },
   );
