@@ -33,8 +33,9 @@ no server, no streaming. This file is a point-in-time summary; `ROADMAP.md`,
 | Library benchmark | 10,000-track in-memory fixture passing |
 | Dart source | 21,472 lines in `lib/`, 3,711 lines in `test/` |
 
-Last documented build results (3.0, 2026-11-28): debug APK passing, release APK
-passing with debug-signing fallback. Not re-run for 3.1.
+Builds: the 3.1 debug APK builds on this host (`app-debug.apk`, 2026-11-28).
+The last release APK build was 3.0 (debug-signing fallback); release was not
+re-run for 3.1.
 
 ## What is implemented
 
