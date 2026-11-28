@@ -150,7 +150,9 @@ None. All intended 3.1 code and tests are complete.
 | `flutter test` | **132 passed, 1 skipped**, exit 0 |
 | `flutter test test/golden` | 38 baselines pass without updates |
 | `flutter test test/ui_experience_test.dart` | 6/6 pass |
-| Android/iOS builds | Not run in this session |
+| `flutter build apk --debug` | Pass — `app-debug.apk` built (123 s) |
+| Android release build | Not run in this session |
+| iOS build | Not runnable on Linux |
 | Physical device | Not available; 3.1 not device-validated |
 
 ## I. Known issues and technical debt
