@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:groovy_music_player/data/media_source.dart';
 
@@ -24,6 +24,8 @@ ScannedTrack trackIn(String folder, {Uint8List? embedded}) => ScannedTrack(
 );
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('groovy/media');
   late Directory temp;
 
   setUp(() async {
@@ -31,7 +33,42 @@ void main() {
   });
 
   tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, null);
     await temp.delete(recursive: true);
+  });
+
+  test('reads sample rate and bitrate from Android MediaStore', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method != 'queryAudio') return null;
+          return [
+            <String, Object?>{
+              'uri': 'content://media/external/audio/media/7',
+              'filePath': '/sdcard/Music/track.flac',
+              'title': 'Track',
+              'artist': 'Nova',
+              'album': 'Night',
+              'albumArtist': 'Nova',
+              'genre': 'Ambient',
+              'durationMs': 60000,
+              'trackNumber': 1,
+              'year': 2024,
+              'dateAdded': 1,
+              'dateModified': 1,
+              'sizeBytes': 10,
+              'folderPath': 'Music',
+              'bitrate': 900000,
+              'sampleRate': 44100,
+              'format': 'flac',
+            },
+          ];
+        });
+
+    final tracks = await AndroidMediaSource().scan(sinceMs: 0);
+
+    expect(tracks.single.bitrate, 900000);
+    expect(tracks.single.sampleRate, 44100);
   });
 
   test('falls back to conventional folder artwork', () async {

@@ -163,6 +163,7 @@ class AndroidMediaSource implements MediaSource {
           sizeBytes: (row['sizeBytes'] as num?)?.toInt() ?? 0,
           folderPath: row['folderPath'] as String? ?? '',
           bitrate: (row['bitrate'] as num?)?.toInt() ?? 0,
+          sampleRate: (row['sampleRate'] as num?)?.toInt() ?? 0,
           format: row['format'] as String? ?? '',
         ),
       );

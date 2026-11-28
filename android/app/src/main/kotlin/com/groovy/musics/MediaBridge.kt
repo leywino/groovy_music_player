@@ -84,9 +84,13 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             MediaStore.Audio.Media.MIME_TYPE,
             MediaStore.Audio.Media.ALBUM_ID,
         )
-        // Bitrate is only guaranteed as a MediaStore column from Android 11.
+        // Bitrate and sample rate are only guaranteed as MediaStore columns
+        // from Android 11 and 12 respectively.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             projection.add(MediaStore.Audio.Media.BITRATE)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            projection.add(MediaStore.Audio.Media.SAMPLERATE)
         }
         // Android 10 added scoped-storage relative paths.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -124,6 +128,9 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
             val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
             val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             val bitrateCol = cursor.getColumnIndex(MediaStore.Audio.Media.BITRATE)
+            val sampleRateCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.SAMPLERATE)
+            } else -1
             val relativeCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
             } else -1
@@ -167,6 +174,9 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
                         "albumId" to cursor.getLong(albumIdCol),
                         "bitrate" to if (bitrateCol >= 0 && !cursor.isNull(bitrateCol)) {
                             cursor.getInt(bitrateCol)
+                        } else 0,
+                        "sampleRate" to if (sampleRateCol >= 0 && !cursor.isNull(sampleRateCol)) {
+                            cursor.getInt(sampleRateCol)
                         } else 0,
                     )
                 )
