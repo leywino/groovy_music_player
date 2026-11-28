@@ -17,7 +17,7 @@ in this Linux environment.
 - [x] Flutter 3.50 project with Dart 3.14 constraints.
 - [x] AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, Java 17, compileSdk 37, minSdk 24.
 - [x] Remove web/desktop platform folders and stale platform files.
-- [x] Android manifest, permissions, application ID `com.groovy.musics`.
+- [x] Android manifest, permissions, application ID `com.leywin.groovy`.
 - [x] iOS deployment target 15.0, background audio, file sharing.
 - [x] Dependency audit and removal of incompatible packages.
 - [x] Composition root, typed errors, startup failure screen.

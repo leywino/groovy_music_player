@@ -51,7 +51,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 
 ### Changed
 
-- Application ID, package name and display name now use `com.groovy.musics` /
+- Application ID, package name and display name now use `com.leywin.groovy` /
   Groovy.
 - Android toolchain: AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.20, Java 17,
   compileSdk 37, minSdk 24.

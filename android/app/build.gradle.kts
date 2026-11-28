@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.groovy.musics"
+    namespace = "com.leywin.groovy"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.groovy.musics"
+        applicationId = "com.leywin.groovy"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

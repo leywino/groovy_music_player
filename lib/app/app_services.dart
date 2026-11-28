@@ -189,7 +189,7 @@ class AppServices {
         (track) => artwork.fileFor(track.artworkKey)?.uri,
       ),
       config: const AudioServiceConfig(
-        androidNotificationChannelId: 'com.groovy.musics.playback',
+        androidNotificationChannelId: 'com.leywin.groovy.playback',
         androidNotificationChannelName: 'Playback',
         androidNotificationChannelDescription: 'Groovy playback controls',
         androidNotificationOngoing: true,
