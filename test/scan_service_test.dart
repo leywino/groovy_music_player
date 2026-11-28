@@ -17,6 +17,7 @@ ScannedTrack scanned(
   int size = 512,
   double? replayGain,
   String folder = '/music',
+  Uint8List? artworkBytes,
 }) => ScannedTrack(
   uri: 'file:///music/$name.mp3',
   filePath: '/music/$name.mp3',
@@ -35,18 +36,21 @@ ScannedTrack scanned(
   folderPath: folder,
   format: 'mp3',
   replayGainTrack: replayGain,
+  artworkBytes: artworkBytes,
 );
 
 class FakeSource implements MediaSource {
   FakeSource(this.tracks);
   List<ScannedTrack> tracks;
   bool returnAll = true;
+  Uint8List? Function(ScannedTrack track)? artwork;
 
   @override
   bool get supportsIncremental => true;
 
   @override
-  Future<Uint8List?> artworkFor(ScannedTrack track) async => null;
+  Future<Uint8List?> artworkFor(ScannedTrack track) async =>
+      artwork?.call(track);
 
   @override
   Future<List<ScannedTrack>> scan({
@@ -210,6 +214,36 @@ void main() {
     excluded = [];
     await filtered.scan(full: true);
     expect(await library.watchTracks().first, hasLength(3));
+  });
+
+  test('album artwork falls back across tracks without embedded art', () async {
+    final art = Uint8List.fromList([1, 2, 3, 4]);
+    source.tracks = [
+      scanned('Paper Planes', album: 'Coastal'),
+      scanned('Low Tide', album: 'Coastal', artworkBytes: art),
+    ];
+
+    final report = await scan.scan(full: true);
+
+    expect(report.artworkFound, 1);
+    expect(await library.albumArtworkFor('nova|coastal'), isNotNull);
+  });
+
+  test('full rescan assigns new artwork to unchanged rows', () async {
+    await scan.scan(full: true);
+    expect(await library.albumArtworkFor('nova|first'), isNull);
+
+    final art = Uint8List.fromList([9, 8, 7]);
+    source.artwork = (_) => art;
+    final report = await scan.scan(full: true);
+
+    expect(report.updated, 0);
+    final key = await library.albumArtworkFor('nova|first');
+    expect(key, isNotNull);
+    expect(
+      (await library.watchTracks().first).map((track) => track.artworkKey),
+      everyElement(key),
+    );
   });
 
   test('cancellation stops a scan and reports it', () async {

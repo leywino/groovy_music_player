@@ -164,7 +164,7 @@ class ScanService {
       // Artwork is deduplicated per album. Android thumbnails are fetched from
       // MediaStore; on iOS the embedded image already came from the parser.
       final artworkByKey = <String, String>{};
-      final albumsWithoutArt = <String, ScannedTrack>{};
+      final artworkCandidates = <String, List<ScannedTrack>>{};
       for (final row in existingRows) {
         if (row.artworkKey != null && row.artworkKey!.isNotEmpty) {
           artworkByKey[row.albumKey] = row.artworkKey!;
@@ -176,15 +176,14 @@ class ScanService {
         if (old?.artworkKey != null && old!.artworkKey!.isNotEmpty) {
           artworkByKey.putIfAbsent(albumKey, () => old.artworkKey!);
         }
-        if (item.artworkBytes != null && item.artworkBytes!.isNotEmpty) {
-          albumsWithoutArt.putIfAbsent(albumKey, () => item);
-        } else if (!artworkByKey.containsKey(albumKey)) {
-          albumsWithoutArt.putIfAbsent(albumKey, () => item);
+        if (!artworkByKey.containsKey(albumKey)) {
+          final candidates = artworkCandidates.putIfAbsent(albumKey, () => []);
+          if (candidates.length < 6) candidates.add(item);
         }
       }
 
       final artworkKeys = <String, String>{};
-      final queue = albumsWithoutArt.values.toList();
+      final queue = artworkCandidates.entries.toList();
       onProgress?.call(
         ScanProgress(
           phase: ScanPhase.artwork,
@@ -194,22 +193,32 @@ class ScanService {
       );
       for (var i = 0; i < queue.length; i++) {
         if (_cancelled) break;
-        final item = queue[i];
-        final albumKey = _albumKey(item);
+        final albumKey = queue[i].key;
         if (artworkByKey.containsKey(albumKey)) {
           artworkKeys[albumKey] = artworkByKey[albumKey]!;
           continue;
         }
-        try {
-          final bytes = item.artworkBytes ?? await _source.artworkFor(item);
-          if (bytes != null && bytes.isNotEmpty) {
-            final key = await _artwork.save(bytes);
-            artworkByKey[albumKey] = key;
-            artworkKeys[albumKey] = key;
-            artworkFound++;
+        // A folder can mix tracks with and without embedded art. Try a few
+        // distinct tracks per album instead of trusting the first one.
+        final candidates = queue[i].value
+          ..sort(
+            (a, b) =>
+                (b.artworkBytes?.isNotEmpty == true ? 1 : 0) -
+                (a.artworkBytes?.isNotEmpty == true ? 1 : 0),
+          );
+        for (final item in candidates.take(4)) {
+          try {
+            final bytes = item.artworkBytes ?? await _source.artworkFor(item);
+            if (bytes != null && bytes.isNotEmpty) {
+              final key = await _artwork.save(bytes);
+              artworkByKey[albumKey] = key;
+              artworkKeys[albumKey] = key;
+              artworkFound++;
+              break;
+            }
+          } catch (_) {
+            // Artwork failures never block indexing.
           }
-        } catch (_) {
-          // Artwork failures never block indexing.
         }
         if (i % 5 == 0) {
           onProgress?.call(
@@ -287,10 +296,14 @@ class ScanService {
         );
       }
 
-      // Point newly-indexed tracks at album artwork discovered in this run.
+      // Point all tracks at album artwork discovered in this run, including
+      // rows whose metadata did not change but previously lacked artwork.
       for (final entry in artworkKeys.entries) {
         await (_db.update(_db.tracks)..where(
-              (t) => t.albumKey.equals(entry.key) & t.artworkKey.isNull(),
+              (t) =>
+                  t.albumKey.equals(entry.key) &
+                  (t.artworkKey.isNull() |
+                      t.artworkKey.equals(entry.value).not()),
             ))
             .write(TracksCompanion(artworkKey: Value(entry.value)));
       }
