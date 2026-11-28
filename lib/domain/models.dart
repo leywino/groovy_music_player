@@ -38,6 +38,7 @@ class Track {
     required this.isFavorite,
     required this.rating,
     required this.playCount,
+    this.skipCount = 0,
     required this.lastPlayedAt,
     required this.artworkKey,
     required this.bitrate,
@@ -72,6 +73,7 @@ class Track {
   final bool isFavorite;
   final int rating;
   final int playCount;
+  final int skipCount;
   final DateTime? lastPlayedAt;
   final String? artworkKey;
   final int bitrate;
@@ -105,6 +107,7 @@ class Track {
     isFavorite: r.isFavorite,
     rating: r.rating,
     playCount: r.playCount,
+    skipCount: r.skipCount,
     lastPlayedAt: r.lastPlayedAt == null
         ? null
         : DateTime.fromMillisecondsSinceEpoch(r.lastPlayedAt!),

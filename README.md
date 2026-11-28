@@ -20,6 +20,8 @@ your listening history — entirely on your device.
   playback speed, sleep timer, fade transitions and gapless queue playback.
 - **Lyrics and ratings**: offline plain/LRC lyrics with synced highlighting and
   tap-to-seek, plus five-star ratings used by smart playlists.
+- **Portable data**: versioned JSON backup and merge-safe restore of settings,
+  queue, stats, ratings, playlists and history.
 - **Listening insights** built from local playback history, with a clear-history
   control.
 - **Personalization**: light/dark/system themes, six accents, artwork shapes,
@@ -64,7 +66,7 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 
 ## Verification status
 
-96 automated tests, analysis, debug and release builds pass on Linux. Runtime device
+101 automated tests, analysis, debug and release builds pass on Linux. Runtime device
 testing remains outstanding: the Android emulator crashes before boot on this
 host, and iOS configuration cannot be built or device-tested here. See
 ROADMAP.md for the remaining release checks.

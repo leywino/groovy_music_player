@@ -35,6 +35,48 @@ class AppSettings {
   final bool hasOnboarded;
   final DateTime? lastImportAt;
 
+  Map<String, Object?> toJson() => {
+    'theme': theme.name,
+    'accent': accentIndex,
+    'artworkStyle': artworkStyle.name,
+    'reduceMotion': reduceMotion,
+    'fade': fadeTransitions,
+    'replayGain': replayGain,
+    'speed': speed,
+    'showRecent': showRecentlyAdded,
+    'showInsights': showInsights,
+    'onboarded': hasOnboarded,
+    'lastImport': lastImportAt?.toIso8601String(),
+  };
+
+  static AppSettings fromJson(Map<String, Object?> map) {
+    T enumValue<T extends Enum>(List<T> values, String? name, T fallback) =>
+        values.where((v) => v.name == name).firstOrNull ?? fallback;
+    return AppSettings(
+      theme: enumValue(
+        ThemePreference.values,
+        map['theme'] as String?,
+        ThemePreference.dark,
+      ),
+      accentIndex: (map['accent'] as num?)?.toInt() ?? 0,
+      artworkStyle: enumValue(
+        ArtworkStyle.values,
+        map['artworkStyle'] as String?,
+        ArtworkStyle.rounded,
+      ),
+      reduceMotion: map['reduceMotion'] as bool? ?? false,
+      fadeTransitions: map['fade'] as bool? ?? true,
+      replayGain: map['replayGain'] as bool? ?? false,
+      speed: (map['speed'] as num?)?.toDouble() ?? 1.0,
+      showRecentlyAdded: map['showRecent'] as bool? ?? true,
+      showInsights: map['showInsights'] as bool? ?? true,
+      hasOnboarded: map['onboarded'] as bool? ?? false,
+      lastImportAt: map['lastImport'] == null
+          ? null
+          : DateTime.tryParse(map['lastImport'] as String),
+    );
+  }
+
   AppSettings copyWith({
     ThemePreference? theme,
     int? accentIndex,
@@ -78,32 +120,7 @@ class SettingsController extends ChangeNotifier
     final raw = prefs.getString(_key);
     if (raw == null) return const AppSettings();
     try {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      T enumValue<T extends Enum>(List<T> values, String? name, T fallback) =>
-          values.where((v) => v.name == name).firstOrNull ?? fallback;
-      return AppSettings(
-        theme: enumValue(
-          ThemePreference.values,
-          map['theme'] as String?,
-          ThemePreference.dark,
-        ),
-        accentIndex: (map['accent'] as num?)?.toInt() ?? 0,
-        artworkStyle: enumValue(
-          ArtworkStyle.values,
-          map['artworkStyle'] as String?,
-          ArtworkStyle.rounded,
-        ),
-        reduceMotion: map['reduceMotion'] as bool? ?? false,
-        fadeTransitions: map['fade'] as bool? ?? true,
-        replayGain: map['replayGain'] as bool? ?? false,
-        speed: (map['speed'] as num?)?.toDouble() ?? 1.0,
-        showRecentlyAdded: map['showRecent'] as bool? ?? true,
-        showInsights: map['showInsights'] as bool? ?? true,
-        hasOnboarded: map['onboarded'] as bool? ?? false,
-        lastImportAt: map['lastImport'] == null
-            ? null
-            : DateTime.tryParse(map['lastImport'] as String),
-      );
+      return AppSettings.fromJson(jsonDecode(raw) as Map<String, Object?>);
     } catch (_) {
       return const AppSettings();
     }
@@ -112,23 +129,12 @@ class SettingsController extends ChangeNotifier
   Future<void> _update(AppSettings next) async {
     _value = next;
     notifyListeners();
-    await _prefs.setString(
-      _key,
-      jsonEncode({
-        'theme': next.theme.name,
-        'accent': next.accentIndex,
-        'artworkStyle': next.artworkStyle.name,
-        'reduceMotion': next.reduceMotion,
-        'fade': next.fadeTransitions,
-        'replayGain': next.replayGain,
-        'speed': next.speed,
-        'showRecent': next.showRecentlyAdded,
-        'showInsights': next.showInsights,
-        'onboarded': next.hasOnboarded,
-        'lastImport': next.lastImportAt?.toIso8601String(),
-      }),
-    );
+    await _prefs.setString(_key, jsonEncode(next.toJson()));
   }
+
+  Future<void> restore(AppSettings next) => _update(
+    next.copyWith(hasOnboarded: _value.hasOnboarded || next.hasOnboarded),
+  );
 
   Future<void> setTheme(ThemePreference theme) =>
       _update(_value.copyWith(theme: theme));

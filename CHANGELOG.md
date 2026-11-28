@@ -30,7 +30,10 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Five-star track ratings from track actions, shown in track information and
   usable by smart playlists.
 - 10,000-track library benchmark with measured repository timings.
-- Unit, repository, scan, media-session, widget and golden tests (96 tests).
+- Versioned local backup and restore: playlists, favourites, ratings, history,
+  queue, settings and playback statistics export to JSON and merge on import
+  without deleting current data.
+- Unit, repository, scan, media-session, widget and golden tests (101 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed

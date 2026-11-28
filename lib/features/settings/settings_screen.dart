@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -136,6 +139,90 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
             _SectionLabel('PRIVACY & DATA', scheme, text),
+            ListTile(
+              leading: const Icon(Icons.cloud_upload_outlined),
+              title: const Text('Back up data'),
+              subtitle: const Text(
+                'Playlists, favorites, ratings, history and settings',
+              ),
+              onTap: () async {
+                try {
+                  final data = await services.backup.exportJson();
+                  final date = DateTime.now().toIso8601String().substring(
+                    0,
+                    10,
+                  );
+                  final path = await FilePicker.saveFile(
+                    fileName: 'groovy-backup-$date.json',
+                    bytes: utf8.encode(data),
+                    mimeType: 'application/json',
+                  );
+                  if (context.mounted) {
+                    showGroovySnackBar(
+                      context,
+                      path == null ? 'Backup cancelled' : 'Backup saved',
+                    );
+                  }
+                } catch (error) {
+                  if (context.mounted) {
+                    showGroovySnackBar(context, 'Backup failed: $error');
+                  }
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings_backup_restore_rounded),
+              title: const Text('Restore backup'),
+              subtitle: const Text(
+                'Merge a Groovy backup without deleting existing data',
+              ),
+              onTap: () async {
+                try {
+                  final files = await FilePicker.pickFiles(
+                    type: FileType.custom,
+                    allowedExtensions: ['json'],
+                  );
+                  if (files.isEmpty) return;
+                  final raw = utf8.decode(await files.first.readAsBytes());
+                  if (!context.mounted) return;
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => AlertDialog(
+                      title: const Text('Restore this backup?'),
+                      content: const Text(
+                        'Favorites, ratings, play counts and settings will be '
+                        'updated on matching tracks. Playlists are added, '
+                        'history is merged and the saved queue is loaded. '
+                        'Nothing is deleted.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context, false),
+                          child: const Text('Cancel'),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(context, true),
+                          child: const Text('Restore'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirmed != true) return;
+                  final report = await services.backup.restoreJson(raw);
+                  if (context.mounted) {
+                    showGroovySnackBar(
+                      context,
+                      'Restored ${report.playlistsAdded} playlists and '
+                      '${report.historyAdded} history entries',
+                    );
+                  }
+                } catch (error) {
+                  if (context.mounted) {
+                    showGroovySnackBar(context, 'Restore failed: $error');
+                  }
+                }
+              },
+            ),
             ListTile(
               leading: const Icon(Icons.history_toggle_off_rounded),
               title: const Text('Clear listening history'),

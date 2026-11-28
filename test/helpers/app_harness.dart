@@ -10,6 +10,7 @@ import 'package:groovy_music_player/app/providers.dart';
 import 'package:groovy_music_player/core/artwork/artwork_store.dart';
 import 'package:groovy_music_player/core/db/groovy_database.dart';
 import 'package:groovy_music_player/core/settings/settings.dart';
+import 'package:groovy_music_player/data/backup_service.dart';
 import 'package:groovy_music_player/data/history_repository.dart';
 import 'package:groovy_music_player/data/library_repository.dart';
 import 'package:groovy_music_player/data/media_source.dart';
@@ -60,6 +61,13 @@ class TestHarness {
       trackLoader: library.byIds,
     )..configure(fadeTransitions: false, replayGain: false);
     final handler = GroovyAudioHandler(playback, (_) => null);
+    final backup = BackupService(
+      db: db,
+      library: library,
+      playlists: playlists,
+      settings: settings,
+      playback: playback,
+    );
     final services = AppServices(
       prefs: prefs,
       settings: settings,
@@ -75,6 +83,7 @@ class TestHarness {
       handler: handler,
       equalizer: EqualizerController(),
       metadata: MetadataWriter(),
+      backup: backup,
       musicDirectory: temp,
     );
     return TestHarness._(services: services, temp: temp, db: db);

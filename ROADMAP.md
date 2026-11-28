@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 96 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 101 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -106,7 +106,9 @@ physical Android device (pending).
 - [x] Search keeps exact matches when fuzzy fallback adds results.
 - [x] Offline LRC/plain lyrics viewer with active-line highlighting and seek.
 - [x] Star ratings settable from track actions and visible in track info.
-- [ ] Local backup/restore and folder exclusions/artwork.
+- [x] Versioned local JSON backup/restore for playlists, stats, history, queue
+      and settings.
+- [ ] Folder exclusions and folder artwork fallback.
 - [ ] Accessibility semantics and compact/landscape golden coverage.
 - [ ] Physical-device validation and real release signing.
 

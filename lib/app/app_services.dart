@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/artwork/artwork_store.dart';
 import '../core/db/groovy_database.dart';
 import '../core/settings/settings.dart';
+import '../data/backup_service.dart';
 import '../data/history_repository.dart';
 import '../data/library_repository.dart';
 import '../data/media_source.dart';
@@ -125,6 +126,7 @@ class AppServices {
     required this.handler,
     required this.equalizer,
     required this.metadata,
+    required this.backup,
     required this.musicDirectory,
   });
 
@@ -142,6 +144,7 @@ class AppServices {
   final GroovyAudioHandler handler;
   final EqualizerController equalizer;
   final MetadataWriter metadata;
+  final BackupService backup;
   final Directory musicDirectory;
 
   static Future<AppServices> bootstrap() async {
@@ -214,6 +217,14 @@ class AppServices {
 
     unawaited(handler.restoreQueue());
 
+    final backup = BackupService(
+      db: db,
+      library: library,
+      playlists: playlists,
+      settings: settings,
+      playback: playback,
+    );
+
     return AppServices(
       prefs: prefs,
       settings: settings,
@@ -229,6 +240,7 @@ class AppServices {
       handler: handler,
       equalizer: equalizer,
       metadata: MetadataWriter(),
+      backup: backup,
       musicDirectory: musicDirectory,
     );
   }

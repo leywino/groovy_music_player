@@ -67,7 +67,7 @@ Status vocabulary:
 | Lyrics editing/offset | Yes | Missing | Low | Both | Editor |
 | Local recommendations | "Smort"/Lost Memories | Missing | Medium | Both | Offline rediscovery queries |
 | Smart playlists | Yes | Complete and verified | — | Both | More fields |
-| Backup/restore | Local sync exists | Missing | High | Both | Versioned JSON export/import |
+| Backup/restore | Local sync exists | Complete | High | Both | Versioned JSON export/import |
 | M3U import/export | Yes | Complete and verified | — | Both | — |
 | Global selection | Yes | Partially implemented | Medium | Both | Cross-screen selection controller |
 | Swipe actions | Yes | Missing | Medium | Both | Dismissible queue/library rows |
@@ -91,14 +91,13 @@ Status vocabulary:
 
 1. **Reliability before parity.** Notification, lock-screen, interruption and
    restoration paths need device evidence before they can be called verified.
-2. **Backup/restore, folder artwork and exclusions** are the highest-value missing
-   offline features; they use local data only.
-3. **Folder artwork and excluded folders** close real library-management gaps.
-4. **Waveform, bookmarks and offline rediscovery** are valuable but follow the
+2. **Folder artwork and exclusions** are the highest-value missing offline
+   library features; they use local data only.
+3. **Waveform, bookmarks and offline rediscovery** are valuable but follow the
    correctness and visual-testing work.
-5. True overlapping crossfade, pitch control and visualizers are engine-level
+4. True overlapping crossfade, pitch control and visualizers are engine-level
    projects. They are not exposed in the UI until implemented honestly.
-6. Streaming, video, accounts, cloud libraries and desktop features remain out
+5. Streaming, video, accounts, cloud libraries and desktop features remain out
    of scope by product definition.
 
 ## Implemented after this benchmark

@@ -1,0 +1,176 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:groovy_music_player/core/settings/settings.dart';
+import 'package:groovy_music_player/data/backup_service.dart';
+
+import 'helpers/app_harness.dart';
+
+void main() {
+  test(
+    'exports and restores playlists, stats, history, settings and queue',
+    () async {
+      final harness = await TestHarness.create();
+      addTearDown(harness.dispose);
+      final first = await harness.seedTrack(
+        title: 'Aurora',
+        artist: 'Nova',
+        album: 'Night',
+      );
+      final second = await harness.seedTrack(
+        title: 'Comet',
+        artist: 'Nova',
+        album: 'Night',
+      );
+      final services = harness.services;
+      await services.library.setFavorite(first, true);
+      await services.library.setRating(first, 5);
+      final historyId = await services.history.recordStart(first, 'session');
+      await services.history.updateProgress(historyId, 60000);
+      await services.history.finish(
+        historyId,
+        msPlayed: 60000,
+        completed: true,
+        skipped: false,
+      );
+      final playlist = await services.playlists.create(
+        name: 'Night drive',
+        description: 'Late listens',
+      );
+      await services.playlists.addTracks(playlist, [first, second]);
+      await services.playback.setQueue(
+        await services.library.byIds([first, second]),
+        autoPlay: false,
+      );
+      await services.settings.setTheme(ThemePreference.light);
+      await services.settings.restore(
+        services.settings.value.copyWith(hasOnboarded: true),
+      );
+
+      final backup = await services.backup.exportJson();
+      final decoded = jsonDecode(backup) as Map<String, Object?>;
+      expect(decoded['app'], 'groovy');
+      expect(decoded['version'], BackupService.schemaVersion);
+
+      // Wipe the mutable user state, then restore it.
+      await services.library.setFavorite(first, false);
+      await services.library.setRating(first, 0);
+      await services.history.clearAll();
+      await services.playlists.delete(playlist);
+      await services.playback.clearQueue();
+      await services.library.setRating(second, 2);
+      await services.settings.setTheme(ThemePreference.system);
+
+      final report = await services.backup.restoreJson(backup);
+      expect(report.tracksUpdated, 2);
+      expect(report.playlistsAdded, 1);
+      expect(report.historyAdded, 1);
+      expect(report.queueRestored, isTrue);
+
+      final tracks = await services.library.byIds([first, second]);
+      final aurora = tracks.firstWhere((t) => t.id == first);
+      expect(aurora.isFavorite, isTrue);
+      expect(aurora.rating, 5);
+      expect(aurora.playCount, 1);
+      expect(tracks.firstWhere((t) => t.id == second).rating, 0);
+
+      final playlists = await services.playlists.watchPlaylists().first;
+      final restored = playlists.single;
+      expect(restored.name, 'Night drive');
+      expect(restored.description, 'Late listens');
+      expect(await services.playlists.tracks(restored.id), hasLength(2));
+
+      final history = await services.history.watchSummary().first;
+      expect(history.plays, 1);
+      expect(services.playback.queue, hasLength(2));
+      expect(services.settings.value.theme, ThemePreference.light);
+    },
+  );
+
+  test('reimports history without duplicating entries', () async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    final track = await harness.seedTrack(title: 'Aurora');
+    final historyId = await harness.services.history.recordStart(
+      track,
+      'session',
+    );
+    await harness.services.history.finish(
+      historyId,
+      msPlayed: 1000,
+      completed: false,
+      skipped: true,
+    );
+    final backup = await harness.services.backup.exportJson();
+
+    final first = await harness.services.backup.restoreJson(
+      backup,
+      restoreQueue: false,
+    );
+    final second = await harness.services.backup.restoreJson(
+      backup,
+      restoreQueue: false,
+    );
+    expect(first.historyAdded, 0);
+    expect(first.historySkipped, 1);
+    expect(second.historySkipped, 1);
+    expect((await harness.services.history.watchSummary().first).plays, 1);
+  });
+
+  test('restores a renamed copy instead of replacing a playlist', () async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    final track = await harness.seedTrack(title: 'Aurora');
+    final id = await harness.services.playlists.create(name: 'Mix');
+    await harness.services.playlists.addTracks(id, [track]);
+    final backup = await harness.services.backup.exportJson();
+
+    final report = await harness.services.backup.restoreJson(
+      backup,
+      restoreQueue: false,
+    );
+    expect(report.playlistsAdded, 1);
+    final playlists = await harness.services.playlists.watchPlaylists().first;
+    expect(
+      playlists.map((p) => p.name),
+      containsAll(['Mix', 'Mix (restored 2)']),
+    );
+  });
+
+  test('rejects invalid and unsupported backups', () async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await expectLater(
+      harness.services.backup.restoreJson('not json'),
+      throwsA(isA<BackupFormatException>()),
+    );
+    await expectLater(
+      harness.services.backup.restoreJson(
+        jsonEncode({'app': 'other', 'version': 1}),
+      ),
+      throwsA(isA<BackupFormatException>()),
+    );
+    await expectLater(
+      harness.services.backup.restoreJson(
+        jsonEncode({'app': 'groovy', 'version': 99}),
+      ),
+      throwsA(isA<BackupFormatException>()),
+    );
+  });
+
+  test('settings round-trip preserves onboarding', () async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    final settings = harness.services.settings;
+    await settings.setAccent(3);
+    await settings.setArtworkStyle(ArtworkStyle.circle);
+    await settings.setFadeTransitions(false);
+    final json = settings.value.toJson();
+    final restored = AppSettings.fromJson(json);
+    expect(restored.accentIndex, 3);
+    expect(restored.artworkStyle, ArtworkStyle.circle);
+    expect(restored.fadeTransitions, isFalse);
+    await settings.restore(restored.copyWith(hasOnboarded: false));
+    expect(settings.value.hasOnboarded, isTrue);
+  });
+}

@@ -1,0 +1,293 @@
+// ignore_for_file: prefer_initializing_formals
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../core/db/groovy_database.dart';
+import '../core/settings/settings.dart';
+import '../domain/models.dart';
+import '../playback/playback_service.dart';
+import 'library_repository.dart';
+import 'playlist_repository.dart';
+
+class BackupFormatException implements Exception {
+  const BackupFormatException(this.message);
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class BackupReport {
+  const BackupReport({
+    required this.tracksUpdated,
+    required this.playlistsAdded,
+    required this.historyAdded,
+    required this.historySkipped,
+    required this.queueRestored,
+  });
+
+  final int tracksUpdated;
+  final int playlistsAdded;
+  final int historyAdded;
+  final int historySkipped;
+  final bool queueRestored;
+}
+
+/// Versioned, local-only backup of user state. Audio files are never included;
+/// tracks are referenced by their playable path.
+class BackupService {
+  BackupService({
+    required GroovyDatabase db,
+    required LibraryRepository library,
+    required PlaylistRepository playlists,
+    required SettingsController settings,
+    required PlaybackService playback,
+  }) : _db = db,
+       _library = library,
+       _playlists = playlists,
+       _settings = settings,
+       _playback = playback;
+
+  final GroovyDatabase _db;
+  final LibraryRepository _library;
+  final PlaylistRepository _playlists;
+  final SettingsController _settings;
+  final PlaybackService _playback;
+
+  static const schemaVersion = 1;
+  static const _app = 'groovy';
+
+  Future<String> exportJson() async {
+    final tracks = await _library.allTracks();
+    final byId = {for (final t in tracks) t.id: t};
+    final playlistRows = await _db.select(_db.playlists).get();
+    final historyRows = await _db.select(_db.playHistory).get();
+
+    final playlists = <Map<String, Object?>>[];
+    for (final row in playlistRows) {
+      final items = row.isSmart
+          ? const <Track>[]
+          : await _playlists.tracks(row.id);
+      playlists.add({
+        'name': row.name,
+        'description': row.description,
+        'smart': row.isSmart,
+        'rules': row.rulesJson,
+        'tracks': [
+          for (final track in items)
+            if (byId.containsKey(track.id)) track.path,
+        ],
+      });
+    }
+
+    final snapshot = _playback.snapshot.value;
+    final queue = _playback.queue
+        .where((t) => byId.containsKey(t.id))
+        .map((t) => t.path)
+        .toList();
+
+    return const JsonEncoder.withIndent('  ').convert({
+      'app': _app,
+      'version': schemaVersion,
+      'createdAt': DateTime.now().toUtc().toIso8601String(),
+      'settings': _settings.value.toJson(),
+      'queue': {
+        'paths': queue,
+        'index': _playback.index,
+        'positionMs': snapshot.position.inMilliseconds,
+      },
+      'tracks': [
+        for (final t in tracks)
+          {
+            'path': t.path,
+            'filePath': t.filePath,
+            'favorite': t.isFavorite,
+            'rating': t.rating,
+            'playCount': t.playCount,
+            'skipCount': t.skipCount,
+            'lastPlayedAt': t.lastPlayedAt?.millisecondsSinceEpoch,
+          },
+      ],
+      'playlists': playlists,
+      'history': [
+        for (final h in historyRows)
+          if (byId[h.trackId] case final track?)
+            {
+              'path': track.path,
+              'startedAt': h.startedAt,
+              'msPlayed': h.msPlayed,
+              'completed': h.completed,
+              'skipped': h.skipped,
+            },
+      ],
+    });
+  }
+
+  Future<BackupReport> restoreJson(
+    String raw, {
+    bool restoreQueue = true,
+  }) async {
+    final Map<String, Object?> data;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, Object?>) {
+        throw const BackupFormatException('Backup is not a JSON object.');
+      }
+      data = decoded;
+    } catch (error) {
+      if (error is BackupFormatException) rethrow;
+      throw const BackupFormatException('Backup is not valid JSON.');
+    }
+    if (data['app'] != _app) {
+      throw const BackupFormatException('This is not a Groovy backup.');
+    }
+    final version = (data['version'] as num?)?.toInt();
+    if (version == null || version < 1 || version > schemaVersion) {
+      throw BackupFormatException(
+        'Unsupported backup version ${version ?? 'unknown'}.',
+      );
+    }
+
+    final active = await _library.allTracks();
+    final byPath = <String, Track>{};
+    for (final track in active) {
+      byPath[track.path] = track;
+      if (track.filePath.isNotEmpty) byPath[track.filePath] = track;
+    }
+
+    var tracksUpdated = 0;
+    final stats = _list(data['tracks']);
+    await _db.transaction(() async {
+      for (final entry in stats) {
+        final map = _map(entry);
+        final track =
+            byPath[map['path'] as String? ?? ''] ??
+            byPath[map['filePath'] as String? ?? ''];
+        if (track == null) continue;
+        final rating = ((map['rating'] as num?)?.toInt() ?? 0).clamp(0, 5);
+        await (_db.update(
+          _db.tracks,
+        )..where((t) => t.id.equals(track.id))).write(
+          TracksCompanion(
+            isFavorite: Value(map['favorite'] as bool? ?? false),
+            rating: Value(rating),
+            playCount: Value((map['playCount'] as num?)?.toInt() ?? 0),
+            skipCount: Value((map['skipCount'] as num?)?.toInt() ?? 0),
+            lastPlayedAt: Value((map['lastPlayedAt'] as num?)?.toInt()),
+          ),
+        );
+        tracksUpdated++;
+      }
+    });
+
+    var historyAdded = 0;
+    var historySkipped = 0;
+    final existing = await _db.select(_db.playHistory).get();
+    final seen = {
+      for (final row in existing) '${row.trackId}|${row.startedAt}',
+    };
+    await _db.transaction(() async {
+      for (final entry in _list(data['history'])) {
+        final map = _map(entry);
+        final track = byPath[map['path'] as String? ?? ''];
+        final startedAt = (map['startedAt'] as num?)?.toInt();
+        if (track == null || startedAt == null) continue;
+        if (!seen.add('${track.id}|$startedAt')) {
+          historySkipped++;
+          continue;
+        }
+        await _db
+            .into(_db.playHistory)
+            .insert(
+              PlayHistoryCompanion.insert(
+                trackId: track.id,
+                startedAt: startedAt,
+                msPlayed: Value((map['msPlayed'] as num?)?.toInt() ?? 0),
+                completed: Value(map['completed'] as bool? ?? false),
+                skipped: Value(map['skipped'] as bool? ?? false),
+                sessionId: const Value('restored'),
+              ),
+            );
+        historyAdded++;
+      }
+    });
+
+    var playlistsAdded = 0;
+    for (final entry in _list(data['playlists'])) {
+      final map = _map(entry);
+      final name = (map['name'] as String? ?? '').trim();
+      if (name.isEmpty) continue;
+      final playlistId = await _playlists.create(
+        name: await _uniquePlaylistName(name),
+        description: map['description'] as String? ?? '',
+        smart: map['smart'] as bool? ?? false,
+        rules: SmartRules.decode(map['rules'] as String?),
+      );
+      final ids = <int>[];
+      for (final path in _list(map['tracks'])) {
+        final track = byPath[path as String? ?? ''];
+        if (track != null && !ids.contains(track.id)) ids.add(track.id);
+      }
+      if (ids.isNotEmpty) await _playlists.addTracks(playlistId, ids);
+      playlistsAdded++;
+    }
+
+    var queueRestored = false;
+    if (restoreQueue) {
+      final queueMap = data['queue'];
+      if (queueMap is Map) {
+        final paths = [
+          for (final p in _list(queueMap['paths'])) ?byPath[p as String? ?? ''],
+        ];
+        if (paths.isNotEmpty) {
+          final index = ((queueMap['index'] as num?)?.toInt() ?? 0).clamp(
+            0,
+            paths.length - 1,
+          );
+          final position = Duration(
+            milliseconds: (queueMap['positionMs'] as num?)?.toInt() ?? 0,
+          );
+          await _playback.setQueue(
+            paths,
+            startIndex: index,
+            initialPosition: position,
+            autoPlay: false,
+          );
+          queueRestored = true;
+        }
+      }
+    }
+
+    final settingsMap = data['settings'];
+    if (settingsMap is Map) {
+      await _settings.restore(
+        AppSettings.fromJson(Map<String, Object?>.from(settingsMap)),
+      );
+    }
+
+    return BackupReport(
+      tracksUpdated: tracksUpdated,
+      playlistsAdded: playlistsAdded,
+      historyAdded: historyAdded,
+      historySkipped: historySkipped,
+      queueRestored: queueRestored,
+    );
+  }
+
+  Future<String> _uniquePlaylistName(String base) async {
+    final rows = await _db.select(_db.playlists).get();
+    final names = {for (final row in rows) row.name};
+    if (!names.contains(base)) return base;
+    var n = 2;
+    while (names.contains('$base (restored $n)')) {
+      n++;
+    }
+    return '$base (restored $n)';
+  }
+
+  static List<Object?> _list(Object? value) => value is List ? value : const [];
+
+  static Map<String, Object?> _map(Object? value) =>
+      value is Map ? Map<String, Object?>.from(value) : const {};
+}
