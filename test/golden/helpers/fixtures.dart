@@ -23,6 +23,7 @@ Future<List<Track>> seedRichLibrary(TestHarness harness) async {
     int rating = 0,
     int? lastPlayedAt,
     int durationMs = 214000,
+    String? lyrics,
   }) async {
     final id = await harness.seedTrack(
       title: title,
@@ -36,6 +37,7 @@ Future<List<Track>> seedRichLibrary(TestHarness harness) async {
       rating: rating,
       lastPlayedAt: lastPlayedAt,
       durationMs: durationMs,
+      lyrics: lyrics,
     );
     tracks.add(id);
   }
@@ -54,6 +56,14 @@ Future<List<Track>> seedRichLibrary(TestHarness harness) async {
     playCount: 42,
     rating: 5,
     lastPlayedAt: played,
+    lyrics: '''[00:00.00]Waiting in the city glow
+[00:12.00]Neon rivers overflow
+[00:24.00]Every window burning slow
+[00:36.00]We are dreaming, don't you know
+[00:48.00]Midnight city calls my name
+[01:00.00]Nothing here will stay the same
+[01:12.00]Chasing light through every frame
+[01:24.00]We are dreaming all the same''',
   );
   await add(
     'Wait',

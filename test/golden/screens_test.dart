@@ -10,6 +10,7 @@ import 'package:groovy_music_player/features/library/library_screen.dart';
 import 'package:groovy_music_player/features/library/tracks_screen.dart';
 import 'package:groovy_music_player/features/metadata/metadata_editor_screen.dart';
 import 'package:groovy_music_player/features/metadata/track_info_screen.dart';
+import 'package:groovy_music_player/features/player/lyrics_screen.dart';
 import 'package:groovy_music_player/features/player/now_playing_screen.dart';
 import 'package:groovy_music_player/features/playlists/playlists_screen.dart';
 import 'package:groovy_music_player/features/search/search_screen.dart';
@@ -306,6 +307,23 @@ void main() {
     await tester.pumpWidget(goldenApp(harness, const SongsScreen()));
     await settleGolden(tester);
     await expectGolden(tester, 'songs_tablet');
+    await closeGolden(tester);
+  });
+
+  testWidgets('lyrics', (tester) async {
+    await setViewport(tester);
+    final harness = await rich(tester);
+    final tracks = await harness.services.library.allTracks();
+    final track = tracks.firstWhere((t) => t.title == 'Midnight City');
+    await harness.services.playback.setQueue(
+      tracks,
+      startIndex: tracks.indexOf(track),
+    );
+    await harness.services.playback.seek(const Duration(seconds: 40));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpWidget(goldenApp(harness, LyricsScreen(track: track)));
+    await settleGolden(tester);
+    await expectGolden(tester, 'lyrics');
     await closeGolden(tester);
   });
 }

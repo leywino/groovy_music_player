@@ -104,6 +104,7 @@ class TestHarness {
     int bitrate = 900000,
     int sampleRate = 44100,
     int channels = 2,
+    String? lyrics,
   }) {
     final token = '$title ${artist.toLowerCase()}';
     final fileName = '${title.replaceAll(' ', '_')}.${format.toLowerCase()}';
@@ -137,6 +138,7 @@ class TestHarness {
             discNumber: Value(discNumber),
             year: Value(year),
             isFavorite: Value(favorite),
+            lyrics: Value(lyrics),
           ),
         );
   }

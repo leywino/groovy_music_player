@@ -13,6 +13,7 @@ import '../../playback/audio_engine.dart';
 import '../../playback/playback_service.dart';
 import '../equalizer/equalizer_screen.dart';
 import '../metadata/track_info_screen.dart';
+import 'lyrics_screen.dart';
 import 'queue_sheet.dart';
 import 'track_actions.dart';
 
@@ -538,30 +539,48 @@ class _BottomActions extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _BottomAction(
-            icon: Icons.queue_music_rounded,
-            label: 'Queue',
-            onTap: () => showQueueSheet(context, ref),
+          Expanded(
+            child: _BottomAction(
+              icon: Icons.queue_music_rounded,
+              label: 'Queue',
+              onTap: () => showQueueSheet(context, ref),
+            ),
           ),
-          _BottomAction(
-            icon: Icons.equalizer_rounded,
-            label: 'Equalizer',
-            onTap: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const EqualizerScreen())),
+          Expanded(
+            child: _BottomAction(
+              icon: Icons.lyrics_outlined,
+              label: 'Lyrics',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => LyricsScreen(track: track)),
+              ),
+            ),
           ),
-          _BottomAction(
-            icon: Icons.bedtime_outlined,
-            label: 'Sleep',
-            onTap: () => _showSleepTimer(context, service),
+          Expanded(
+            child: _BottomAction(
+              icon: Icons.equalizer_rounded,
+              label: 'Equalizer',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const EqualizerScreen()),
+              ),
+            ),
           ),
-          _BottomAction(
-            icon: Icons.info_outline_rounded,
-            label: 'Info',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => TrackInfoScreen(track: track)),
+          Expanded(
+            child: _BottomAction(
+              icon: Icons.bedtime_outlined,
+              label: 'Sleep',
+              onTap: () => _showSleepTimer(context, service),
+            ),
+          ),
+          Expanded(
+            child: _BottomAction(
+              icon: Icons.info_outline_rounded,
+              label: 'Info',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TrackInfoScreen(track: track),
+                ),
+              ),
             ),
           ),
         ],
@@ -586,7 +605,7 @@ class _BottomAction extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         child: Column(
           children: [
             Icon(
@@ -595,7 +614,14 @@ class _BottomAction extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 5),
-            Text(label, style: Theme.of(context).textTheme.labelSmall),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
           ],
         ),
       ),

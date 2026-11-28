@@ -55,12 +55,12 @@ risk-based variants are preferred.
 
 ## Coverage
 
-Current baselines (30):
+Current baselines (31):
 
 - Onboarding, home dark, home light compact, home at 1.3× text.
 - Library, songs, albums, artists, genres, folders, playlists.
 - Album detail, artist detail, Now Playing, Now Playing without artwork.
-- Queue sheet, search results, search empty, insights, settings, theme.
+- Queue sheet, lyrics, search results, search empty, insights, settings, theme.
 - Equalizer unavailable state, track info, metadata editor, management.
 - Smart playlist editor, tablet song list.
 - Component track-tile states, empty/error/loading states, mini-player.

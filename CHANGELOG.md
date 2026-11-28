@@ -22,11 +22,15 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
 - M3U/M3U8 playlist import and export with path and unique-filename matching.
-- Deterministic golden suite: 30 screen, component and state baselines across
+- Deterministic golden suite: 31 screen, component and state baselines across
   themes, text scaling and a tablet viewport.
 - Monthly listening rhythm for all-time insights.
+- Offline lyrics viewer for embedded plain text and LRC, with active-line
+  highlighting, auto-follow and tap-to-seek.
+- Five-star track ratings from track actions, shown in track information and
+  usable by smart playlists.
 - 10,000-track library benchmark with measured repository timings.
-- Unit, repository, scan, media-session, widget and golden tests (89 tests).
+- Unit, repository, scan, media-session, widget and golden tests (96 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed

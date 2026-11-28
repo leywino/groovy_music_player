@@ -40,7 +40,7 @@ Status vocabulary:
 | Queue persistence | Yes | Complete and verified | — | Both | — |
 | Multiple saved queues | Named queues | Partially implemented | Medium | Both | Queue library |
 | Home composition | Yes | Partially implemented | Medium | Both | Reorder/hide sections |
-| Ratings | Yes | Partially implemented | High | Both | UI to set/see ratings everywhere |
+| Ratings | Yes | Complete and verified | — | Both | — |
 | Moods/tags/languages | Yes | Missing | Low | Both | Optional metadata dimensions |
 | Most played/stats | Yes | Complete and verified | — | Both | Year summary, devices |
 | Waveform seekbar | Yes | Missing | Medium | Both | Extract/cache waveform, render |
@@ -62,8 +62,8 @@ Status vocabulary:
 | Output device selection | Yes | Platform-limited | Low | Android | AudioManager routing bridge |
 | Sleep timer | Yes | Complete and verified | — | Both | Add end-of-track mode |
 | Bookmarks/chapters | Yes | Missing | Medium | Both | DB table, editor, seek list |
-| Synced LRC lyrics | Yes | Missing | High | Both | Parser, screen, highlighting |
-| Plain lyrics | Yes | Missing | High | Both | Parser, screen |
+| Synced LRC lyrics | Yes | Complete and verified | — | Both | — |
+| Plain lyrics | Yes | Complete and verified | — | Both | — |
 | Lyrics editing/offset | Yes | Missing | Low | Both | Editor |
 | Local recommendations | "Smort"/Lost Memories | Missing | Medium | Both | Offline rediscovery queries |
 | Smart playlists | Yes | Complete and verified | — | Both | More fields |
@@ -91,7 +91,7 @@ Status vocabulary:
 
 1. **Reliability before parity.** Notification, lock-screen, interruption and
    restoration paths need device evidence before they can be called verified.
-2. **Lyrics, ratings and backup/restore** are the highest-value missing
+2. **Backup/restore, folder artwork and exclusions** are the highest-value missing
    offline features; they use local data only.
 3. **Folder artwork and excluded folders** close real library-management gaps.
 4. **Waveform, bookmarks and offline rediscovery** are valuable but follow the

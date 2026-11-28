@@ -4,6 +4,7 @@ import 'package:groovy_music_player/core/settings/settings.dart';
 import 'package:groovy_music_player/core/theme/app_theme.dart';
 import 'package:groovy_music_player/features/library/album_detail_screen.dart';
 import 'package:groovy_music_player/features/library/artist_detail_screen.dart';
+import 'package:groovy_music_player/features/library/tracks_screen.dart';
 import 'package:groovy_music_player/features/search/search_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -121,6 +122,33 @@ void main() {
     await settle(tester);
 
     expect(harness.services.settings.value.theme, ThemePreference.light);
+
+    await close(tester);
+  });
+
+  testWidgets('track action sheet assigns a rating', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(title: 'Aurora', artist: 'Nova', album: 'Night');
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: const SongsScreen(),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.byIcon(Icons.more_horiz_rounded).first);
+    await settle(tester);
+    await tester.tap(find.text('Rate track'));
+    await settle(tester);
+    await tester.tap(find.byTooltip('4 stars'));
+    await settle(tester);
+
+    final track = (await harness.services.library.allTracks()).single;
+    expect(track.rating, 4);
 
     await close(tester);
   });

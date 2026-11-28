@@ -23,7 +23,7 @@ in this Linux environment.
 - [x] Composition root, typed errors, startup failure screen.
 - [x] Unit/widget test harness with fake audio engine.
 
-**Acceptance:** `flutter analyze` clean; debug APK builds; 89 automated tests pass.
+**Acceptance:** `flutter analyze` clean; debug APK builds; 96 automated tests pass.
 
 ## Phase 2 — Audio engine — Done (Android verified, iOS unverified)
 
@@ -99,12 +99,13 @@ physical Android device (pending).
 
 ## Phase 10 — Release-quality hardening — In progress
 
-- [x] Deterministic golden harness with 30 reviewed baselines.
+- [x] Deterministic golden harness with 31 reviewed baselines.
 - [x] Responsive phone/tablet and 1.3× text golden coverage.
 - [x] 10,000-track library benchmark and documented repository budgets.
 - [x] Device, visual QA, golden and performance documentation.
 - [x] Search keeps exact matches when fuzzy fallback adds results.
-- [ ] Offline lyrics UI and rating controls.
+- [x] Offline LRC/plain lyrics viewer with active-line highlighting and seek.
+- [x] Star ratings settable from track actions and visible in track info.
 - [ ] Local backup/restore and folder exclusions/artwork.
 - [ ] Accessibility semantics and compact/landscape golden coverage.
 - [ ] Physical-device validation and real release signing.

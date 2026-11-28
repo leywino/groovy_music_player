@@ -118,6 +118,12 @@ class TrackInfoScreen extends ConsumerWidget {
                     : relativeDate(track.lastPlayedAt!),
               ),
               ('Date added', relativeDate(track.dateAdded)),
+              (
+                'Rating',
+                track.rating == 0
+                    ? 'Not rated'
+                    : List.filled(track.rating, '★').join(),
+              ),
             ],
           ),
           const SizedBox(height: 22),

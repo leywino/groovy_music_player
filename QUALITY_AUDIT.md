@@ -8,14 +8,14 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 89 passing (57 unit/widget + 2 audio handler + 30 golden) |
+| `flutter test` | 96 passing (58 unit/widget + 5 lyrics + 2 audio handler + 31 golden) |
 | `flutter test test/golden` | 30 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
 | iOS build | Not runnable on Linux |
 | Device/simulator run | Blocked: host emulator crashes before boot |
 | Library benchmark | 10,000-track in-memory fixture passing |
-| Working tree | Docs and benchmark additions uncommitted at audit time |
+| Working tree | Clean at audit update |
 
 ## What is strong
 
@@ -26,7 +26,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 - Database access is reactive and indexed; no full-library loads for lists.
 - Search keeps exact matches when fuzzy typo fallback adds results, including
   matches outside the fuzzy projection.
-- Design tokens exist for colour, spacing, typography and motion, and 30 golden
+- Design tokens exist for colour, spacing, typography and motion, and 31 golden
   baselines cover screens, states, themes, text scaling and a tablet layout.
 - All screens have empty/error/loading treatment, and the equalizer reports
   platform limits instead of faking availability.
@@ -46,38 +46,37 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 
 ### Product
 
-4. Lyrics are stored during indexing but have no user interface.
-5. Ratings are stored and supported by smart playlists but cannot be set in the
-   UI.
-6. No local backup/restore for playlists, favourites, ratings, history or
+4. No local backup/restore for playlists, favourites, ratings, history or
    settings.
-7. No excluded-folder configuration and no folder artwork fallback.
-8. No bookmarks, waveform seekbar or offline rediscovery surface.
-9. Home sections cannot be reordered or hidden beyond two toggles.
-10. Queue lacks swipe-to-remove and does not survive a second saved session.
-11. M3U import/export exists, but missing-track recovery is not exposed.
+5. No excluded-folder configuration and no folder artwork fallback.
+6. No bookmarks, waveform seekbar or offline rediscovery surface.
+7. Home sections cannot be reordered or hidden beyond two toggles.
+8. Queue lacks swipe-to-remove and does not survive a second saved session.
+9. M3U import/export exists, but missing-track recovery is not exposed.
 
 ### Visual/accessibility
 
-12. Semantics, contrast and focus-order regression coverage is absent; only
+10. Semantics, contrast and focus-order regression coverage is absent; only
     large-text rendering is covered by goldens.
-13. Mini-player and Now Playing have no compact-height golden coverage.
-14. Several icon-only controls rely on tooltips but not explicit semantic
+11. Mini-player and Now Playing have no compact-height golden coverage.
+12. Several icon-only controls rely on tooltips but not explicit semantic
     labels.
-15. Landscape/tablet layouts are untested; Now Playing is portrait-locked at
+13. Landscape/tablet layouts are untested; Now Playing is portrait-locked at
     the application level.
 
 ### Engineering
 
-16. No database migration tests because the schema is still v1.
-17. No measured cold-start, scan, scroll, memory or battery budgets on devices.
-18. CI does not yet run goldens as a dedicated job or upload visual diffs.
-19. Integration tests exist but have never run on a device.
-20. Golden baselines are Linux-only; iOS rendering is unverified.
+14. No database migration tests because the schema is still v1.
+15. No measured cold-start, scan, scroll, memory or battery budgets on devices.
+16. CI runs goldens as a dedicated Linux job but cannot compare iOS rendering.
+17. Integration tests exist but have never run on a device.
 
 ## Resolved since baseline
 
-- Deterministic golden harness, 30 reviewed baselines and reusable fixtures.
+- Lyrics for embedded plain text and LRC with active-line highlighting,
+  auto-follow and tap-to-seek.
+- Five-star ratings settable from track actions and shown in track information.
+- Deterministic golden harness, 31 reviewed baselines and reusable fixtures.
 - Home, library and tablet layout overflows and text-scaling defects.
 - Album/artist track numbering and artwork-style preview correctness.
 - All-time listening insight chart and monthly aggregation.
@@ -88,10 +87,9 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 
 ## Remediation order
 
-1. Lyrics (offline LRC/plain) + rating controls.
-2. Local backup/restore with versioned schema and tests.
-3. Folder artwork and index exclusions.
-4. Accessibility semantics and compact/landscape goldens.
-5. Queue swipe actions and saved sessions; missing M3U track recovery.
-6. Cold-start and device performance budgets.
-7. Platform validation when a working device/macOS host is available.
+1. Local backup/restore with versioned schema and tests.
+2. Folder artwork and index exclusions.
+3. Accessibility semantics and compact/landscape goldens.
+4. Queue swipe actions and saved sessions; missing M3U track recovery.
+5. Cold-start and device performance budgets.
+6. Platform validation when a working device/macOS host is available.
