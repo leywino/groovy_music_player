@@ -181,12 +181,17 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                     children: [
                       Text('Listening rhythm', style: text.titleMedium),
                       const SizedBox(height: 4),
-                      Text('Time listened per day', style: text.bodySmall),
+                      Text(
+                        _days == 0
+                            ? 'Time listened per month'
+                            : 'Time listened per day',
+                        style: text.bodySmall,
+                      ),
                       const SizedBox(height: 16),
                       FutureBuilder<List<DayPoint>>(
-                        future: history.dailyListening(
-                          days: _days == 0 ? 90 : _days,
-                        ),
+                        future: _days == 0
+                            ? history.monthlyListening()
+                            : history.dailyListening(days: _days),
                         builder: (context, snapshot) {
                           final points = snapshot.data;
                           if (points == null) {

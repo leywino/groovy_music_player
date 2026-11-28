@@ -234,6 +234,44 @@ void main() {
       expect(track.playCount, 1);
     });
 
+    test('monthly listening aggregates and anchors at latest play', () async {
+      final a = await insertTrack(db, title: 'A');
+      final first = await history.recordStart(a, 'session');
+      await history.finish(
+        first,
+        msPlayed: 60000,
+        completed: true,
+        skipped: false,
+        trackId: a,
+      );
+      final second = await history.recordStart(a, 'session');
+      await history.finish(
+        second,
+        msPlayed: 120000,
+        completed: true,
+        skipped: false,
+        trackId: a,
+      );
+      await (db.update(db.playHistory)..where((r) => r.id.equals(first))).write(
+        PlayHistoryCompanion(
+          startedAt: Value(DateTime(2024, 1, 15).millisecondsSinceEpoch),
+        ),
+      );
+      await (db.update(
+        db.playHistory,
+      )..where((r) => r.id.equals(second))).write(
+        PlayHistoryCompanion(
+          startedAt: Value(DateTime(2024, 3, 2).millisecondsSinceEpoch),
+        ),
+      );
+
+      final points = await history.monthlyListening(months: 4);
+      expect(points, hasLength(4));
+      expect(points.first.day, DateTime(2023, 12));
+      expect(points[1].duration, const Duration(minutes: 1));
+      expect(points[3].duration, const Duration(minutes: 2));
+    });
+
     test('clearAll removes history but keeps library data', () async {
       final a = await insertTrack(db, title: 'A');
       await history.recordStart(a, 'session');

@@ -149,6 +149,43 @@ class HistoryRepository {
     ];
   }
 
+  /// Monthly totals ending at the most recent play, best for all-time views.
+  Future<List<DayPoint>> monthlyListening({int months = 12}) async {
+    final rows = await _db
+        .customSelect(
+          '''
+      SELECT strftime('%Y-%m', started_at / 1000, 'unixepoch', 'localtime') AS month,
+             COALESCE(SUM(ms_played), 0) AS total
+      FROM play_history
+      GROUP BY month
+      ORDER BY month DESC
+      LIMIT ?
+      ''',
+          variables: [Variable<int>(months)],
+        )
+        .get();
+    if (rows.isEmpty) return const [];
+    final byMonth = <String, int>{
+      for (final row in rows) row.read<String>('month'): row.read<int>('total'),
+    };
+    final latest = rows.first.read<String>('month').split('-');
+    final latestMonths = int.parse(latest[0]) * 12 + int.parse(latest[1]) - 1;
+    return [
+      for (var i = months - 1; i >= 0; i--)
+        () {
+          final index = latestMonths - i;
+          final year = index ~/ 12;
+          final month = index % 12 + 1;
+          final key =
+              '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}';
+          return DayPoint(
+            DateTime(year, month),
+            Duration(milliseconds: byMonth[key] ?? 0),
+          );
+        }(),
+    ];
+  }
+
   Future<List<RankedItem>> topArtists({int days = 30, int limit = 10}) async {
     final cutoff = DateTime.now()
         .subtract(Duration(days: days))
