@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:groovy_music_player/app/groovy_app.dart';
 import 'package:groovy_music_player/core/settings/settings.dart';
@@ -5,6 +6,7 @@ import 'package:groovy_music_player/core/theme/app_theme.dart';
 import 'package:groovy_music_player/features/library/album_detail_screen.dart';
 import 'package:groovy_music_player/features/library/artist_detail_screen.dart';
 import 'package:groovy_music_player/features/library/tracks_screen.dart';
+import 'package:groovy_music_player/features/player/queue_sheet.dart';
 import 'package:groovy_music_player/features/search/search_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -149,6 +151,52 @@ void main() {
 
     final track = (await harness.services.library.allTracks()).single;
     expect(track.rating, 4);
+
+    await close(tester);
+  });
+
+  testWidgets('swiping a queue row removes it', (tester) async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    await harness.seedTrack(title: 'Aurora', artist: 'Nova', album: 'Night');
+    await harness.seedTrack(title: 'Comet', artist: 'Nova', album: 'Night');
+    final tracks = await harness.services.library.allTracks();
+    await harness.services.playback.setQueue(tracks, autoPlay: false);
+
+    await tester.pumpWidget(
+      harness.wrap(
+        MaterialApp(
+          theme: AppTheme.build(dark: true, accent: accents.first.color),
+          home: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: Builder(
+                builder: (context) => Center(
+                  child: TextButton(
+                    onPressed: () => showQueueSheet(context, ref),
+                    child: const Text('Open queue'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('Open queue'));
+    await settle(tester);
+
+    expect(find.text('Aurora'), findsOneWidget);
+    await tester.timedDrag(
+      find.text('Aurora'),
+      const Offset(-500, 0),
+      const Duration(milliseconds: 300),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+
+    expect(harness.services.playback.queue, hasLength(1));
+    expect(find.text('Aurora'), findsNothing);
 
     await close(tester);
   });

@@ -8,8 +8,8 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 |---|---|
 | `flutter --version` | 3.50.0 stable, Dart 3.14.0 |
 | `flutter analyze` | No issues |
-| `flutter test` | 107 passing (62 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 33 golden) |
-| `flutter test test/golden` | 30 passing without baseline updates |
+| `flutter test` | 108 passing (63 unit/widget + 5 lyrics + 5 backup + 2 audio handler + 33 golden) |
+| `flutter test test/golden` | 33 passing without baseline updates |
 | `flutter build apk --debug` | Passing |
 | `flutter build apk --release` | Passing, debug-signing fallback |
 | iOS build | Not runnable on Linux |
@@ -48,7 +48,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 
 4. No bookmarks, waveform seekbar or offline rediscovery surface.
 5. Home sections cannot be reordered or hidden beyond two toggles.
-6. Queue lacks swipe-to-remove and does not survive a second saved session.
+6. Queue supports one persisted session and cannot save or switch between named sessions.
 7. M3U import/export exists, but missing-track recovery is not exposed.
 
 ### Visual/accessibility
@@ -84,6 +84,7 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
   and history, with merge-safe restore and tests.
 - Folder index exclusions and `cover`/`folder`/`albumart`/`front` artwork
   fallback on Android MediaStore and iOS sandbox folders.
+- Swipe-to-remove on queue rows, covered by a widget test.
 - Device, performance and golden testing documentation.
 
 ## Remediation order

@@ -35,6 +35,7 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   without deleting current data.
 - Folder index exclusions managed from library management, and album artwork
   fallback from `cover`/`folder`/`albumart`/`front` images on Android and iOS.
+- Swipe-to-remove queue rows alongside the existing remove controls.
 - Unit, repository, scan, media-session, widget and golden tests (107 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 

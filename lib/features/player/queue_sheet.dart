@@ -72,60 +72,73 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                   itemBuilder: (context, i) {
                     final track = queue[i];
                     final isCurrent = i == index;
-                    return Material(
+                    return Dismissible(
                       key: ValueKey('${track.id}-$i'),
-                      color: Colors.transparent,
-                      child: ListTile(
-                        onTap: () => service.seekToIndex(i),
-                        leading: ArtworkView(
-                          artworkKey: track.artworkKey,
-                          size: 42,
-                          radius: 9,
+                      direction: DismissDirection.endToStart,
+                      onDismissed: (_) => service.removeFromQueue(i),
+                      background: Container(
+                        color: scheme.errorContainer,
+                        alignment: Alignment.centerRight,
+                        padding: const EdgeInsets.only(right: 24),
+                        child: Icon(
+                          Icons.remove_circle_outline_rounded,
+                          color: scheme.onErrorContainer,
                         ),
-                        title: Text(
-                          track.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall
-                              ?.copyWith(
-                                color: isCurrent ? scheme.primary : null,
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: ListTile(
+                          onTap: () => service.seekToIndex(i),
+                          leading: ArtworkView(
+                            artworkKey: track.artworkKey,
+                            size: 42,
+                            radius: 9,
+                          ),
+                          title: Text(
+                            track.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  color: isCurrent ? scheme.primary : null,
+                                ),
+                          ),
+                          subtitle: Text(
+                            track.displayArtist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (isCurrent)
+                                Icon(
+                                  Icons.graphic_eq_rounded,
+                                  size: 18,
+                                  color: scheme.primary,
+                                ),
+                              IconButton(
+                                tooltip: 'Remove',
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                                onPressed: () => service.removeFromQueue(i),
                               ),
-                        ),
-                        subtitle: Text(
-                          track.displayArtist,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (isCurrent)
-                              Icon(
-                                Icons.graphic_eq_rounded,
-                                size: 18,
-                                color: scheme.primary,
-                              ),
-                            IconButton(
-                              tooltip: 'Remove',
-                              icon: const Icon(Icons.close_rounded, size: 18),
-                              onPressed: () => service.removeFromQueue(i),
-                            ),
-                            ReorderableDragStartListener(
-                              index: i,
-                              child: const Padding(
-                                padding: EdgeInsets.only(left: 2, right: 8),
-                                child: Icon(
-                                  Icons.drag_handle_rounded,
-                                  size: 20,
+                              ReorderableDragStartListener(
+                                index: i,
+                                child: const Padding(
+                                  padding: EdgeInsets.only(left: 2, right: 8),
+                                  child: Icon(
+                                    Icons.drag_handle_rounded,
+                                    size: 20,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        contentPadding: const EdgeInsets.only(
-                          left: 20,
-                          right: 8,
+                            ],
+                          ),
+                          contentPadding: const EdgeInsets.only(
+                            left: 20,
+                            right: 8,
+                          ),
                         ),
                       ),
                     );
