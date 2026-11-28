@@ -171,19 +171,19 @@ class BackupService {
       for (final entry in stats) {
         final map = _map(entry);
         final track =
-            byPath[map['path'] as String? ?? ''] ??
-            byPath[map['filePath'] as String? ?? ''];
+            byPath[_string(map['path']) ?? ''] ??
+            byPath[_string(map['filePath']) ?? ''];
         if (track == null) continue;
-        final rating = ((map['rating'] as num?)?.toInt() ?? 0).clamp(0, 5);
+        final rating = (_integer(map['rating']) ?? 0).clamp(0, 5);
         await (_db.update(
           _db.tracks,
         )..where((t) => t.id.equals(track.id))).write(
           TracksCompanion(
-            isFavorite: Value(map['favorite'] as bool? ?? false),
+            isFavorite: Value(_boolean(map['favorite'])),
             rating: Value(rating),
-            playCount: Value((map['playCount'] as num?)?.toInt() ?? 0),
-            skipCount: Value((map['skipCount'] as num?)?.toInt() ?? 0),
-            lastPlayedAt: Value((map['lastPlayedAt'] as num?)?.toInt()),
+            playCount: Value(_integer(map['playCount']) ?? 0),
+            skipCount: Value(_integer(map['skipCount']) ?? 0),
+            lastPlayedAt: Value(_integer(map['lastPlayedAt'])),
           ),
         );
         tracksUpdated++;
@@ -199,8 +199,8 @@ class BackupService {
     await _db.transaction(() async {
       for (final entry in _list(data['history'])) {
         final map = _map(entry);
-        final track = byPath[map['path'] as String? ?? ''];
-        final startedAt = (map['startedAt'] as num?)?.toInt();
+        final track = byPath[_string(map['path']) ?? ''];
+        final startedAt = _integer(map['startedAt']);
         if (track == null || startedAt == null) continue;
         if (!seen.add('${track.id}|$startedAt')) {
           historySkipped++;
@@ -212,9 +212,9 @@ class BackupService {
               PlayHistoryCompanion.insert(
                 trackId: track.id,
                 startedAt: startedAt,
-                msPlayed: Value((map['msPlayed'] as num?)?.toInt() ?? 0),
-                completed: Value(map['completed'] as bool? ?? false),
-                skipped: Value(map['skipped'] as bool? ?? false),
+                msPlayed: Value(_integer(map['msPlayed']) ?? 0),
+                completed: Value(_boolean(map['completed'])),
+                skipped: Value(_boolean(map['skipped'])),
                 sessionId: const Value('restored'),
               ),
             );
@@ -224,7 +224,12 @@ class BackupService {
 
     var queuesAdded = 0;
     for (final entry in _list(data['queues'])) {
-      final session = SavedQueueSession.fromJson(entry);
+      final SavedQueueSession? session;
+      try {
+        session = SavedQueueSession.fromJson(entry);
+      } catch (_) {
+        continue; // Skip a malformed saved queue, keep restoring the rest.
+      }
       if (session == null || session.paths.isEmpty) continue;
       await _queueSessions.importSession(session);
       queuesAdded++;
@@ -233,17 +238,17 @@ class BackupService {
     var playlistsAdded = 0;
     for (final entry in _list(data['playlists'])) {
       final map = _map(entry);
-      final name = (map['name'] as String? ?? '').trim();
+      final name = (_string(map['name']) ?? '').trim();
       if (name.isEmpty) continue;
       final playlistId = await _playlists.create(
         name: await _uniquePlaylistName(name),
-        description: map['description'] as String? ?? '',
-        smart: map['smart'] as bool? ?? false,
-        rules: SmartRules.decode(map['rules'] as String?),
+        description: _string(map['description']) ?? '',
+        smart: _boolean(map['smart']),
+        rules: SmartRules.decode(_string(map['rules'])),
       );
       final ids = <int>[];
       for (final path in _list(map['tracks'])) {
-        final track = byPath[path as String? ?? ''];
+        final track = byPath[_string(path) ?? ''];
         if (track != null && !ids.contains(track.id)) ids.add(track.id);
       }
       if (ids.isNotEmpty) await _playlists.addTracks(playlistId, ids);
@@ -255,15 +260,15 @@ class BackupService {
       final queueMap = data['queue'];
       if (queueMap is Map) {
         final paths = [
-          for (final p in _list(queueMap['paths'])) ?byPath[p as String? ?? ''],
+          for (final p in _list(queueMap['paths'])) ?byPath[_string(p) ?? ''],
         ];
         if (paths.isNotEmpty) {
-          final index = ((queueMap['index'] as num?)?.toInt() ?? 0).clamp(
+          final index = (_integer(queueMap['index']) ?? 0).clamp(
             0,
             paths.length - 1,
           );
           final position = Duration(
-            milliseconds: (queueMap['positionMs'] as num?)?.toInt() ?? 0,
+            milliseconds: _integer(queueMap['positionMs']) ?? 0,
           );
           await _playback.setQueue(
             paths,
@@ -278,9 +283,13 @@ class BackupService {
 
     final settingsMap = data['settings'];
     if (settingsMap is Map) {
-      await _settings.restore(
-        AppSettings.fromJson(Map<String, Object?>.from(settingsMap)),
-      );
+      try {
+        await _settings.restore(
+          AppSettings.fromJson(Map<String, Object?>.from(settingsMap)),
+        );
+      } catch (_) {
+        // A corrupt settings block must not invalidate restored library data.
+      }
     }
 
     return BackupReport(
@@ -306,6 +315,17 @@ class BackupService {
 
   static List<Object?> _list(Object? value) => value is List ? value : const [];
 
-  static Map<String, Object?> _map(Object? value) =>
-      value is Map ? Map<String, Object?>.from(value) : const {};
+  static Map<String, Object?> _map(Object? value) {
+    if (value is! Map) return const {};
+    return <String, Object?>{
+      for (final entry in value.entries)
+        if (entry.key is String) entry.key as String: entry.value,
+    };
+  }
+
+  static String? _string(Object? value) => value is String ? value : null;
+
+  static int? _integer(Object? value) => value is num ? value.toInt() : null;
+
+  static bool _boolean(Object? value) => value is bool ? value : false;
 }

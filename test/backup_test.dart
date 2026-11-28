@@ -173,6 +173,76 @@ void main() {
     );
   });
 
+  test('malformed records are skipped without aborting the restore', () async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    final track = await harness.seedTrack(title: 'Aurora', artist: 'Nova');
+    await harness.services.library.setFavorite(track, true);
+    final backup = jsonDecode(
+      await harness.services.backup.exportJson(),
+    ) as Map<String, Object?>;
+
+    final tracks = backup['tracks'] as List<Object?>;
+    final entry = tracks.single as Map<String, Object?>;
+    entry['favorite'] = 'yes';
+    entry['rating'] = 'five';
+    entry['playCount'] = 'many';
+    entry['lastPlayedAt'] = 'yesterday';
+    backup['history'] = [
+      {'path': '/music/aurora.flac', 'startedAt': 'never'},
+    ];
+    backup['playlists'] = [
+      {
+        'name': 42,
+        'tracks': [1, 2],
+      },
+    ];
+    backup['queues'] = [
+      {'id': 1, 'name': null, 'paths': 'not-a-list'},
+    ];
+    backup['settings'] = {'theme': 'nonsense', 'accent': []};
+
+    // Wipe the stat, then restore the corrupt record. It must reset to defaults
+    // and leave the rest of the library intact instead of throwing.
+    await harness.services.library.setFavorite(track, false);
+    final report = await harness.services.backup.restoreJson(
+      jsonEncode(backup),
+      restoreQueue: false,
+    );
+    expect(report.tracksUpdated, 1);
+    final restored = (await harness.services.library.byIds([track])).single;
+    expect(restored.isFavorite, isFalse);
+    expect(restored.rating, 0);
+    expect(restored.playCount, 0);
+    expect(restored.lastPlayedAt, isNull);
+    expect(await harness.services.playlists.watchPlaylists().first, isEmpty);
+  });
+
+  test('a failed track-stat restore rolls back every track', () async {
+    final harness = await TestHarness.create();
+    addTearDown(harness.dispose);
+    final first = await harness.seedTrack(title: 'Aurora', artist: 'Nova');
+    final second = await harness.seedTrack(title: 'Comet', artist: 'Nova');
+    final backup = await harness.services.backup.exportJson();
+    await harness.services.library.setFavorite(first, true);
+    await harness.services.library.setFavorite(second, true);
+
+    await harness.db.customStatement(
+      "CREATE TRIGGER fail_comet BEFORE UPDATE ON tracks "
+      "WHEN OLD.title = 'Comet' BEGIN SELECT RAISE(ABORT, 'boom'); END",
+    );
+    await expectLater(
+      harness.services.backup.restoreJson(backup, restoreQueue: false),
+      throwsA(anything),
+    );
+    await harness.db.customStatement('DROP TRIGGER fail_comet');
+
+    // Aurora was written first inside the transaction, but must be rolled back
+    // together with the failed Comet update.
+    final tracks = await harness.services.library.byIds([first, second]);
+    expect(tracks.every((track) => track.isFavorite), isTrue);
+  });
+
   test('settings round-trip preserves onboarding', () async {
     final harness = await TestHarness.create();
     addTearDown(harness.dispose);
