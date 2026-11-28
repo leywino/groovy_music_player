@@ -31,8 +31,8 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   usable by smart playlists.
 - 10,000-track library benchmark with measured repository timings.
 - Versioned local backup and restore: playlists, favourites, ratings, history,
-  queue, settings and playback statistics export to JSON and merge on import
-  without deleting current data.
+  queue, named queue sessions, settings and playback statistics export to JSON
+  and merge on import without deleting current data.
 - Folder index exclusions managed from library management, and album artwork
   fallback from `cover`/`folder`/`albumart`/`front` images on Android and iOS.
 - Playlist recovery UI for unavailable tracks, including M3U imports whose

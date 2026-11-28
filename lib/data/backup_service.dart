@@ -6,9 +6,11 @@ import 'package:drift/drift.dart';
 import '../core/db/groovy_database.dart';
 import '../core/settings/settings.dart';
 import '../domain/models.dart';
+import '../domain/queue_session.dart';
 import '../playback/playback_service.dart';
 import 'library_repository.dart';
 import 'playlist_repository.dart';
+import 'queue_session_repository.dart';
 
 class BackupFormatException implements Exception {
   const BackupFormatException(this.message);
@@ -25,6 +27,7 @@ class BackupReport {
     required this.historyAdded,
     required this.historySkipped,
     required this.queueRestored,
+    required this.queuesAdded,
   });
 
   final int tracksUpdated;
@@ -32,6 +35,7 @@ class BackupReport {
   final int historyAdded;
   final int historySkipped;
   final bool queueRestored;
+  final int queuesAdded;
 }
 
 /// Versioned, local-only backup of user state. Audio files are never included;
@@ -43,17 +47,20 @@ class BackupService {
     required PlaylistRepository playlists,
     required SettingsController settings,
     required PlaybackService playback,
+    required QueueSessionRepository queueSessions,
   }) : _db = db,
        _library = library,
        _playlists = playlists,
        _settings = settings,
-       _playback = playback;
+       _playback = playback,
+       _queueSessions = queueSessions;
 
   final GroovyDatabase _db;
   final LibraryRepository _library;
   final PlaylistRepository _playlists;
   final SettingsController _settings;
   final PlaybackService _playback;
+  final QueueSessionRepository _queueSessions;
 
   static const schemaVersion = 1;
   static const _app = 'groovy';
@@ -81,6 +88,7 @@ class BackupService {
       });
     }
 
+    final savedQueues = await _queueSessions.list();
     final snapshot = _playback.snapshot.value;
     final queue = _playback.queue
         .where((t) => byId.containsKey(t.id))
@@ -110,6 +118,7 @@ class BackupService {
           },
       ],
       'playlists': playlists,
+      'queues': [for (final session in savedQueues) session.toJson()],
       'history': [
         for (final h in historyRows)
           if (byId[h.trackId] case final track?)
@@ -213,6 +222,14 @@ class BackupService {
       }
     });
 
+    var queuesAdded = 0;
+    for (final entry in _list(data['queues'])) {
+      final session = SavedQueueSession.fromJson(entry);
+      if (session == null || session.paths.isEmpty) continue;
+      await _queueSessions.importSession(session);
+      queuesAdded++;
+    }
+
     var playlistsAdded = 0;
     for (final entry in _list(data['playlists'])) {
       final map = _map(entry);
@@ -272,6 +289,7 @@ class BackupService {
       historyAdded: historyAdded,
       historySkipped: historySkipped,
       queueRestored: queueRestored,
+      queuesAdded: queuesAdded,
     );
   }
 

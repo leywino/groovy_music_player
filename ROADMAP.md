@@ -108,8 +108,8 @@ physical Android device (pending).
 - [x] Search keeps exact matches when fuzzy fallback adds results.
 - [x] Offline LRC/plain lyrics viewer with active-line highlighting and seek.
 - [x] Star ratings settable from track actions and visible in track info.
-- [x] Versioned local JSON backup/restore for playlists, stats, history, queue
-      and settings.
+- [x] Versioned local JSON backup/restore for playlists, stats, history, queue,
+      named queue sessions and settings.
 - [x] Folder exclusions with destructive-free rescans and folder artwork fallback
       (`cover`/`folder`/`albumart`/`front`) on Android and iOS.
 - [x] Named saved queue sessions with availability remapping.

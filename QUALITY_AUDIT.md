@@ -78,8 +78,8 @@ Date: 2026-11-28. Branch `rebuild/music-player`.
 - Search exact-match loss during fuzzy fallback.
 - Performance benchmark and documented budgets.
 - Unused package-rename dev dependency removed.
-- Versioned local backup/restore for settings, queue, stats, ratings, playlists
-  and history, with merge-safe restore and tests.
+- Versioned local backup/restore for settings, queue, named queue sessions,
+  stats, ratings, playlists and history, with merge-safe restore and tests.
 - Folder index exclusions and `cover`/`folder`/`albumart`/`front` artwork
   fallback on Android MediaStore and iOS sandbox folders.
 - Named saved queue sessions with missing-track remapping and position restore.

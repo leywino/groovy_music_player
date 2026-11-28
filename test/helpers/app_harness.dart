@@ -69,6 +69,7 @@ class TestHarness {
       playlists: playlists,
       settings: settings,
       playback: playback,
+      queueSessions: QueueSessionRepository(db),
     );
     final services = AppServices(
       prefs: prefs,

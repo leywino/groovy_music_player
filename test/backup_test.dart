@@ -38,9 +38,13 @@ void main() {
         description: 'Late listens',
       );
       await services.playlists.addTracks(playlist, [first, second]);
-      await services.playback.setQueue(
-        await services.library.byIds([first, second]),
-        autoPlay: false,
+      final queueTracks = await services.library.byIds([first, second]);
+      await services.playback.setQueue(queueTracks, autoPlay: false);
+      await services.queueSessions.save(
+        name: 'Night route',
+        tracks: queueTracks,
+        index: 1,
+        positionMs: 20000,
       );
       await services.settings.setTheme(ThemePreference.light);
       await services.settings.restore(
@@ -58,6 +62,9 @@ void main() {
       await services.history.clearAll();
       await services.playlists.delete(playlist);
       await services.playback.clearQueue();
+      for (final session in await services.queueSessions.list()) {
+        await services.queueSessions.delete(session.id);
+      }
       await services.library.setRating(second, 2);
       await services.settings.setTheme(ThemePreference.system);
 
@@ -66,6 +73,7 @@ void main() {
       expect(report.playlistsAdded, 1);
       expect(report.historyAdded, 1);
       expect(report.queueRestored, isTrue);
+      expect(report.queuesAdded, 1);
 
       final tracks = await services.library.byIds([first, second]);
       final aurora = tracks.firstWhere((t) => t.id == first);
@@ -84,6 +92,13 @@ void main() {
       expect(history.plays, 1);
       expect(services.playback.queue, hasLength(2));
       expect(services.settings.value.theme, ThemePreference.light);
+
+      final sessions = await services.queueSessions.list();
+      expect(sessions, hasLength(1));
+      expect(sessions.single.name, 'Night route');
+      expect(sessions.single.paths, hasLength(2));
+      expect(sessions.single.index, 1);
+      expect(sessions.single.positionMs, 20000);
     },
   );
 

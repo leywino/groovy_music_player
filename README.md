@@ -23,7 +23,7 @@ your listening history — entirely on your device.
 - **Lyrics and ratings**: offline plain/LRC lyrics with synced highlighting and
   tap-to-seek, plus five-star ratings used by smart playlists.
 - **Portable data**: versioned JSON backup and merge-safe restore of settings,
-  queue, stats, ratings, playlists and history.
+  queue, named queue sessions, stats, ratings, playlists and history.
 - **Listening insights** built from local playback history, with a clear-history
   control.
 - **Personalization**: light/dark/system themes, six accents, artwork shapes,

@@ -232,6 +232,7 @@ class AppServices {
       playlists: playlists,
       settings: settings,
       playback: playback,
+      queueSessions: queueSessions,
     );
 
     return AppServices(

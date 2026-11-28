@@ -48,6 +48,29 @@ class QueueSessionRepository {
     await _write([session, ...sessions].take(50).toList());
   }
 
+  Future<void> importSession(SavedQueueSession session) async {
+    final sessions = await list();
+    final names = {for (final s in sessions) s.name};
+    var name = session.name.trim();
+    if (name.isEmpty) name = 'Restored queue';
+    if (names.contains(name)) {
+      var n = 2;
+      while (names.contains('$name (restored $n)')) {
+        n++;
+      }
+      name = '$name (restored $n)';
+    }
+    final imported = SavedQueueSession(
+      id: 'restored-${DateTime.now().microsecondsSinceEpoch}-${sessions.length}',
+      name: name,
+      paths: session.paths,
+      index: session.index,
+      positionMs: session.positionMs,
+      savedAt: DateTime.now(),
+    );
+    await _write([imported, ...sessions].take(50).toList());
+  }
+
   Future<void> delete(String id) async {
     final sessions = await list();
     await _write(sessions.where((s) => s.id != id).toList());
