@@ -2,6 +2,38 @@
 
 All notable changes to Groovy. The project was reconstructed in place for 3.0.
 
+## 3.1.0 — Experience overhaul
+
+### Added
+
+- Persistent mini player on songs, albums, artists, genres, folders, playlists,
+  album/artist details and track information, with a swipe-up gesture and a
+  shared artwork transition into the full-screen player.
+- Responsive full-screen player: two-column landscape/tablet layout, swipe on
+  artwork to change tracks, unified queue/lyrics/equalizer/sleep/info bar.
+- Shared motion, radius and spacing tokens; pressable cards with ink feedback
+  and haptics; labelled navigation tabs and accessible player controls.
+- Queue opens at the playing track for long queues, highlights the current row
+  and asks for confirmation before clearing.
+- Clearable recent searches, text-scale-aware search shelves and Play all from
+  search results.
+- Landscape orientation support with landscape and large-text golden coverage.
+
+### Changed
+
+- Redesigned home header and continue-listening card, unified track rows,
+  album/artist cards, library index, queue rows, player controls and settings
+  section labels.
+- Search field now uses the shared input decoration theme.
+
+### Fixed
+
+- The home insights card opened library management instead of insights.
+- The mini player disappeared on every pushed library screen.
+- Home shelves repeated the same album cover for consecutive tracks.
+- Queue auto-scroll clipped the first row when the sheet opened.
+- Search result shelves overflowed at large text scales.
+
 ## 3.0.0
 
 ### Added

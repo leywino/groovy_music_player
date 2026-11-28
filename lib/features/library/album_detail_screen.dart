@@ -8,6 +8,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
 import '../../domain/models.dart';
+import '../player/player_scaffold.dart';
 import '../player/track_actions.dart';
 import '../playlists/add_to_playlist_sheet.dart';
 
@@ -35,7 +36,7 @@ class AlbumDetailScreen extends ConsumerWidget {
     final repository = ref.watch(libraryRepositoryProvider);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return PlayerScaffold(
       body: StreamBuilder<List<Track>>(
         stream: repository.watchTracksForAlbum(albumKey),
         builder: (context, tracksSnapshot) {

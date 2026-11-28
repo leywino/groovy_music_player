@@ -6,6 +6,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../domain/models.dart';
 import '../metadata/metadata_editor_screen.dart';
+import '../player/player_scaffold.dart';
 
 class TrackInfoScreen extends ConsumerWidget {
   const TrackInfoScreen({super.key, required this.track});
@@ -15,7 +16,7 @@ class TrackInfoScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(
         title: const Text('Track information'),
         actions: [

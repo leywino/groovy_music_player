@@ -326,6 +326,55 @@ void main() {
     await closeGolden(tester);
   });
 
+  testWidgets('now playing landscape', (tester) async {
+    await setViewport(tester, size: const Size(852, 393));
+    final harness = await rich(tester);
+    final tracks = await harness.services.library.allTracks();
+    await harness.services.playback.setQueue(tracks, startIndex: 3);
+    await tester.pumpWidget(goldenApp(harness, const NowPlayingScreen()));
+    await settleGolden(tester);
+    await expectGolden(tester, 'now_playing_landscape');
+    await closeGolden(tester);
+  });
+
+  testWidgets('home landscape', (tester) async {
+    await setViewport(tester, size: const Size(852, 393));
+    final harness = await rich(tester);
+    await tester.pumpWidget(
+      goldenApp(harness, HomeScreen(now: DateTime(2024, 1, 20, 21))),
+    );
+    await settleGolden(tester);
+    await expectGolden(tester, 'home_landscape');
+    await closeGolden(tester);
+  });
+
+  testWidgets('songs large text', (tester) async {
+    await setViewport(tester, size: phoneCompact);
+    final harness = await rich(tester);
+    await tester.pumpWidget(
+      goldenApp(harness, const SongsScreen(), textScale: 1.3),
+    );
+    await settleGolden(tester);
+    await expectGolden(tester, 'songs_text_130');
+    await closeGolden(tester);
+  });
+
+  testWidgets('album detail with mini player', (tester) async {
+    await setViewport(tester);
+    final harness = await rich(tester);
+    final tracks = await harness.services.library.allTracks();
+    await harness.services.playback.setQueue(tracks, startIndex: 3);
+    await tester.pumpWidget(
+      goldenApp(
+        harness,
+        const AlbumDetailScreen(albumKey: 'm83|hurry up, we are dreaming'),
+      ),
+    );
+    await settleGolden(tester);
+    await expectGolden(tester, 'album_detail_player');
+    await closeGolden(tester);
+  });
+
   testWidgets('lyrics', (tester) async {
     await setViewport(tester);
     final harness = await rich(tester);

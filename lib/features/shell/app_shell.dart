@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/groovy_interaction.dart';
 import '../home/home_screen.dart';
 import '../insights/insights_screen.dart';
 import '../library/library_screen.dart';
@@ -20,6 +21,7 @@ class AppShell extends ConsumerStatefulWidget {
 class _AppShellState extends ConsumerState<AppShell> {
   int _tab = 0;
 
+  static const _settingsIndex = 4;
   static const _tabs = [
     _TabItem(Icons.home_outlined, Icons.home_rounded, 'Home'),
     _TabItem(
@@ -27,7 +29,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       Icons.library_music_rounded,
       'Library',
     ),
-    _TabItem(Icons.search_rounded, Icons.search_rounded, 'Search'),
+    _TabItem(Icons.search_outlined, Icons.search_rounded, 'Search'),
     _TabItem(Icons.insights_outlined, Icons.insights_rounded, 'Insights'),
     _TabItem(Icons.settings_outlined, Icons.settings_rounded, 'Settings'),
   ];
@@ -50,6 +52,12 @@ class _AppShellState extends ConsumerState<AppShell> {
     }
   }
 
+  void _select(int index) {
+    if (index == _tab) return;
+    GroovyHaptics.tap();
+    setState(() => _tab = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -65,11 +73,14 @@ class _AppShellState extends ConsumerState<AppShell> {
           SettingsScreen(),
         ],
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: scheme.surface,
           border: Border(
-            top: BorderSide(color: scheme.outlineVariant, width: 0.5),
+            top: BorderSide(
+              color: scheme.outlineVariant.withValues(alpha: 0.7),
+              width: 0.5,
+            ),
           ),
         ),
         child: SafeArea(
@@ -77,7 +88,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const MiniPlayer(),
+              if (_tab != _settingsIndex) const MiniPlayer(),
               SizedBox(
                 height: 62,
                 child: Row(
@@ -87,7 +98,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                         child: _NavItem(
                           item: _tabs[i],
                           selected: _tab == i,
-                          onTap: () => setState(() => _tab = i),
+                          onTap: () => _select(i),
                         ),
                       ),
                   ],
@@ -125,7 +136,7 @@ class _NavItem extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      label: item.label,
+      label: '${item.label} tab',
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
@@ -133,19 +144,27 @@ class _NavItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
-              duration: AppMotion.fast,
+              duration: AppMotion.scale(context, AppMotion.fast),
               curve: AppMotion.curve,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 4),
               decoration: BoxDecoration(
                 color: selected
-                    ? scheme.primary.withValues(alpha: 0.14)
+                    ? scheme.primary.withValues(alpha: 0.15)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(11),
               ),
-              child: Icon(
-                selected ? item.activeIcon : item.icon,
-                size: 22,
-                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+              child: AnimatedSwitcher(
+                duration: AppMotion.fast,
+                transitionBuilder: (child, animation) => ScaleTransition(
+                  scale: Tween(begin: 0.82, end: 1.0).animate(animation),
+                  child: FadeTransition(opacity: animation, child: child),
+                ),
+                child: Icon(
+                  selected ? item.activeIcon : item.icon,
+                  key: ValueKey(selected),
+                  size: 23,
+                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                ),
               ),
             ),
             const SizedBox(height: 3),

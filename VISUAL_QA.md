@@ -4,15 +4,16 @@ Last review: 2026-11-28. Branch `main`.
 
 ## Evidence
 
-Thirty-four golden baselines were rendered and inspected through labelled contact
-sheets at phone and tablet sizes. Reviewed screens:
+Thirty-eight golden baselines were rendered and inspected through labelled
+contact sheets at phone, tablet and landscape sizes. Reviewed screens:
 
 - Onboarding, home (dark, light, 1.3× text), library, songs, albums, artists.
 - Genres, folders, playlists, album detail, artist detail.
 - Now Playing (artwork and fallback), queue, lyrics, search results/empty.
 - Insights (all-time), settings, theme, equalizer unavailable, track info.
 - Metadata editor, library management, smart playlist editor, home sections,
-  compact Now Playing/queue, tablet songs.
+  compact Now Playing/queue, tablet songs, landscape home and player, large-text
+  songs, album detail with the mini player.
 - Track-tile states, empty/error/skeleton states, mini-player.
 
 Golden evidence lives in `test/golden/goldens/`. Contact sheets were review
@@ -42,18 +43,27 @@ so no iOS runtime screenshot claim is made.
 | Metadata editor golden showed read-only state | Fixture tracks expose a file path |
 | Equalizer presets showed 0 dB despite selecting a preset | Native bridge returns the real band levels |
 | Track information showed a missing sample rate | Android MediaStore sample rate is queried and stored |
+| Home shelves repeated the same album cover | Shelves de-duplicate by album key |
+| Home insights card opened library management | Card opens the insights screen |
+| Queue opened scrolled mid-list and clipped a row | Short queues stay at the top; longer queues align the current row |
+| Mini player vanished on album/artist/song screens | `PlayerScaffold` hosts the mini player on pushed screens |
+| Search shelves used fixed heights that ignored text scale | Shelf heights derive from artwork and text scale |
+| Navigation and player controls lacked explicit labels | Semantic labels added to tabs, cards, rows, controls and lyrics |
 
 ## Current assessment
 
 The reviewed screens share consistent spacing, typography, artwork treatment,
 color hierarchy and artwork-derived atmosphere. Light and dark themes preserve
-contrast. Empty and error states are intentional rather than blank.
+contrast. Empty and error states are intentional rather than blank. The 3.1
+review added landscape and large-text baselines; the mini player now remains
+visible on library detail screens and the queue highlights the playing row.
 
 Remaining visual risks:
 
 - Real-device safe areas, status/navigation bars, keyboard insets and gesture
   navigation are unverified.
-- Landscape and foldable layouts are not covered; the app locks portrait mode.
+- Landscape goldens cover home and the player, but physical-device landscape,
+  foldables and split-screen are unverified.
 - Screen-reader semantics and focus order are not visually testable.
 - iOS typography and image rendering may differ from Linux baselines.
 - Store screenshots and marketing assets are not produced.

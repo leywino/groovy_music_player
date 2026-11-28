@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/groovy_interaction.dart';
 import '../../core/widgets/name_dialog.dart';
 import '../../domain/models.dart';
+import '../../playback/playback_service.dart';
 import 'saved_queues_sheet.dart';
 
 Future<void> showQueueSheet(BuildContext context, WidgetRef ref) {
@@ -20,6 +24,30 @@ class _QueueSheet extends ConsumerStatefulWidget {
 }
 
 class _QueueSheetState extends ConsumerState<_QueueSheet> {
+  final _scroll = ScrollController();
+  bool _didScroll = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _revealCurrent(int index) {
+    // Leave short queues at the top; scrolling three rows in makes the sheet
+    // open mid-list and clip the first row.
+    if (_didScroll || index < 4) return;
+    _didScroll = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final target = (index * 62.0).clamp(
+        0.0,
+        _scroll.position.maxScrollExtent,
+      );
+      _scroll.jumpTo(target);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = ref.watch(playbackProvider);
@@ -29,6 +57,7 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
         final queue = service.queue;
         final index = service.index;
         final scheme = Theme.of(context).colorScheme;
+        _revealCurrent(index);
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -48,43 +77,65 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                         : () => _saveQueue(context, ref, queue),
                     child: const Text('Save'),
                   ),
-                  IconButton(
-                    tooltip: 'Clear queue',
-                    onPressed: queue.isEmpty
-                        ? null
-                        : () async {
-                            await service.clearQueue();
-                            if (context.mounted) Navigator.pop(context);
-                          },
-                    icon: const Icon(Icons.delete_sweep_outlined),
-                  ),
                 ],
               ),
             ),
             if (queue.isEmpty)
               const Padding(
-                padding: EdgeInsets.only(bottom: 40),
-                child: Text('The queue is empty'),
+                padding: EdgeInsets.only(bottom: 28),
+                child: EmptyState(
+                  icon: Icons.queue_music_rounded,
+                  title: 'Queue is empty',
+                  message: 'Play an album, artist or playlist to build a queue here.',
+                ),
               )
-            else
+            else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 10),
+                child: Row(
+                  children: [
+                    Text(
+                      '${plural(queue.length, 'track')} · ${_total(queue)}',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const Spacer(),
+                    TextButton.icon(
+                      onPressed: () => _confirmClear(context, service),
+                      icon: const Icon(Icons.delete_sweep_outlined, size: 17),
+                      label: const Text('Clear'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               Flexible(
                 child: ReorderableListView.builder(
+                  scrollController: _scroll,
                   shrinkWrap: true,
                   buildDefaultDragHandles: false,
                   padding: const EdgeInsets.only(bottom: 24),
                   itemCount: queue.length,
                   onReorderItem: (oldIndex, newIndex) {
+                    GroovyHaptics.tap();
                     service.moveQueueItem(oldIndex, newIndex);
                   },
                   itemBuilder: (context, i) {
                     final track = queue[i];
-                    final isCurrent = i == index;
                     return Dismissible(
                       key: ValueKey('${track.id}-$i'),
                       direction: DismissDirection.endToStart,
                       onDismissed: (_) => service.removeFromQueue(i),
                       background: Container(
-                        color: scheme.errorContainer,
+                        margin: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.errorContainer,
+                          borderRadius: BorderRadius.circular(AppRadii.lg),
+                        ),
                         alignment: Alignment.centerRight,
                         padding: const EdgeInsets.only(right: 24),
                         child: Icon(
@@ -92,84 +143,18 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                           color: scheme.onErrorContainer,
                         ),
                       ),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: ListTile(
-                          onTap: () => service.seekToIndex(i),
-                          leading: ArtworkView(
-                            artworkKey: track.artworkKey,
-                            size: 42,
-                            radius: 9,
-                          ),
-                          title: Text(
-                            track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(
-                                  color: isCurrent ? scheme.primary : null,
-                                ),
-                          ),
-                          subtitle: Text(
-                            track.displayArtist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isCurrent)
-                                Icon(
-                                  Icons.graphic_eq_rounded,
-                                  size: 18,
-                                  color: scheme.primary,
-                                ),
-                              IconButton(
-                                tooltip: 'Remove',
-                                icon: const Icon(Icons.close_rounded, size: 18),
-                                onPressed: () => service.removeFromQueue(i),
-                              ),
-                              ReorderableDragStartListener(
-                                index: i,
-                                child: const Padding(
-                                  padding: EdgeInsets.only(left: 2, right: 8),
-                                  child: Icon(
-                                    Icons.drag_handle_rounded,
-                                    size: 20,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          contentPadding: const EdgeInsets.only(
-                            left: 20,
-                            right: 8,
-                          ),
-                        ),
+                      child: _QueueRow(
+                        track: track,
+                        isCurrent: i == index,
+                        onTap: () => service.seekToIndex(i),
+                        onRemove: () => service.removeFromQueue(i),
+                        index: i,
                       ),
                     );
                   },
                 ),
               ),
-            if (queue.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 4, 24, 20),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.queue_music_rounded,
-                      size: 16,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      '${queue.length} tracks · ${_total(queue)}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
+            ],
           ],
         );
       },
@@ -184,6 +169,36 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
     final hours = total.inHours;
     final minutes = total.inMinutes % 60;
     return hours > 0 ? '$hours hr $minutes min' : '$minutes min';
+  }
+
+  Future<void> _confirmClear(
+    BuildContext context,
+    PlaybackService service,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Clear the queue?'),
+        content: const Text(
+          'Playback stops and the queue is emptied. Your library and '
+          'playlists are untouched.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await service.clearQueue();
+      if (context.mounted) Navigator.pop(context);
+    }
   }
 
   Future<void> _saveQueue(
@@ -205,5 +220,99 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
       showGroovySnackBar(context, 'Queue saved to playlist');
       Navigator.pop(context);
     }
+  }
+}
+
+class _QueueRow extends StatelessWidget {
+  const _QueueRow({
+    required this.track,
+    required this.isCurrent,
+    required this.onTap,
+    required this.onRemove,
+    required this.index,
+  });
+
+  final Track track;
+  final bool isCurrent;
+  final VoidCallback onTap;
+  final VoidCallback onRemove;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return AnimatedContainer(
+      duration: AppMotion.scale(context, AppMotion.fast),
+      curve: AppMotion.curve,
+      margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+      decoration: BoxDecoration(
+        color: isCurrent
+            ? scheme.primary.withValues(alpha: 0.10)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(10, 6, 2, 6),
+            child: Row(
+              children: [
+                ArtworkView(artworkKey: track.artworkKey, size: 44, radius: 10),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        track.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleSmall?.copyWith(
+                          color: isCurrent ? scheme.primary : scheme.onSurface,
+                          fontWeight: isCurrent
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        track.displayArtist,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                if (isCurrent)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: PlayingIndicator(trackId: track.id, size: 18),
+                  ),
+                IconButton(
+                  tooltip: 'Remove',
+                  icon: const Icon(Icons.close_rounded, size: 18),
+                  onPressed: onRemove,
+                ),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: Semantics(
+                    label: 'Reorder ${track.title}',
+                    child: const Padding(
+                      padding: EdgeInsets.only(left: 2, right: 10),
+                      child: Icon(Icons.drag_handle_rounded, size: 20),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

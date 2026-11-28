@@ -47,7 +47,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
       Scrollable.ensureVisible(
         context,
         alignment: 0.38,
-        duration: AppMotion.medium,
+        duration: AppMotion.scale(context, AppMotion.medium),
         curve: AppMotion.curve,
       );
     });
@@ -94,6 +94,19 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                               overflow: TextOverflow.ellipsis,
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
+                            if (!_lyrics.isEmpty && _lyrics.synced)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Text(
+                                  'Tap a line to seek',
+                                  style: Theme.of(context).textTheme.labelSmall
+                                      ?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                      ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -179,16 +192,25 @@ class _LyricRow extends StatelessWidget {
       fontWeight: active ? FontWeight.w700 : FontWeight.w500,
       height: 1.45,
     );
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
-        child: AnimatedDefaultTextStyle(
-          duration: AppMotion.fast,
-          curve: AppMotion.curve,
-          style: style,
-          child: Text(line.text, textAlign: TextAlign.center),
+    return Semantics(
+      button: onTap != null,
+      label: line.text,
+      child: AnimatedScale(
+        scale: active ? 1.015 : 1,
+        duration: AppMotion.scale(context, AppMotion.fast),
+        curve: AppMotion.curve,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+            child: AnimatedDefaultTextStyle(
+              duration: AppMotion.scale(context, AppMotion.fast),
+              curve: AppMotion.curve,
+              style: style,
+              child: Text(line.text, textAlign: TextAlign.center),
+            ),
+          ),
         ),
       ),
     );

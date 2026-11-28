@@ -119,7 +119,10 @@ lock screen, background playback and force-stop restore verified on Android 17
 - [x] Named saved queue sessions with availability remapping.
 - [x] Reorderable and hideable home sections with persisted ordering.
 - [x] Compact-height Now Playing and queue golden coverage.
-- [ ] Accessibility semantics, focus coverage and landscape goldens.
+- [x] Accessibility semantics for navigation, cards, track rows and player
+  controls.
+- [x] Landscape orientation with landscape and large-text golden coverage.
+- [ ] Explicit focus traversal coverage.
 - [ ] Real release signing and store packaging.
 - [ ] Remaining device matrix: Bluetooth/headset unplug, calls/audio focus,
   sleep-timer expiry, large-font/landscape and iOS.
@@ -140,6 +143,23 @@ lock screen, background playback and force-stop restore verified on Android 17
 - [x] Documentation synchronized with implementation.
 - [x] CI workflow for analyze/tests/Android build and iOS compile job.
 - [ ] Store metadata, screenshots and final release packaging.
+
+## Phase 11 — Product experience overhaul (3.1) — Done
+
+- [x] Persistent mini player on pushed library screens, with a shared artwork
+  transition and swipe-up to open the player.
+- [x] Navigation, motion and haptic primitives; pressable cards and labelled
+  controls.
+- [x] Home, library, album/artist, player, queue, search and settings surfaces
+  redesigned around shared components.
+- [x] Responsive two-column player and landscape support.
+- [x] Regression tests for mini-player visibility, queue clear confirmation,
+  playback controls and navigation semantics.
+- [x] Four new goldens (landscape home/player, large-text songs, player-coupled
+  album detail); 38 baselines total.
+
+**Acceptance:** `dart format`, `flutter analyze --fatal-infos` and 132 tests
+pass; goldens reviewed; device re-validation still required.
 
 ## Known limitations
 

@@ -41,7 +41,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 4),
           Center(
             child: Text(
-              'Version 3.0.0',
+              'Version 3.1.0',
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),

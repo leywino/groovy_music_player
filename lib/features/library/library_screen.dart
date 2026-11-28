@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/groovy_interaction.dart';
 import '../../domain/models.dart';
 import 'library_management_screen.dart';
 import 'tracks_screen.dart';
@@ -13,7 +14,6 @@ class LibraryScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
     final count = ref.watch(trackCountProvider).value ?? 0;
     final albums = ref.watch(albumsProvider).value?.length ?? 0;
     final artists = ref.watch(artistsProvider).value?.length ?? 0;
@@ -25,17 +25,12 @@ class LibraryScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 40),
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-              child: Text('Library', style: text.displaySmall),
+            ScreenHeader(
+              title: 'Library',
+              subtitle: '$count tracks · $albums albums · $artists artists',
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 22),
-              child: Text(
-                '$count tracks across $albums albums',
-                style: text.bodySmall,
-              ),
-            ),
+            const _SectionCaption('Browse'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: GridView(
@@ -86,10 +81,11 @@ class LibraryScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
+            const _SectionCaption('Your collection'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
+              child: _GroupCard(
                 children: [
                   _LibraryRow(
                     icon: Icons.favorite_rounded,
@@ -134,10 +130,11 @@ class LibraryScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 18),
+            const _SectionCaption('More'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
+              child: _GroupCard(
                 children: [
                   _LibraryRow(
                     icon: Icons.category_rounded,
@@ -206,26 +203,43 @@ class _CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Material(
-      color: scheme.surfaceContainerLow,
+    return Pressable(
+      onTap: onTap,
       borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(20),
+      semanticLabel: '$title, $detail',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
+            width: 0.5,
+          ),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(15),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(icon, size: 20, color: scheme.primary),
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: scheme.primary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, size: 20, color: scheme.primary),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_outward_rounded,
+                    size: 16,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  ),
+                ],
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,6 +252,54 @@ class _CategoryCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _SectionCaption extends StatelessWidget {
+  const _SectionCaption(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+      child: Text(
+        text.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          letterSpacing: 1.3,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupCard extends StatelessWidget {
+  const _GroupCard({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+          width: 0.5,
+        ),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) Divider(height: 1, indent: 56, endIndent: 14),
+            children[i],
+          ],
+        ],
       ),
     );
   }
@@ -256,19 +318,25 @@ class _LibraryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final scheme = Theme.of(context).colorScheme;
+    return Pressable(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
+      semanticLabel: title,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 21,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHigh.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 18, color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
@@ -277,8 +345,8 @@ class _LibraryRow extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              size: 20,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              size: 19,
+              color: scheme.onSurfaceVariant,
             ),
           ],
         ),

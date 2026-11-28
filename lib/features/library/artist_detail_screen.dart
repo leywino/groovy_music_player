@@ -9,6 +9,7 @@ import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
 import '../../domain/models.dart';
+import '../player/player_scaffold.dart';
 import '../player/track_actions.dart';
 
 class ArtistDetailScreen extends ConsumerWidget {
@@ -34,7 +35,7 @@ class ArtistDetailScreen extends ConsumerWidget {
     final repository = ref.watch(libraryRepositoryProvider);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return PlayerScaffold(
       body: FutureBuilder<Artist?>(
         future: repository.artist(artistKey),
         builder: (context, artistSnapshot) {

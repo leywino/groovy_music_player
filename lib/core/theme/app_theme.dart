@@ -103,9 +103,10 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.onSurface,
+          minimumSize: const Size(0, 40),
           textStyle: text.labelLarge,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadii.md),
           ),
         ),
       ),
@@ -124,7 +125,43 @@ class AppTheme {
         style: IconButton.styleFrom(
           foregroundColor: scheme.onSurface,
           highlightColor: scheme.primary.withValues(alpha: 0.12),
+          minimumSize: const Size(44, 44),
         ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainer,
+        hintStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        labelStyle: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+        prefixIconColor: scheme.onSurfaceVariant,
+        suffixIconColor: scheme.onSurfaceVariant,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: 14,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          borderSide: BorderSide(
+            color: scheme.primary.withValues(alpha: 0.65),
+            width: 1.2,
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: dark ? const Color(0xFF2C2C34) : const Color(0xFF2A2521),
+          borderRadius: BorderRadius.circular(AppRadii.sm),
+        ),
+        textStyle: text.labelSmall?.copyWith(color: Colors.white),
+        waitDuration: const Duration(milliseconds: 420),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: scheme.surfaceContainer,
@@ -190,7 +227,13 @@ class AppTheme {
       listTileTheme: ListTileThemeData(
         iconColor: scheme.onSurfaceVariant,
         textColor: scheme.onSurface,
+        titleTextStyle: text.titleMedium,
+        subtitleTextStyle: text.bodySmall,
+        minVerticalPadding: 10,
         contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.md),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: Colors.transparent,
@@ -260,11 +303,28 @@ class AppSpacing {
   static const xl = 24.0;
   static const xxl = 32.0;
   static const page = 20.0;
+  static const minTapTarget = 44.0;
+}
+
+class AppRadii {
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 22.0;
+  static const artwork = 14.0;
+  static const sheet = 28.0;
 }
 
 class AppMotion {
+  static const micro = Duration(milliseconds: 120);
   static const fast = Duration(milliseconds: 180);
-  static const medium = Duration(milliseconds: 320);
-  static const slow = Duration(milliseconds: 520);
+  static const medium = Duration(milliseconds: 300);
+  static const slow = Duration(milliseconds: 480);
   static const curve = Curves.easeOutCubic;
+  static const emphasized = Cubic(0.2, 0, 0, 1);
+  static const gentle = Curves.easeInOutCubic;
+
+  /// Collapses motion when the platform or the user disables animations.
+  static Duration scale(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
 }

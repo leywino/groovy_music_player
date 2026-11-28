@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/utils/format.dart';
 import '../../core/widgets/common.dart';
 import '../../domain/models.dart';
 import '../library/album_detail_screen.dart';
@@ -86,6 +87,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     final albums = (ref.watch(albumsProvider).value ?? const <Album>[])
         .where(
           (a) =>
@@ -118,15 +120,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-              child: Text(
-                'Search',
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
+            ScreenHeader(
+              title: 'Search',
+              subtitle: 'Songs, albums, artists and more',
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
               child: TextField(
                 controller: _controller,
                 focusNode: _focus,
@@ -135,6 +135,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                   if (value.trim().isNotEmpty) _saveHistory(value.trim());
                 },
                 textInputAction: TextInputAction.search,
+                onTapOutside: (_) => _focus.unfocus(),
                 decoration: InputDecoration(
                   hintText: 'Songs, albums, artists…',
                   prefixIcon: const Icon(Icons.search_rounded),
@@ -148,12 +149,6 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           tooltip: 'Clear search',
                           icon: const Icon(Icons.close_rounded),
                         ),
-                  filled: true,
-                  fillColor: Theme.of(context).colorScheme.surfaceContainer,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
                 ),
               ),
             ),
@@ -188,6 +183,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         _controller.text = value;
                         _onChanged(value);
                       },
+                      onClearHistory: () async {
+                        setState(() => _history = const []);
+                        await ref
+                            .read(servicesProvider)
+                            .prefs
+                            .remove('search.history');
+                      },
                     )
                   : _searching && !hasResults
                   ? const Center(child: CircularProgressIndicator())
@@ -201,9 +203,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       padding: const EdgeInsets.only(top: 8, bottom: 40),
                       children: [
                         if (showArtists && artists.isNotEmpty) ...[
-                          const SectionHeader(title: 'Artists'),
+                          SectionHeader(
+                            title: 'Artists',
+                            subtitle: plural(artists.length, 'artist'),
+                          ),
                           SizedBox(
-                            height: 164,
+                            height: 118 + 18 + 40 * textScale,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               padding: const EdgeInsets.symmetric(
@@ -227,9 +232,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                         ],
                         if (showAlbums && albums.isNotEmpty) ...[
-                          const SectionHeader(title: 'Albums'),
+                          SectionHeader(
+                            title: 'Albums',
+                            subtitle: plural(albums.length, 'album'),
+                          ),
                           SizedBox(
-                            height: 196,
+                            height: 138 + 18 + 40 * textScale,
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               padding: const EdgeInsets.symmetric(
@@ -253,7 +261,15 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ),
                         ],
                         if (showSongs && _songs.isNotEmpty) ...[
-                          const SectionHeader(title: 'Songs', actionLabel: ''),
+                          SectionHeader(
+                            title: 'Songs',
+                            subtitle: plural(_songs.length, 'track'),
+                            actionLabel: 'Play all',
+                            onAction: () {
+                              _saveHistory(_query);
+                              ref.read(playbackProvider).setQueue(_songs);
+                            },
+                          ),
                           for (var i = 0; i < _songs.length; i++)
                             TrackTile(
                               track: _songs[i],
@@ -289,9 +305,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 }
 
 class _Browse extends StatelessWidget {
-  const _Browse({required this.history, required this.onSearch});
+  const _Browse({
+    required this.history,
+    required this.onSearch,
+    required this.onClearHistory,
+  });
   final List<String> history;
   final ValueChanged<String> onSearch;
+  final VoidCallback onClearHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -301,14 +322,28 @@ class _Browse extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       children: [
         if (history.isNotEmpty) ...[
-          Text(
-            'RECENT SEARCHES',
-            style: text.labelSmall?.copyWith(
-              letterSpacing: 1.3,
-              color: scheme.onSurfaceVariant,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'RECENT SEARCHES',
+                  style: text.labelSmall?.copyWith(
+                    letterSpacing: 1.3,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: onClearHistory,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(0, 34),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: const Text('Clear'),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,

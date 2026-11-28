@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/artwork_view.dart';
+import '../../core/widgets/groovy_interaction.dart';
+import '../../core/utils/format.dart';
 import '../../domain/models.dart';
 import '../../playback/playback_service.dart';
 
@@ -31,18 +33,19 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: padding,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: text.headlineSmall),
+                Text(title, style: text.titleLarge),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 3),
                   Text(subtitle!, style: text.bodySmall),
                 ],
               ],
@@ -52,12 +55,67 @@ class SectionHeader extends StatelessWidget {
             TextButton(
               onPressed: onAction,
               style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: const Size(0, 36),
+                foregroundColor: scheme.onSurfaceVariant,
+                padding: const EdgeInsets.only(left: 10, right: 2),
+                minimumSize: const Size(0, 40),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text(actionLabel, style: text.labelMedium),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(actionLabel, style: text.labelMedium),
+                  const SizedBox(width: 2),
+                  const Icon(Icons.chevron_right_rounded, size: 17),
+                ],
+              ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Large page title used by top-level and collection screens.
+class ScreenHeader extends StatelessWidget {
+  const ScreenHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.padding = const EdgeInsets.fromLTRB(
+      AppSpacing.page,
+      18,
+      AppSpacing.page,
+      18,
+    ),
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: padding,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: text.displaySmall),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 6),
+                  Text(subtitle!, style: text.bodySmall),
+                ],
+              ],
+            ),
+          ),
+          ?trailing,
         ],
       ),
     );
@@ -89,13 +147,16 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 76,
-              height: 76,
+              width: 72,
+              height: 72,
               decoration: BoxDecoration(
-                color: scheme.surfaceContainer,
+                color: scheme.surfaceContainerLow,
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.7),
+                ),
               ),
-              child: Icon(icon, size: 32, color: scheme.onSurfaceVariant),
+              child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 22),
             Text(title, style: text.headlineSmall, textAlign: TextAlign.center),
@@ -299,6 +360,17 @@ class TrackTile extends ConsumerStatefulWidget {
 
 class _TrackTileState extends ConsumerState<TrackTile> {
   late bool _favorite = widget.track.isFavorite;
+  late final PlaybackService _service;
+  bool _isCurrent = false;
+  bool _playing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _service = ref.read(playbackProvider);
+    _service.snapshot.addListener(_onSnapshot);
+    _onSnapshot();
+  }
 
   @override
   void didUpdateWidget(covariant TrackTile oldWidget) {
@@ -306,6 +378,26 @@ class _TrackTileState extends ConsumerState<TrackTile> {
     if (oldWidget.track.isFavorite != widget.track.isFavorite) {
       _favorite = widget.track.isFavorite;
     }
+    if (oldWidget.track.id != widget.track.id) {
+      _onSnapshot();
+    }
+  }
+
+  void _onSnapshot() {
+    final snap = _service.snapshot.value;
+    final current = snap.current?.id == widget.track.id;
+    final playing = current && snap.playing;
+    if (!mounted || (current == _isCurrent && playing == _playing)) return;
+    setState(() {
+      _isCurrent = current;
+      _playing = playing;
+    });
+  }
+
+  @override
+  void dispose() {
+    _service.snapshot.removeListener(_onSnapshot);
+    super.dispose();
   }
 
   @override
@@ -314,108 +406,128 @@ class _TrackTileState extends ConsumerState<TrackTile> {
     final text = Theme.of(context).textTheme;
     final track = widget.track;
     final showIndex = widget.showIndex ?? false;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: widget.onTap,
-        onLongPress: widget.onMore,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.page,
-            vertical: widget.dense ? 6 : 7,
-          ),
-          child: Row(
-            children: [
-              if (showIndex)
-                SizedBox(
-                  width: 30,
-                  child: Center(
-                    child: PlayingIndicator(
-                      trackId: track.id,
-                      size: 15,
-                      fallback: Text(
-                        '${widget.index ?? 1}',
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontFeatures: const [FontFeature.tabularFigures()],
+    final active = _isCurrent;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Semantics(
+      button: true,
+      label: '${track.title} by ${track.displayArtist}',
+      child: AnimatedContainer(
+        duration: AppMotion.scale(context, AppMotion.fast),
+        curve: AppMotion.curve,
+        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+        decoration: BoxDecoration(
+          color: active
+              ? scheme.primary.withValues(alpha: dark ? 0.10 : 0.07)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              GroovyHaptics.tap();
+              widget.onTap();
+            },
+            onLongPress: widget.onMore,
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: widget.dense ? 52 : 60),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    if (showIndex)
+                      SizedBox(
+                        width: 30,
+                        child: Center(
+                          child: active
+                              ? PlayingIndicator(trackId: track.id, size: 16)
+                              : Text(
+                                  '${widget.index ?? 1}',
+                                  style: text.bodySmall?.copyWith(
+                                    color: scheme.onSurfaceVariant,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              if (widget.showArtwork)
-                ArtworkView(
-                  artworkKey: track.artworkKey,
-                  size: widget.dense ? 42 : 50,
-                  radius: 10,
-                  semanticLabel: '${track.title} artwork',
-                ),
-              if (widget.showArtwork || showIndex) const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      track.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurface,
+                    if (widget.showArtwork)
+                      ArtworkView(
+                        artworkKey: track.artworkKey,
+                        size: widget.dense ? 40 : 48,
+                        radius: 10,
+                        semanticLabel: '${track.title} artwork',
+                      ),
+                    if (widget.showArtwork || showIndex)
+                      const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            track.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: active ? scheme.primary : scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.subtitle ?? track.displayArtist,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    if (_favorite) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 14,
+                        color: scheme.primary,
+                      ),
+                    ],
+                    const SizedBox(width: 8),
                     Text(
-                      widget.subtitle ?? track.displayArtist,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      formatDuration(track.duration),
                       style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: active
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
+                    if (widget.onMore != null)
+                      IconButton(
+                        onPressed: widget.onMore,
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 20,
+                        color: scheme.onSurfaceVariant,
+                        icon: const Icon(Icons.more_horiz_rounded),
+                        tooltip: 'More actions',
+                      )
+                    else
+                      const SizedBox(width: 6),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              if (_favorite)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Icon(
-                    Icons.favorite_rounded,
-                    size: 14,
-                    color: scheme.primary,
-                  ),
-                ),
-              Text(
-                _format(track.duration),
-                style: text.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              if (widget.onMore != null)
-                IconButton(
-                  onPressed: widget.onMore,
-                  visualDensity: VisualDensity.compact,
-                  iconSize: 18,
-                  color: scheme.onSurfaceVariant,
-                  icon: const Icon(Icons.more_horiz_rounded),
-                  tooltip: 'More actions',
-                )
-              else
-                const SizedBox(width: 4),
-            ],
+            ),
           ),
         ),
       ),
     );
-  }
-
-  String _format(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds % 60;
-    return '$m:${s.toString().padLeft(2, '0')}';
   }
 }
 
@@ -436,9 +548,11 @@ class AlbumCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final dimension = size ?? 148;
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      borderRadius: BorderRadius.circular(AppRadii.lg),
+      semanticLabel:
+          '${album.displayTitle}${album.albumArtist.isEmpty ? '' : ' by ${album.albumArtist}'}',
       child: SizedBox(
         width: dimension,
         child: Column(
@@ -486,9 +600,10 @@ class ArtistAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    return GestureDetector(
+    return Pressable(
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
+      borderRadius: BorderRadius.circular(size / 2),
+      semanticLabel: '${artist.displayName}, ${artist.trackCount} tracks',
       child: SizedBox(
         width: size,
         child: Column(

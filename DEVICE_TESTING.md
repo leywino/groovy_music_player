@@ -13,6 +13,10 @@ prove media-session, notification, audio-focus or lock-screen behavior.
 | macOS / Xcode / iOS simulator | Not available |
 | Physical iPhone | Not available |
 
+The 3.1 experience overhaul (mini-player hosting, landscape, redesigned player
+and queue) has automated and golden coverage but was **not run on a physical
+device**; the results below belong to the 3.0 build.
+
 Android runtime verification is **partial**. Playback, background audio,
 notification, lock screen, force-stop restore, queue, seek, repeat/shuffle,
 equalizer, bass boost, sleep-timer scheduling and track information passed on

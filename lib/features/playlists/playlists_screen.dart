@@ -12,6 +12,7 @@ import '../../core/widgets/common.dart';
 import '../../domain/m3u.dart';
 import '../../domain/models.dart';
 import '../library/tracks_screen.dart';
+import '../player/player_scaffold.dart';
 import '../player/track_actions.dart';
 
 class PlaylistsScreen extends ConsumerWidget {
@@ -20,7 +21,7 @@ class PlaylistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final playlists = ref.watch(playlistsProvider);
-    return Scaffold(
+    return PlayerScaffold(
       appBar: AppBar(
         title: const Text('Playlists'),
         actions: [
@@ -347,7 +348,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
       builder: (context, snapshot) {
         final playlist = snapshot.data;
         if (playlist == null) {
-          return Scaffold(
+          return PlayerScaffold(
             appBar: AppBar(),
             body: snapshot.connectionState == ConnectionState.waiting
                 ? const Center(child: CircularProgressIndicator())
@@ -363,7 +364,7 @@ class _PlaylistDetailScreenState extends ConsumerState<PlaylistDetailScreen> {
             _loadSmart(playlist.rules ?? SmartRules.empty);
           }
         }
-        return Scaffold(
+        return PlayerScaffold(
           appBar: AppBar(
             title: Text(playlist.name),
             actions: [
