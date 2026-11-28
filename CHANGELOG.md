@@ -22,7 +22,11 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
 - Metadata editor with atomic tag writes and backup/restore validation.
 - Listening insights with daily, artist, album, track and genre breakdowns.
 - M3U/M3U8 playlist import and export with path and unique-filename matching.
-- Unit, repository, scan, media-session and widget tests (57 tests).
+- Deterministic golden suite: 30 screen, component and state baselines across
+  themes, text scaling and a tablet viewport.
+- Monthly listening rhythm for all-time insights.
+- 10,000-track library benchmark with measured repository timings.
+- Unit, repository, scan, media-session, widget and golden tests (89 tests).
 - Documentation, CI workflow and branded launcher/splash assets.
 
 ### Fixed
@@ -31,6 +35,10 @@ All notable changes to Groovy. The project was reconstructed in place for 3.0.
   progress checkpoints without duplicate records.
 - Cancelled library scans no longer advance the incremental scan watermark.
 - Search typo tolerance now matches common misspellings without false positives.
+- Search keeps exact matches when fuzzy fallback finds additional results,
+  including tracks outside the fuzzy projection window.
+- Responsive layouts no longer overflow on compact phones, large text or
+  tablet song lists; album and artist tracks show numbering when paused.
 - R8 release builds no longer fail on optional Play Core references.
 - Audio focus and the iOS audio session category are configured explicitly
   through `audio_session` during startup.

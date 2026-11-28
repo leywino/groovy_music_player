@@ -53,10 +53,16 @@ Platforms are limited to Android and iOS. Android requires SDK 24+; iOS requires
 - [DECISIONS.md](DECISIONS.md) — trade-offs
 - [TOOLCHAIN.md](TOOLCHAIN.md) — versions and compatibility
 - [CHANGELOG.md](CHANGELOG.md) — release history
+- [QUALITY_AUDIT.md](QUALITY_AUDIT.md) — quality baseline and open gaps
+- [NAMIDA_BENCHMARK.md](NAMIDA_BENCHMARK.md) — feature benchmark
+- [GOLDEN_TESTING.md](GOLDEN_TESTING.md) — visual regression system
+- [VISUAL_QA.md](VISUAL_QA.md) — reviewed screens and defects
+- [DEVICE_TESTING.md](DEVICE_TESTING.md) — on-device validation checklists
+- [PERFORMANCE.md](PERFORMANCE.md) — measured library performance
 
 ## Verification status
 
-Android analysis, tests, debug and release builds pass on Linux. Runtime device
+89 automated tests, analysis, debug and release builds pass on Linux. Runtime device
 testing remains outstanding: the Android emulator crashes before boot on this
 host, and iOS configuration cannot be built or device-tested here. See
 ROADMAP.md for the remaining release checks.
