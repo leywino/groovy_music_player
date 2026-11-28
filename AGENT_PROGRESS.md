@@ -13,7 +13,7 @@ code in a new session.
 - **Branch:** `main`
 - **Version:** `3.1.0+10` (was `3.0.0+9`)
 - **Starting commit:** `bbccb0b`
-- **Latest completed commit:** recorded in section G (overhaul commit).
+- **Latest completed commit:** `fc8c8ad` (docs checkpoint).
 - **Working tree at start:** pre-existing user changes preserved and never
   committed with overhaul work:
   - `M analysis_options.yaml` (`macos/**`, `linux/**` analyzer excludes)
@@ -139,7 +139,7 @@ None. All intended 3.1 code and tests are complete.
 |---|---|---|
 | `431f4a1` | docs: start Groovy 3.1 experience overhaul | audit + progress file |
 | `c80e344` | feat(ui): overhaul product experience for 3.1 | design system, mini player, screens, tests, goldens, docs |
-| pending | docs: record 3.1 checkpoint hash | hash + status snapshot sync |
+| `fc8c8ad` | docs: record 3.1 checkpoint hash | hash + status snapshot sync |
 
 ## H. Testing status
 

@@ -31,7 +31,7 @@ no server, no streaming. This file is a point-in-time summary; `ROADMAP.md`,
 | Golden baselines | 38 PNGs in `test/golden/goldens/`, passing without updates |
 | Test declarations | 133 across 18 test files |
 | Library benchmark | 10,000-track in-memory fixture passing |
-| Dart source | ~21.5k lines in `lib/`, ~3.8k lines in `test/` |
+| Dart source | 21,472 lines in `lib/`, 3,711 lines in `test/` |
 
 Last documented build results (3.0, 2026-11-28): debug APK passing, release APK
 passing with debug-signing fallback. Not re-run for 3.1.
