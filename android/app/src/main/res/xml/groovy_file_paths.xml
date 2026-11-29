@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- ApplicationSupport/artwork on Android maps to files/artwork. -->
+    <files-path name="artwork" path="artwork/" />
+</paths>
