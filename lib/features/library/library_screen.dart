@@ -22,147 +22,186 @@ class LibraryScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 40),
-          children: [
-            ScreenHeader(
-              title: 'Library',
-              subtitle: '$count tracks · $albums albums · $artists artists',
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
-            ),
-            const _SectionCaption('Browse'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: GridView(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  mainAxisExtent:
-                      84 + 42 * MediaQuery.textScalerOf(context).scale(1),
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 40),
+            children: [
+              FocusTraversalOrder(
+                order: NumericFocusOrder(0),
+                child: ScreenHeader(
+                  title: 'Library',
+                  subtitle: '$count tracks · $albums albums · $artists artists',
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
                 ),
-                children: [
-                  _CategoryCard(
-                    icon: Icons.music_note_rounded,
-                    title: 'Songs',
-                    detail: '$count tracks',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SongsScreen()),
-                    ),
+              ),
+              const _SectionCaption('Browse'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: GridView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    mainAxisExtent:
+                        84 + 42 * MediaQuery.textScalerOf(context).scale(1),
                   ),
-                  _CategoryCard(
-                    icon: Icons.album_rounded,
-                    title: 'Albums',
-                    detail: '$albums albums',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const AlbumsScreen()),
-                    ),
-                  ),
-                  _CategoryCard(
-                    icon: Icons.person_rounded,
-                    title: 'Artists',
-                    detail: '$artists artists',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const ArtistsScreen()),
-                    ),
-                  ),
-                  _CategoryCard(
-                    icon: Icons.queue_music_rounded,
-                    title: 'Playlists',
-                    detail: '$playlists playlists',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const PlaylistsScreen(),
+                  children: [
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(1),
+                      child: _CategoryCard(
+                        icon: Icons.music_note_rounded,
+                        title: 'Songs',
+                        detail: '$count tracks',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const SongsScreen()),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            const _SectionCaption('Your collection'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _GroupCard(
-                children: [
-                  _LibraryRow(
-                    icon: Icons.favorite_rounded,
-                    title: 'Favorites',
-                    onTap: () => _openStream(
-                      context,
-                      'Favorites',
-                      ref.read(libraryRepositoryProvider).watchFavoriteTracks(),
-                      'Tracks you love will appear here.',
-                    ),
-                  ),
-                  _LibraryRow(
-                    icon: Icons.history_rounded,
-                    title: 'Recently played',
-                    onTap: () => _openStream(
-                      context,
-                      'Recently played',
-                      ref.read(libraryRepositoryProvider).watchRecentlyPlayed(),
-                      'Your playback history is empty.',
-                    ),
-                  ),
-                  _LibraryRow(
-                    icon: Icons.new_releases_rounded,
-                    title: 'Recently added',
-                    onTap: () => _openStream(
-                      context,
-                      'Recently added',
-                      ref.read(libraryRepositoryProvider).watchRecentlyAdded(),
-                      'New music will appear here after a scan.',
-                    ),
-                  ),
-                  _LibraryRow(
-                    icon: Icons.trending_up_rounded,
-                    title: 'Most played',
-                    onTap: () => _openStream(
-                      context,
-                      'Most played',
-                      ref.read(libraryRepositoryProvider).watchMostPlayed(),
-                      'Start listening to build your top tracks.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            const _SectionCaption('More'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: _GroupCard(
-                children: [
-                  _LibraryRow(
-                    icon: Icons.category_rounded,
-                    title: 'Genres',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const GenresScreen()),
-                    ),
-                  ),
-                  _LibraryRow(
-                    icon: Icons.folder_rounded,
-                    title: 'Folders',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const FoldersScreen()),
-                    ),
-                  ),
-                  _LibraryRow(
-                    icon: Icons.tune_rounded,
-                    title: 'Manage library',
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const LibraryManagementScreen(),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(2),
+                      child: _CategoryCard(
+                        icon: Icons.album_rounded,
+                        title: 'Albums',
+                        detail: '$albums albums',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const AlbumsScreen()),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(3),
+                      child: _CategoryCard(
+                        icon: Icons.person_rounded,
+                        title: 'Artists',
+                        detail: '$artists artists',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const ArtistsScreen()),
+                        ),
+                      ),
+                    ),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(4),
+                      child: _CategoryCard(
+                        icon: Icons.queue_music_rounded,
+                        title: 'Playlists',
+                        detail: '$playlists playlists',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const PlaylistsScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 18),
+              const _SectionCaption('Your collection'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _GroupCard(
+                  children: [
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(0),
+                      child: _LibraryRow(
+                        icon: Icons.favorite_rounded,
+                        title: 'Favorites',
+                        onTap: () => _openStream(
+                          context,
+                          'Favorites',
+                          ref.read(libraryRepositoryProvider).watchFavoriteTracks(),
+                          'Tracks you love will appear here.',
+                        ),
+                      ),
+                    ),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(1),
+                      child: _LibraryRow(
+                        icon: Icons.history_rounded,
+                        title: 'Recently played',
+                        onTap: () => _openStream(
+                          context,
+                          'Recently played',
+                          ref.read(libraryRepositoryProvider).watchRecentlyPlayed(),
+                          'Your playback history is empty.',
+                        ),
+                      ),
+                    ),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(2),
+                      child: _LibraryRow(
+                        icon: Icons.new_releases_rounded,
+                        title: 'Recently added',
+                        onTap: () => _openStream(
+                          context,
+                          'Recently added',
+                          ref.read(libraryRepositoryProvider).watchRecentlyAdded(),
+                          'New music will appear here after a scan.',
+                        ),
+                      ),
+                    ),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(3),
+                      child: _LibraryRow(
+                        icon: Icons.trending_up_rounded,
+                        title: 'Most played',
+                        onTap: () => _openStream(
+                          context,
+                          'Most played',
+                          ref.read(libraryRepositoryProvider).watchMostPlayed(),
+                          'Start listening to build your top tracks.',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              const _SectionCaption('More'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _GroupCard(
+                  children: [
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(0),
+                      child: _LibraryRow(
+                        icon: Icons.category_rounded,
+                        title: 'Genres',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const GenresScreen()),
+                        ),
+                      ),
+                    ),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(1),
+                      child: _LibraryRow(
+                        icon: Icons.folder_rounded,
+                        title: 'Folders',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const FoldersScreen()),
+                        ),
+                      ),
+                    ),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(2),
+                      child: _LibraryRow(
+                        icon: Icons.tune_rounded,
+                        title: 'Manage library',
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const LibraryManagementScreen(),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

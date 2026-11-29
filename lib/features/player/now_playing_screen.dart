@@ -94,117 +94,139 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   ),
                 ),
                 SafeArea(
-                  child: Column(
-                    children: [
-                      _TopBar(
-                        track: track,
-                        onClose: () => Navigator.of(context).maybePop(),
-                        onMore: () => showTrackActions(context, ref, track),
-                      ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final wide = constraints.maxWidth >= 720;
-                            final artSize = wide
-                                ? math
-                                      .min(
-                                        constraints.maxWidth * 0.36,
-                                        constraints.maxHeight - 150,
-                                      )
-                                      .clamp(220.0, 420.0)
-                                : math.min(
-                                    constraints.maxWidth - 68,
-                                    math.min(
-                                      380.0,
-                                      constraints.maxHeight *
-                                          (constraints.maxHeight < 640
-                                              ? 0.36
-                                              : 0.46),
-                                    ),
+                  child: FocusTraversalGroup(
+                    policy: OrderedTraversalPolicy(),
+                    child: Column(
+                      children: [
+                        FocusTraversalOrder(
+                          order: NumericFocusOrder(0),
+                          child: _TopBar(
+                            track: track,
+                            onClose: () => Navigator.of(context).maybePop(),
+                            onMore: () => showTrackActions(context, ref, track),
+                          ),
+                        ),
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final wide = constraints.maxWidth >= 720;
+                              final artSize = wide
+                                  ? math
+                                        .min(
+                                          constraints.maxWidth * 0.36,
+                                          constraints.maxHeight - 150,
+                                        )
+                                        .clamp(220.0, 420.0)
+                                  : math.min(
+                                      constraints.maxWidth - 68,
+                                      math.min(
+                                        380.0,
+                                        constraints.maxHeight *
+                                            (constraints.maxHeight < 640
+                                                ? 0.36
+                                                : 0.46),
+                                      ),
+                                    );
+                              final artwork = _Artwork(
+                                track: track,
+                                size: artSize,
+                                palette: palette,
+                                onNext: service.next,
+                                onPrevious: service.previous,
+                              );
+                              final details = _Details(
+                                track: track,
+                                snap: snap,
+                                service: service,
+                                palette: palette,
+                                favorite: _favorite,
+                                position: position,
+                                duration: duration,
+                                maxMs: maxMs,
+                                onSeekDrag: (value) =>
+                                    setState(() => _dragValue = value),
+                                onSeekEnd: (value) async {
+                                  await service.seek(
+                                    Duration(milliseconds: value.round()),
                                   );
-                            final artwork = _Artwork(
-                              track: track,
-                              size: artSize,
-                              palette: palette,
-                              onNext: service.next,
-                              onPrevious: service.previous,
-                            );
-                            final details = _Details(
-                              track: track,
-                              snap: snap,
-                              service: service,
-                              palette: palette,
-                              favorite: _favorite,
-                              position: position,
-                              duration: duration,
-                              maxMs: maxMs,
-                              onSeekDrag: (value) =>
-                                  setState(() => _dragValue = value),
-                              onSeekEnd: (value) async {
-                                await service.seek(
-                                  Duration(milliseconds: value.round()),
+                                  if (mounted) {
+                                    setState(() => _dragValue = null);
+                                  }
+                                },
+                                onToggleFavorite: () async {
+                                  final next = !_favorite;
+                                  setState(() => _favorite = next);
+                                  GroovyHaptics.toggle();
+                                  await ref
+                                      .read(servicesProvider)
+                                      .library
+                                      .setFavorite(track.id, next);
+                                },
+                                onMore: () =>
+                                    showTrackActions(context, ref, track),
+                              );
+                              if (wide) {
+                                return Center(
+                                  child: SingleChildScrollView(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      32,
+                                      8,
+                                      32,
+                                      24,
+                                    ),
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        maxWidth: 1000,
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          FocusTraversalOrder(
+                                            order:
+                                                NumericFocusOrder(1),
+                                            child: Expanded(
+                                              child: Center(child: artwork),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 44),
+                                          FocusTraversalOrder(
+                                            order:
+                                                NumericFocusOrder(2),
+                                            child: Expanded(child: details),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 );
-                                if (mounted) {
-                                  setState(() => _dragValue = null);
-                                }
-                              },
-                              onToggleFavorite: () async {
-                                final next = !_favorite;
-                                setState(() => _favorite = next);
-                                GroovyHaptics.toggle();
-                                await ref
-                                    .read(servicesProvider)
-                                    .library
-                                    .setFavorite(track.id, next);
-                              },
-                              onMore: () =>
-                                  showTrackActions(context, ref, track),
-                            );
-                            if (wide) {
-                              return Center(
-                                child: SingleChildScrollView(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    32,
-                                    8,
-                                    32,
-                                    24,
-                                  ),
-                                  child: ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 1000,
+                              }
+                              return SingleChildScrollView(
+                                physics: const ClampingScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
+                                child: Column(
+                                  children: [
+                                    FocusTraversalOrder(
+                                      order: NumericFocusOrder(1),
+                                      child: artwork,
                                     ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Expanded(child: Center(child: artwork)),
-                                        const SizedBox(width: 44),
-                                        Expanded(child: details),
-                                      ],
+                                    SizedBox(
+                                      height: constraints.maxHeight < 660
+                                          ? 22
+                                          : 30,
                                     ),
-                                  ),
+                                    FocusTraversalOrder(
+                                      order: NumericFocusOrder(2),
+                                      child: details,
+                                    ),
+                                  ],
                                 ),
                               );
-                            }
-                            return SingleChildScrollView(
-                              physics: const ClampingScrollPhysics(),
-                              padding: const EdgeInsets.fromLTRB(0, 8, 0, 24),
-                              child: Column(
-                                children: [
-                                  artwork,
-                                  SizedBox(
-                                    height: constraints.maxHeight < 660
-                                        ? 22
-                                        : 30,
-                                  ),
-                                  details,
-                                ],
-                              ),
-                            );
-                          },
+                            },
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -318,133 +340,156 @@ class _Details extends StatelessWidget {
     final remaining = duration - position < Duration.zero
         ? Duration.zero
         : duration - position;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      track.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.headlineMedium,
-                    ),
-                    const SizedBox(height: 5),
-                    Semantics(
-                      button: track.artistKey.isNotEmpty,
-                      label: 'View artist ${track.displayArtist}',
-                      child: InkWell(
-                        onTap: track.artistKey.isEmpty
-                            ? null
-                            : () =>
-                                  Navigator.of(context)
-                                      .push(groovyArtistRoute(track.artistKey)),
-                        borderRadius: BorderRadius.circular(6),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  track.displayArtist,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.titleMedium?.copyWith(
-                                    color: scheme.onSurfaceVariant,
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FocusTraversalOrder(
+              order: NumericFocusOrder(0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          track.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.headlineMedium,
+                        ),
+                        const SizedBox(height: 5),
+                        Semantics(
+                          button: track.artistKey.isNotEmpty,
+                          label: 'View artist ${track.displayArtist}',
+                          child: InkWell(
+                            onTap: track.artistKey.isEmpty
+                                ? null
+                                : () =>
+                                      Navigator.of(context)
+                                          .push(groovyArtistRoute(track.artistKey)),
+                            borderRadius: BorderRadius.circular(6),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      track.displayArtist,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleMedium?.copyWith(
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  if (track.artistKey.isNotEmpty) ...[
+                                    const SizedBox(width: 3),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      size: 17,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                  ],
+                                ],
                               ),
-                              if (track.artistKey.isNotEmpty) ...[
-                                const SizedBox(width: 3),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 17,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ],
-                            ],
+                            ),
                           ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FocusTraversalOrder(
+                    order: NumericFocusOrder(1),
+                    child: IconButton(
+                      onPressed: onToggleFavorite,
+                      tooltip: favorite
+                          ? 'Remove from favorites'
+                          : 'Add to favorites',
+                      icon: AnimatedSwitcher(
+                        duration: AppMotion.fast,
+                        transitionBuilder: (child, animation) => ScaleTransition(
+                          scale: Tween(begin: 0.7, end: 1.0).animate(animation),
+                          child: child,
+                        ),
+                        child: Icon(
+                          favorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          key: ValueKey(favorite),
+                          color: favorite
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
+                          size: 27,
                         ),
                       ),
                     ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                onPressed: onToggleFavorite,
-                tooltip: favorite
-                    ? 'Remove from favorites'
-                    : 'Add to favorites',
-                icon: AnimatedSwitcher(
-                  duration: AppMotion.fast,
-                  transitionBuilder: (child, animation) => ScaleTransition(
-                    scale: Tween(begin: 0.7, end: 1.0).animate(animation),
-                    child: child,
                   ),
-                  child: Icon(
-                    favorite
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    key: ValueKey(favorite),
-                    color: favorite ? scheme.primary : scheme.onSurfaceVariant,
-                    size: 27,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Semantics(
-            slider: true,
-            label: 'Playback position',
-            value: '${formatDuration(position)} of ${formatDuration(duration)}',
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 3,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-              ),
-              child: Slider(
-                value: position.inMilliseconds.clamp(0, maxMs).toDouble(),
-                max: maxMs,
-                onChanged: onSeekDrag,
-                onChangeEnd: onSeekEnd,
+                ],
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(
-              children: [
-                Text(
-                  formatDuration(position),
-                  style: text.bodySmall?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+            const SizedBox(height: 8),
+            FocusTraversalOrder(
+              order: NumericFocusOrder(2),
+              child: Semantics(
+                slider: true,
+                label: 'Playback position',
+                value:
+                    '${formatDuration(position)} of ${formatDuration(duration)}',
+                child: SliderTheme(
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 3,
+                    thumbShape: const RoundSliderThumbShape(
+                        enabledThumbRadius: 6),
+                    overlayShape: const RoundSliderOverlayShape(
+                        overlayRadius: 18),
+                  ),
+                  child: Slider(
+                    value: position.inMilliseconds.clamp(0, maxMs).toDouble(),
+                    max: maxMs,
+                    onChanged: onSeekDrag,
+                    onChangeEnd: onSeekEnd,
                   ),
                 ),
-                const Spacer(),
-                Text(
-                  '-${formatDuration(remaining)}',
-                  style: text.bodySmall?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          _Controls(service: service, snap: snap),
-          const SizedBox(height: 18),
-          _ActionBar(service: service, track: track, onMore: onMore),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Row(
+                children: [
+                  Text(
+                    formatDuration(position),
+                    style: text.bodySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '-${formatDuration(remaining)}',
+                    style: text.bodySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            FocusTraversalOrder(
+              order: NumericFocusOrder(3),
+              child: _Controls(service: service, snap: snap),
+            ),
+            const SizedBox(height: 18),
+            FocusTraversalOrder(
+              order: NumericFocusOrder(4),
+              child: _ActionBar(service: service, track: track, onMore: onMore),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -511,49 +556,67 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        _SmallControl(
-          icon: Icons.shuffle_rounded,
-          active: snap.shuffle,
-          tooltip: snap.shuffle ? 'Shuffle on' : 'Shuffle off',
-          onTap: () {
-            GroovyHaptics.toggle();
-            service.toggleShuffle();
-          },
-        ),
-        _SmallControl(
-          icon: Icons.skip_previous_rounded,
-          size: 36,
-          tooltip: 'Previous',
-          onTap: service.previous,
-        ),
-        _PlayButton(service: service, snap: snap),
-        _SmallControl(
-          icon: Icons.skip_next_rounded,
-          size: 36,
-          tooltip: 'Next',
-          onTap: service.next,
-        ),
-        _SmallControl(
-          icon: switch (snap.repeat) {
-            PlaybackRepeatMode.off => Icons.repeat_rounded,
-            PlaybackRepeatMode.all => Icons.repeat_rounded,
-            PlaybackRepeatMode.one => Icons.repeat_one_rounded,
-          },
-          active: snap.repeat != PlaybackRepeatMode.off,
-          tooltip: switch (snap.repeat) {
-            PlaybackRepeatMode.off => 'Repeat off',
-            PlaybackRepeatMode.all => 'Repeat queue',
-            PlaybackRepeatMode.one => 'Repeat track',
-          },
-          onTap: () {
-            GroovyHaptics.toggle();
-            service.cycleRepeat();
-          },
-        ),
-      ],
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          FocusTraversalOrder(
+            order: NumericFocusOrder(0),
+            child: _SmallControl(
+              icon: Icons.shuffle_rounded,
+              active: snap.shuffle,
+              tooltip: snap.shuffle ? 'Shuffle on' : 'Shuffle off',
+              onTap: () {
+                GroovyHaptics.toggle();
+                service.toggleShuffle();
+              },
+            ),
+          ),
+          FocusTraversalOrder(
+            order: NumericFocusOrder(1),
+            child: _SmallControl(
+              icon: Icons.skip_previous_rounded,
+              size: 36,
+              tooltip: 'Previous',
+              onTap: service.previous,
+            ),
+          ),
+          FocusTraversalOrder(
+            order: NumericFocusOrder(2),
+            child: _PlayButton(service: service, snap: snap),
+          ),
+          FocusTraversalOrder(
+            order: NumericFocusOrder(3),
+            child: _SmallControl(
+              icon: Icons.skip_next_rounded,
+              size: 36,
+              tooltip: 'Next',
+              onTap: service.next,
+            ),
+          ),
+          FocusTraversalOrder(
+            order: NumericFocusOrder(4),
+            child: _SmallControl(
+              icon: switch (snap.repeat) {
+                PlaybackRepeatMode.off => Icons.repeat_rounded,
+                PlaybackRepeatMode.all => Icons.repeat_rounded,
+                PlaybackRepeatMode.one => Icons.repeat_one_rounded,
+              },
+              active: snap.repeat != PlaybackRepeatMode.off,
+              tooltip: switch (snap.repeat) {
+                PlaybackRepeatMode.off => 'Repeat off',
+                PlaybackRepeatMode.all => 'Repeat queue',
+                PlaybackRepeatMode.one => 'Repeat track',
+              },
+              onTap: () {
+                GroovyHaptics.toggle();
+                service.cycleRepeat();
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -656,63 +719,81 @@ class _ActionBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow.withValues(alpha: 0.72),
-        borderRadius: BorderRadius.circular(AppRadii.xl),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.5),
-          width: 0.5,
+    return FocusTraversalGroup(
+      policy: OrderedTraversalPolicy(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(AppRadii.xl),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.5),
+            width: 0.5,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(
-          children: [
-            Expanded(
-              child: _BottomAction(
-                icon: Icons.queue_music_rounded,
-                label: 'Queue',
-                onTap: () => showQueueSheet(context, ref),
-              ),
-            ),
-            Expanded(
-              child: _BottomAction(
-                icon: Icons.lyrics_outlined,
-                label: 'Lyrics',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => LyricsScreen(track: track)),
-                ),
-              ),
-            ),
-            Expanded(
-              child: _BottomAction(
-                icon: Icons.equalizer_rounded,
-                label: 'Equalizer',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const EqualizerScreen()),
-                ),
-              ),
-            ),
-            Expanded(
-              child: _BottomAction(
-                icon: Icons.bedtime_outlined,
-                label: 'Sleep',
-                onTap: () => _showSleepTimer(context, service),
-              ),
-            ),
-            Expanded(
-              child: _BottomAction(
-                icon: Icons.info_outline_rounded,
-                label: 'Info',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => TrackInfoScreen(track: track),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Row(
+            children: [
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: NumericFocusOrder(0),
+                  child: _BottomAction(
+                    icon: Icons.queue_music_rounded,
+                    label: 'Queue',
+                    onTap: () => showQueueSheet(context, ref),
                   ),
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: NumericFocusOrder(1),
+                  child: _BottomAction(
+                    icon: Icons.lyrics_outlined,
+                    label: 'Lyrics',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => LyricsScreen(track: track)),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: NumericFocusOrder(2),
+                  child: _BottomAction(
+                    icon: Icons.equalizer_rounded,
+                    label: 'Equalizer',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const EqualizerScreen()),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: NumericFocusOrder(3),
+                  child: _BottomAction(
+                    icon: Icons.bedtime_outlined,
+                    label: 'Sleep',
+                    onTap: () => _showSleepTimer(context, service),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: FocusTraversalOrder(
+                  order: NumericFocusOrder(4),
+                  child: _BottomAction(
+                    icon: Icons.info_outline_rounded,
+                    label: 'Info',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => TrackInfoScreen(track: track),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

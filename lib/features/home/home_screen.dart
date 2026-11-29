@@ -56,7 +56,12 @@ class HomeScreen extends ConsumerWidget {
     final sections = <HomeSection, List<Widget>>{
       HomeSection.continueListening: recent.isEmpty
           ? const <Widget>[]
-          : [_ContinueCard(track: recent.first, contextTracks: recent)],
+          : [
+              FocusTraversalOrder(
+                order: NumericFocusOrder(0),
+                child: _ContinueCard(track: recent.first, contextTracks: recent),
+              ),
+            ],
       HomeSection.recentlyPlayed: recent.isEmpty
           ? const <Widget>[]
           : [
@@ -78,26 +83,29 @@ class HomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: recentAlbums.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => SizedBox(
-                    width: 118,
-                    child: AlbumCard(
-                      size: 118,
-                      album: Album(
-                        key: recentAlbums[i].albumKey,
-                        title: recentAlbums[i].displayAlbum,
-                        albumArtist: recentAlbums[i].displayArtist,
-                        year: 0,
-                        trackCount: 0,
-                        duration: Duration.zero,
-                        artworkKey: recentAlbums[i].artworkKey,
+                  itemBuilder: (context, i) => FocusTraversalOrder(
+                    order: NumericFocusOrder(i + 1),
+                    child: SizedBox(
+                      width: 118,
+                      child: AlbumCard(
+                        size: 118,
+                        album: Album(
+                          key: recentAlbums[i].albumKey,
+                          title: recentAlbums[i].displayAlbum,
+                          albumArtist: recentAlbums[i].displayArtist,
+                          year: 0,
+                          trackCount: 0,
+                          duration: Duration.zero,
+                          artworkKey: recentAlbums[i].artworkKey,
+                        ),
+                        onTap: () => ref
+                            .read(playbackProvider)
+                            .playTrack(
+                              recentAlbums[i],
+                              context: recent,
+                              startIndex: recent.indexOf(recentAlbums[i]),
+                            ),
                       ),
-                      onTap: () => ref
-                          .read(playbackProvider)
-                          .playTrack(
-                            recentAlbums[i],
-                            context: recent,
-                            startIndex: recent.indexOf(recentAlbums[i]),
-                          ),
                     ),
                   ),
                 ),
@@ -124,24 +132,27 @@ class HomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: addedAlbums.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => AlbumCard(
-                    size: 118,
-                    album: Album(
-                      key: addedAlbums[i].albumKey,
-                      title: addedAlbums[i].displayAlbum,
-                      albumArtist: addedAlbums[i].displayArtist,
-                      year: 0,
-                      trackCount: 0,
-                      duration: Duration.zero,
-                      artworkKey: addedAlbums[i].artworkKey,
+                  itemBuilder: (context, i) => FocusTraversalOrder(
+                    order: NumericFocusOrder(i + 1),
+                    child: AlbumCard(
+                      size: 118,
+                      album: Album(
+                        key: addedAlbums[i].albumKey,
+                        title: addedAlbums[i].displayAlbum,
+                        albumArtist: addedAlbums[i].displayArtist,
+                        year: 0,
+                        trackCount: 0,
+                        duration: Duration.zero,
+                        artworkKey: addedAlbums[i].artworkKey,
+                      ),
+                      onTap: () => ref
+                          .read(playbackProvider)
+                          .playTrack(
+                            addedAlbums[i],
+                            context: added,
+                            startIndex: added.indexOf(addedAlbums[i]),
+                          ),
                     ),
-                    onTap: () => ref
-                        .read(playbackProvider)
-                        .playTrack(
-                          addedAlbums[i],
-                          context: added,
-                          startIndex: added.indexOf(addedAlbums[i]),
-                        ),
                   ),
                 ),
               ),
@@ -162,13 +173,16 @@ class HomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: min(albums.length, 12),
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
-                  itemBuilder: (context, i) => AlbumCard(
-                    album: albums[i],
-                    size: 142,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            AlbumDetailScreen(albumKey: albums[i].key),
+                  itemBuilder: (context, i) => FocusTraversalOrder(
+                    order: NumericFocusOrder(i + 1),
+                    child: AlbumCard(
+                      album: albums[i],
+                      size: 142,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              AlbumDetailScreen(albumKey: albums[i].key),
+                        ),
                       ),
                     ),
                   ),
@@ -191,13 +205,16 @@ class HomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: min(artists.length, 12),
                   separatorBuilder: (_, _) => const SizedBox(width: 16),
-                  itemBuilder: (context, i) => ArtistAvatar(
-                    artist: artists[i],
-                    size: 118,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            ArtistDetailScreen(artistKey: artists[i].key),
+                  itemBuilder: (context, i) => FocusTraversalOrder(
+                    order: NumericFocusOrder(i + 1),
+                    child: ArtistAvatar(
+                      artist: artists[i],
+                      size: 118,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ArtistDetailScreen(artistKey: artists[i].key),
+                        ),
                       ),
                     ),
                   ),
@@ -219,23 +236,26 @@ class HomeScreen extends ConsumerWidget {
                 ),
               ),
               for (var i = 0; i < min(favorites.length, 4); i++)
-                TrackTile(
-                  track: favorites[i],
-                  subtitle:
-                      '${favorites[i].displayArtist} · ${favorites[i].displayAlbum}',
-                  onTap: () => ref
-                      .read(playbackProvider)
-                      .playTrack(
-                        favorites[i],
-                        context: favorites,
-                        startIndex: i,
-                      ),
-                  onMore: () => showTrackActions(
-                    context,
-                    ref,
-                    favorites[i],
-                    contextTracks: favorites,
-                    index: i,
+                FocusTraversalOrder(
+                  order: NumericFocusOrder(i + 1),
+                  child: TrackTile(
+                    track: favorites[i],
+                    subtitle:
+                        '${favorites[i].displayArtist} · ${favorites[i].displayAlbum}',
+                    onTap: () => ref
+                        .read(playbackProvider)
+                        .playTrack(
+                          favorites[i],
+                          context: favorites,
+                          startIndex: i,
+                        ),
+                    onMore: () => showTrackActions(
+                      context,
+                      ref,
+                      favorites[i],
+                      contextTracks: favorites,
+                      index: i,
+                    ),
                   ),
                 ),
             ],
@@ -254,45 +274,54 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 40),
-          children: [
-            ScreenHeader(
-              title: 'Your music',
-              subtitle: '$greeting · ${plural(trackCount, 'track')}',
-              padding: const EdgeInsets.fromLTRB(20, 14, 10, 2),
-              trailing: IconButton(
-                tooltip: 'Customize appearance',
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const ThemeScreen())),
-                icon: const Icon(Icons.palette_outlined),
-              ),
-            ),
-            if (settings.value.lastImportAt != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.lock_outline_rounded,
-                      size: 13,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        'Libraries are local. Nothing leaves this device.',
-                        style: text.bodySmall,
-                      ),
-                    ),
-                  ],
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 40),
+            children: [
+              FocusTraversalOrder(
+                order: NumericFocusOrder(0),
+                child: ScreenHeader(
+                  title: 'Your music',
+                  subtitle: '$greeting · ${plural(trackCount, 'track')}',
+                  padding: const EdgeInsets.fromLTRB(20, 14, 10, 2),
+                  trailing: IconButton(
+                    tooltip: 'Customize appearance',
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute(builder: (_) => const ThemeScreen())),
+                    icon: const Icon(Icons.palette_outlined),
+                  ),
                 ),
               ),
-            for (final section in settings.value.homeSections)
-              if (!settings.value.hiddenHomeSections.contains(section))
-                ...sections[section]!,
-          ],
+              if (settings.value.lastImportAt != null)
+                FocusTraversalOrder(
+                  order: NumericFocusOrder(1),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: 13,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Libraries are local. Nothing leaves this device.',
+                            style: text.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              for (final section in settings.value.homeSections)
+                if (!settings.value.hiddenHomeSections.contains(section))
+                  ...sections[section]!,
+            ],
+          ),
         ),
       ),
     );
@@ -319,7 +348,8 @@ class _EmptyHome extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(32),
             child: Column(
@@ -369,53 +399,59 @@ class _EmptyHome extends ConsumerWidget {
                     ],
                   )
                 else ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () async {
-                        final granted = await services.requestAudioPermission();
-                        if (!granted) {
+                  FocusTraversalOrder(
+                    order: NumericFocusOrder(0),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () async {
+                          final granted = await services.requestAudioPermission();
+                          if (!granted) {
+                            if (context.mounted) {
+                              showGroovySnackBar(
+                                context,
+                                'Music access is required to scan your library.',
+                              );
+                            }
+                            return;
+                          }
+                          await services.scan.run(full: true);
                           if (context.mounted) {
-                            showGroovySnackBar(
-                              context,
-                              'Music access is required to scan your library.',
-                            );
+                            final report = services.scan.lastReport;
+                            if (report != null) {
+                              showGroovySnackBar(context, report.summary);
+                            }
                           }
-                          return;
-                        }
-                        await services.scan.run(full: true);
-                        if (context.mounted) {
-                          final report = services.scan.lastReport;
-                          if (report != null) {
-                            showGroovySnackBar(context, report.summary);
-                          }
-                        }
-                      },
-                      icon: const Icon(Icons.radar_rounded),
-                      label: const Text('Scan for music'),
+                        },
+                        icon: const Icon(Icons.radar_rounded),
+                        label: const Text('Scan for music'),
+                      ),
                     ),
                   ),
                   if (services.canImportFiles) ...[
                     const SizedBox(height: 12),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          final imported = await services.importFiles();
-                          if (imported > 0) {
-                            await services.scan.run(full: true);
-                          }
-                          if (context.mounted) {
-                            showGroovySnackBar(
-                              context,
-                              imported == 0
-                                  ? 'No files imported'
-                                  : 'Imported $imported files',
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.file_download_outlined),
-                        label: const Text('Import music files'),
+                    FocusTraversalOrder(
+                      order: NumericFocusOrder(1),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final imported = await services.importFiles();
+                            if (imported > 0) {
+                              await services.scan.run(full: true);
+                            }
+                            if (context.mounted) {
+                              showGroovySnackBar(
+                                context,
+                                imported == 0
+                                    ? 'No files imported'
+                                    : 'Imported $imported files',
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.file_download_outlined),
+                          label: const Text('Import music files'),
+                        ),
                       ),
                     ),
                   ],
