@@ -65,105 +65,127 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
         child: ColoredBox(
           color: scheme.surface.withValues(alpha: 0.82),
           child: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Back',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      ),
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              'LYRICS',
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    letterSpacing: 2,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+            child: FocusTraversalGroup(
+              policy: OrderedTraversalPolicy(),
+              child: Column(
+                children: [
+                  FocusTraversalOrder(
+                    order: NumericFocusOrder(0),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                      child: Row(
+                        children: [
+                          FocusTraversalOrder(
+                            order: NumericFocusOrder(0),
+                            child: IconButton(
+                              tooltip: 'Back',
+                              onPressed: () => Navigator.of(context).maybePop(),
+                              icon: const Icon(Icons.keyboard_arrow_down_rounded),
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${widget.track.title} · ${widget.track.displayArtist}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                            if (!_lyrics.isEmpty && _lyrics.synced)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 3),
-                                child: Text(
-                                  'Tap a line to seek',
+                          ),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Text(
+                                  'LYRICS',
                                   style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .onSurfaceVariant,
+                                        letterSpacing: 2,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                 ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Track information',
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                TrackInfoScreen(track: widget.track),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${widget.track.title} · ${widget.track.displayArtist}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                if (!_lyrics.isEmpty && _lyrics.synced)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 3),
+                                    child: Text(
+                                      'Tap a line to seek',
+                                      style: Theme.of(context).textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                           ),
-                        ),
-                        icon: const Icon(Icons.info_outline_rounded),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: _lyrics.isEmpty
-                      ? const EmptyState(
-                          icon: Icons.lyrics_outlined,
-                          title: 'No lyrics yet',
-                          message: 'Embedded lyrics and LRC tags appear here automatically.',
-                        )
-                      : ValueListenableBuilder<PlaybackSnapshot>(
-                          valueListenable: service.snapshot,
-                          builder: (context, snapshot, _) {
-                            final active = _lyrics.synced
-                                ? _lyrics.indexAt(snapshot.position)
-                                : null;
-                            _follow(active);
-                            return ListView.builder(
-                              controller: _controller,
-                              padding: const EdgeInsets.fromLTRB(
-                                28,
-                                12,
-                                28,
-                                96,
+                          FocusTraversalOrder(
+                            order: NumericFocusOrder(1),
+                            child: IconButton(
+                              tooltip: 'Track information',
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      TrackInfoScreen(track: widget.track),
+                                ),
                               ),
-                              itemCount: _lyrics.lines.length,
-                              itemBuilder: (context, i) {
-                                final line = _lyrics.lines[i];
-                                final isActive = i == active;
-                                return _LyricRow(
-                                  key: _lineKeys[i],
-                                  line: line,
-                                  active: isActive,
-                                  onTap: line.time == null
-                                      ? null
-                                      : () => service.seek(line.time!),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                ),
-              ],
+                              icon: const Icon(Icons.info_outline_rounded),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: _lyrics.isEmpty
+                        ? FocusTraversalOrder(
+                            order: NumericFocusOrder(1),
+                            child: const EmptyState(
+                              icon: Icons.lyrics_outlined,
+                              title: 'No lyrics yet',
+                              message:
+                                  'Embedded lyrics and LRC tags appear here automatically.',
+                            ),
+                          )
+                        : ValueListenableBuilder<PlaybackSnapshot>(
+                            valueListenable: service.snapshot,
+                            builder: (context, snapshot, _) {
+                              final active = _lyrics.synced
+                                  ? _lyrics.indexAt(snapshot.position)
+                                  : null;
+                              _follow(active);
+                              return FocusTraversalGroup(
+                                policy: OrderedTraversalPolicy(),
+                                child: ListView.builder(
+                                  controller: _controller,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    28,
+                                    12,
+                                    28,
+                                    96,
+                                  ),
+                                  itemCount: _lyrics.lines.length,
+                                  itemBuilder: (context, i) {
+                                    final line = _lyrics.lines[i];
+                                    final isActive = i == active;
+                                    return FocusTraversalOrder(
+                                      order: NumericFocusOrder(i.toDouble()),
+                                      child: _LyricRow(
+                                        key: _lineKeys[i],
+                                        line: line,
+                                        active: isActive,
+                                        onTap: line.time == null
+                                            ? null
+                                            : () => service.seek(line.time!),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

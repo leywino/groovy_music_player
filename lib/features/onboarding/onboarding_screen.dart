@@ -57,119 +57,149 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final isLast = _page == _pages - 1;
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 20, 0),
-              child: Row(
-                children: [
-                  Text(
-                    'GROOVY',
-                    style: text.labelSmall?.copyWith(
-                      letterSpacing: 3,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.primary,
-                    ),
-                  ),
-                  const Spacer(),
-                  if (!isLast)
-                    TextButton(
-                      onPressed: _busy ? null : () => _finish(scan: false),
-                      child: const Text('Skip'),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (page) => setState(() => _page = page),
-                children: const [
-                  _IntroPage(
-                    icon: Icons.graphic_eq_rounded,
-                    eyebrow: 'YOUR LIBRARY, RESPECTED',
-                    title: 'Your music.\nYour rules.',
-                    body:
-                        'Groovy plays the files you already own — FLAC, MP3, ALAC, '
-                        'AAC, OGG and more. No catalogue, no account, no streaming.',
-                  ),
-                  _ArtworkPage(),
-                  _PrivacyPage(),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Column(
+            children: [
+              FocusTraversalOrder(
+                order: NumericFocusOrder(0),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 20, 0),
+                  child: Row(
                     children: [
-                      for (var i = 0; i < _pages; i++)
-                        AnimatedContainer(
-                          duration: AppMotion.fast,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          width: i == _page ? 22 : 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: i == _page
-                                ? scheme.primary
-                                : scheme.outlineVariant,
-                            borderRadius: BorderRadius.circular(3),
+                      Text(
+                        'GROOVY',
+                        style: text.labelSmall?.copyWith(
+                          letterSpacing: 3,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.primary,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (!isLast)
+                        FocusTraversalOrder(
+                          order: NumericFocusOrder(0),
+                          child: TextButton(
+                            onPressed: _busy ? null : () => _finish(scan: false),
+                            child: const Text('Skip'),
                           ),
                         ),
                     ],
                   ),
-                  const SizedBox(height: 22),
-                  if (isLast) ...[
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: _busy ? null : () => _finish(scan: true),
-                        icon: _busy
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(
-                                services.canImportFiles
-                                    ? Icons.file_download_outlined
-                                    : Icons.radar_rounded,
-                              ),
-                        label: Text(
-                          _busy
-                              ? 'Setting up…'
-                              : services.canImportFiles
-                              ? 'Import my music'
-                              : 'Scan my music',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: TextButton(
-                        onPressed: _busy ? null : () => _finish(scan: false),
-                        child: const Text('I’ll do this later'),
-                      ),
-                    ),
-                  ] else
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: () => _controller.nextPage(
-                          duration: AppMotion.medium,
-                          curve: AppMotion.curve,
-                        ),
-                        child: const Text('Continue'),
-                      ),
-                    ),
-                ],
+                ),
               ),
-            ),
-          ],
+              Expanded(
+                child: PageView(
+                  controller: _controller,
+                  onPageChanged: (page) => setState(() => _page = page),
+                  children: [
+                    FocusTraversalGroup(
+                      policy: OrderedTraversalPolicy(),
+                      child: _IntroPage(
+                        icon: Icons.graphic_eq_rounded,
+                        eyebrow: 'YOUR LIBRARY, RESPECTED',
+                        title: 'Your music.\nYour rules.',
+                        body:
+                            'Groovy plays the files you already own — FLAC, MP3, ALAC, '
+                            'AAC, OGG and more. No catalogue, no account, no streaming.',
+                      ),
+                    ),
+                    FocusTraversalGroup(
+                      policy: OrderedTraversalPolicy(),
+                      child: _ArtworkPage(),
+                    ),
+                    FocusTraversalGroup(
+                      policy: OrderedTraversalPolicy(),
+                      child: _PrivacyPage(),
+                    ),
+                  ],
+                ),
+              ),
+              FocusTraversalOrder(
+                order: NumericFocusOrder(1),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < _pages; i++)
+                            AnimatedContainer(
+                              duration: AppMotion.fast,
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              width: i == _page ? 22 : 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i == _page
+                                    ? scheme.primary
+                                    : scheme.outlineVariant,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      if (isLast) ...[
+                        FocusTraversalOrder(
+                          order: NumericFocusOrder(0),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: FilledButton.icon(
+                              onPressed: _busy ? null : () => _finish(scan: true),
+                              icon: _busy
+                                  ? const SizedBox.square(
+                                      dimension: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Icon(
+                                      services.canImportFiles
+                                          ? Icons.file_download_outlined
+                                          : Icons.radar_rounded,
+                                    ),
+                              label: Text(
+                                _busy
+                                    ? 'Setting up...'
+                                    : services.canImportFiles
+                                    ? 'Import my music'
+                                    : 'Scan my music',
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        FocusTraversalOrder(
+                          order: NumericFocusOrder(1),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: TextButton(
+                              onPressed: _busy ? null : () => _finish(scan: false),
+                              child: const Text("I'll do this later"),
+                            ),
+                          ),
+                        ),
+                      ] else
+                        FocusTraversalOrder(
+                          order: NumericFocusOrder(0),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: FilledButton(
+                              onPressed: () => _controller.nextPage(
+                                duration: AppMotion.medium,
+                                curve: AppMotion.curve,
+                              ),
+                              child: const Text('Continue'),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -85,26 +85,32 @@ class _AppShellState extends ConsumerState<AppShell> {
         ),
         child: SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_tab != _settingsIndex) const MiniPlayer(),
-              SizedBox(
-                height: 62,
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _tabs.length; i++)
-                      Expanded(
-                        child: _NavItem(
-                          item: _tabs[i],
-                          selected: _tab == i,
-                          onTap: () => _select(i),
+          child: FocusTraversalGroup(
+            policy: OrderedTraversalPolicy(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_tab != _settingsIndex) const MiniPlayer(),
+                SizedBox(
+                  height: 62,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _tabs.length; i++)
+                        Expanded(
+                          child: FocusTraversalOrder(
+                            order: NumericFocusOrder(i.toDouble()),
+                            child: _NavItem(
+                              item: _tabs[i],
+                              selected: _tab == i,
+                              onTap: () => _select(i),
+                            ),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

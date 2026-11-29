@@ -117,190 +117,250 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ScreenHeader(
-              title: 'Search',
-              subtitle: 'Songs, albums, artists and more',
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
-              child: TextField(
-                controller: _controller,
-                focusNode: _focus,
-                onChanged: _onChanged,
-                onSubmitted: (value) {
-                  if (value.trim().isNotEmpty) _saveHistory(value.trim());
-                },
-                textInputAction: TextInputAction.search,
-                onTapOutside: (_) => _focus.unfocus(),
-                decoration: InputDecoration(
-                  hintText: 'Songs, albums, artists…',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          onPressed: () {
-                            _controller.clear();
-                            _onChanged('');
-                          },
-                          tooltip: 'Clear search',
-                          icon: const Icon(Icons.close_rounded),
-                        ),
+        child: FocusTraversalGroup(
+          policy: OrderedTraversalPolicy(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FocusTraversalOrder(
+                order: NumericFocusOrder(0),
+                child: ScreenHeader(
+                  title: 'Search',
+                  subtitle: 'Songs, albums, artists and more',
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
                 ),
               ),
-            ),
-            if (_query.isNotEmpty)
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  children: [
-                    for (final filter in SearchFilter.values)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(switch (filter) {
-                            SearchFilter.all => 'All',
-                            SearchFilter.songs => 'Songs',
-                            SearchFilter.albums => 'Albums',
-                            SearchFilter.artists => 'Artists',
-                          }),
-                          selected: _filter == filter,
-                          onSelected: (_) => setState(() => _filter = filter),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            Expanded(
-              child: _query.isEmpty
-                  ? _Browse(
-                      history: _history,
-                      onSearch: (value) {
-                        _controller.text = value;
-                        _onChanged(value);
-                      },
-                      onClearHistory: () async {
-                        setState(() => _history = const []);
-                        await ref
-                            .read(servicesProvider)
-                            .prefs
-                            .remove('search.history');
-                      },
-                    )
-                  : _searching && !hasResults
-                  ? const Center(child: CircularProgressIndicator())
-                  : !hasResults
-                  ? const EmptyState(
-                      icon: Icons.search_off_rounded,
-                      title: 'No matches',
-                      message: 'Try another spelling, artist or album name.',
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.only(top: 8, bottom: 40),
-                      children: [
-                        if (showArtists && artists.isNotEmpty) ...[
-                          SectionHeader(
-                            title: 'Artists',
-                            subtitle: plural(artists.length, 'artist'),
-                          ),
-                          SizedBox(
-                            height: 118 + 18 + 40 * textScale,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              itemCount: artists.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 16),
-                              itemBuilder: (context, i) => ArtistAvatar(
-                                artist: artists[i],
-                                size: 108,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => ArtistDetailScreen(
-                                      artistKey: artists[i].key,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (showAlbums && albums.isNotEmpty) ...[
-                          SectionHeader(
-                            title: 'Albums',
-                            subtitle: plural(albums.length, 'album'),
-                          ),
-                          SizedBox(
-                            height: 138 + 18 + 40 * textScale,
-                            child: ListView.separated(
-                              scrollDirection: Axis.horizontal,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 20,
-                              ),
-                              itemCount: albums.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(width: 14),
-                              itemBuilder: (context, i) => AlbumCard(
-                                album: albums[i],
-                                size: 138,
-                                onTap: () => Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => AlbumDetailScreen(
-                                      albumKey: albums[i].key,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                        if (showSongs && _songs.isNotEmpty) ...[
-                          SectionHeader(
-                            title: 'Songs',
-                            subtitle: plural(_songs.length, 'track'),
-                            actionLabel: 'Play all',
-                            onAction: () {
-                              _saveHistory(_query);
-                              ref.read(playbackProvider).setQueue(_songs);
-                            },
-                          ),
-                          for (var i = 0; i < _songs.length; i++)
-                            TrackTile(
-                              track: _songs[i],
-                              subtitle:
-                                  '${_songs[i].displayArtist} · ${_songs[i].displayAlbum}',
-                              onTap: () {
-                                _saveHistory(_query);
-                                ref
-                                    .read(playbackProvider)
-                                    .playTrack(
-                                      _songs[i],
-                                      context: _songs,
-                                      startIndex: i,
-                                    );
+              FocusTraversalOrder(
+                order: NumericFocusOrder(1),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focus,
+                    onChanged: _onChanged,
+                    onSubmitted: (value) {
+                      if (value.trim().isNotEmpty) _saveHistory(value.trim());
+                    },
+                    textInputAction: TextInputAction.search,
+                    onTapOutside: (_) => _focus.unfocus(),
+                    decoration: InputDecoration(
+                      hintText: 'Songs, albums, artists…',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _query.isEmpty
+                          ? null
+                          : IconButton(
+                              onPressed: () {
+                                _controller.clear();
+                                _onChanged('');
                               },
-                              onMore: () => showTrackActions(
-                                context,
-                                ref,
-                                _songs[i],
-                                contextTracks: _songs,
-                                index: i,
+                              tooltip: 'Clear search',
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+              if (_query.isNotEmpty)
+                FocusTraversalOrder(
+                  order: NumericFocusOrder(2),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < SearchFilter.values.length; i++)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FocusTraversalOrder(
+                              order: NumericFocusOrder(i.toDouble()),
+                              child: ChoiceChip(
+                                label: Text(switch (SearchFilter.values[i]) {
+                                  SearchFilter.all => 'All',
+                                  SearchFilter.songs => 'Songs',
+                                  SearchFilter.albums => 'Albums',
+                                  SearchFilter.artists => 'Artists',
+                                }),
+                                selected: _filter == SearchFilter.values[i],
+                                onSelected: (_) =>
+                                    setState(() => _filter = SearchFilter.values[i]),
                               ),
                             ),
-                        ],
+                          ),
                       ],
                     ),
-            ),
-          ],
+                  ),
+                ),
+              Expanded(
+                child: _query.isEmpty
+                    ? _Browse(
+                        history: _history,
+                        onSearch: (value) {
+                          _controller.text = value;
+                          _onChanged(value);
+                        },
+                        onClearHistory: () async {
+                          setState(() => _history = const []);
+                          await ref
+                              .read(servicesProvider)
+                              .prefs
+                              .remove('search.history');
+                        },
+                      )
+                    : _searching && !hasResults
+                    ? const Center(child: CircularProgressIndicator())
+                    : !hasResults
+                    ? const EmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: 'No matches',
+                        message: 'Try another spelling, artist or album name.',
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.only(top: 8, bottom: 40),
+                        children: _buildResultChildren(
+                          textScale,
+                          showArtists,
+                          artists,
+                          showAlbums,
+                          albums,
+                          showSongs,
+                          _songs,
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  List<Widget> _buildResultChildren(
+    double textScale,
+    bool showArtists,
+    List<Artist> artists,
+    bool showAlbums,
+    List<Album> albums,
+    bool showSongs,
+    List<Track> songs,
+  ) {
+    final children = <Widget>[];
+    if (showArtists && artists.isNotEmpty) {
+      children.add(
+        FocusTraversalOrder(
+          order: NumericFocusOrder(0),
+          child: SectionHeader(
+            title: 'Artists',
+            subtitle: plural(artists.length, 'artist'),
+          ),
+        ),
+      );
+      children.add(
+        SizedBox(
+          height: 118 + 18 + 40 * textScale,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: artists.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 16),
+            itemBuilder: (context, i) => FocusTraversalOrder(
+              order: NumericFocusOrder((i + 1).toDouble()),
+              child: ArtistAvatar(
+                artist: artists[i],
+                size: 108,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ArtistDetailScreen(
+                      artistKey: artists[i].key,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    if (showAlbums && albums.isNotEmpty) {
+      children.add(
+        FocusTraversalOrder(
+          order: NumericFocusOrder(0),
+          child: SectionHeader(
+            title: 'Albums',
+            subtitle: plural(albums.length, 'album'),
+          ),
+        ),
+      );
+      children.add(
+        SizedBox(
+          height: 138 + 18 + 40 * textScale,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: albums.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 14),
+            itemBuilder: (context, i) => FocusTraversalOrder(
+              order: NumericFocusOrder((i + 1).toDouble()),
+              child: AlbumCard(
+                album: albums[i],
+                size: 138,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => AlbumDetailScreen(
+                      albumKey: albums[i].key,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    if (showSongs && songs.isNotEmpty) {
+      children.add(
+        FocusTraversalOrder(
+          order: NumericFocusOrder(0),
+          child: SectionHeader(
+            title: 'Songs',
+            subtitle: plural(songs.length, 'track'),
+            actionLabel: 'Play all',
+            onAction: () {
+              _saveHistory(_query);
+              ref.read(playbackProvider).setQueue(songs);
+            },
+          ),
+        ),
+      );
+      for (var i = 0; i < songs.length; i++) {
+        children.add(
+          FocusTraversalOrder(
+            order: NumericFocusOrder((i + 1).toDouble()),
+            child: TrackTile(
+              track: songs[i],
+              subtitle: '${songs[i].displayArtist} · ${songs[i].displayAlbum}',
+              onTap: () {
+                _saveHistory(_query);
+                ref
+                    .read(playbackProvider)
+                    .playTrack(
+                      songs[i],
+                      context: songs,
+                      startIndex: i,
+                    );
+              },
+              onMore: () => showTrackActions(
+                context,
+                ref,
+                songs[i],
+                contextTracks: songs,
+                index: i,
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    return children;
   }
 }
 
