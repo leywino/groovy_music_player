@@ -39,6 +39,26 @@ class ArtworkStore {
     return file.existsSync() ? file : null;
   }
 
+  static const androidFileProviderAuthority = 'com.leywin.groovy.fileprovider';
+
+  /// Artwork URI suitable for the media session and notification.
+  ///
+  /// Android's SystemUI cannot read the app-private file path; the FileProvider
+  /// declared in the manifest exposes the same cache as a grantable content
+  /// URI. Other platforms keep the file URI.
+  Uri? notificationUriFor(String? key) {
+    final file = fileFor(key);
+    if (file == null) return null;
+    if (Platform.isAndroid) {
+      return Uri(
+        scheme: 'content',
+        host: androidFileProviderAuthority,
+        pathSegments: ['artwork', p.basename(file.path)],
+      );
+    }
+    return file.uri;
+  }
+
   Future<String> save(Uint8List bytes) async {
     final digest = md5.convert(bytes).toString();
     final file = File(p.join(directory.path, '$digest.jpg'));

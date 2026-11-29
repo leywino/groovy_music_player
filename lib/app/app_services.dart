@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -198,7 +199,7 @@ class AppServices {
     final handler = await AudioService.init(
       builder: () => GroovyAudioHandler(
         playback,
-        (track) => artwork.fileFor(track.artworkKey)?.uri,
+        (track) => artwork.notificationUriFor(track.artworkKey),
       ),
       config: const AudioServiceConfig(
         androidNotificationChannelId: 'com.leywin.groovy.playback',
@@ -225,6 +226,25 @@ class AppServices {
     });
 
     unawaited(handler.restoreQueue());
+
+    // The FileProvider URI is private to the app; grant SystemUI read access
+    // once per artwork key so its media card can decode the same image.
+    String? grantedArtworkKey;
+    void grantNotificationArtwork() {
+      final key = playback.current?.artworkKey;
+      if (!Platform.isAndroid || key == grantedArtworkKey) return;
+      grantedArtworkKey = key;
+      final uri = artwork.notificationUriFor(key);
+      if (uri == null) return;
+      unawaited(
+        const MethodChannel('groovy/media')
+            .invokeMethod<bool>('grantArtworkRead', {'uri': uri.toString()})
+            .catchError((_) => false),
+      );
+    }
+
+    playback.snapshot.addListener(grantNotificationArtwork);
+    grantNotificationArtwork();
 
     final backup = BackupService(
       db: db,

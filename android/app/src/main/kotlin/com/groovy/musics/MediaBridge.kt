@@ -1,6 +1,7 @@
 package com.leywin.groovy
 
 import android.content.ContentUris
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
@@ -50,6 +51,25 @@ class MediaBridge(private val activity: MainActivity) : MethodChannel.MethodCall
                     }
                     activity.runOnUiThread { result.success(bytes) }
                 }.start()
+            }
+            "grantArtworkRead" -> {
+                // SystemUI loads media-session artwork itself. FileProvider does
+                // not grant private-cache access implicitly, so hand it a
+                // read-only grant for the current notification artwork.
+                val uri = call.argument<String>("uri")
+                val granted = try {
+                    if (uri != null) {
+                        activity.grantUriPermission(
+                            "com.android.systemui",
+                            android.net.Uri.parse(uri),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                        )
+                    }
+                    uri != null
+                } catch (_: Exception) {
+                    false
+                }
+                result.success(granted)
             }
             "deleteMedia" -> {
                 val uri = call.argument<String>("uri")
