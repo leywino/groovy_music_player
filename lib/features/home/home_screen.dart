@@ -9,6 +9,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/groove.dart';
 import '../../domain/models.dart';
 import '../library/album_detail_screen.dart';
 import '../library/tracks_screen.dart';
@@ -59,7 +60,10 @@ class HomeScreen extends ConsumerWidget {
           : [
               FocusTraversalOrder(
                 order: NumericFocusOrder(0),
-                child: _ContinueCard(track: recent.first, contextTracks: recent),
+                child: _ContinueCard(
+                  track: recent.first,
+                  contextTracks: recent,
+                ),
               ),
             ],
       HomeSection.recentlyPlayed: recent.isEmpty
@@ -81,6 +85,7 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   itemCount: recentAlbums.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (context, i) => FocusTraversalOrder(
@@ -130,6 +135,7 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   itemCount: addedAlbums.length,
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (context, i) => FocusTraversalOrder(
@@ -171,6 +177,7 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   itemCount: min(albums.length, 12),
                   separatorBuilder: (_, _) => const SizedBox(width: 14),
                   itemBuilder: (context, i) => FocusTraversalOrder(
@@ -203,6 +210,7 @@ class HomeScreen extends ConsumerWidget {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(600),
                   itemCount: min(artists.length, 12),
                   separatorBuilder: (_, _) => const SizedBox(width: 16),
                   itemBuilder: (context, i) => FocusTraversalOrder(
@@ -287,9 +295,9 @@ class HomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 14, 10, 2),
                   trailing: IconButton(
                     tooltip: 'Customize appearance',
-                    onPressed: () => Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute(builder: (_) => const ThemeScreen())),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ThemeScreen()),
+                    ),
                     icon: const Icon(Icons.palette_outlined),
                   ),
                 ),
@@ -405,7 +413,8 @@ class _EmptyHome extends ConsumerWidget {
                       width: double.infinity,
                       child: FilledButton.icon(
                         onPressed: () async {
-                          final granted = await services.requestAudioPermission();
+                          final granted = await services
+                              .requestAudioPermission();
                           if (!granted) {
                             if (context.mounted) {
                               showGroovySnackBar(
@@ -520,24 +529,37 @@ class _ContinueCard extends ConsumerWidget {
                       padding: const EdgeInsets.all(14),
                       child: Row(
                         children: [
-                          ArtworkView(
-                            artworkKey: track.artworkKey,
-                            size: 82,
-                            radius: 17,
+                          GrooveProgressRing(
+                            progress: isCurrent ? progress : 0,
+                            size: 94,
+                            strokeWidth: 2.4,
+                            child: ArtworkView(
+                              artworkKey: track.artworkKey,
+                              size: 80,
+                              radius: 18,
+                            ),
                           ),
-                          const SizedBox(width: 15),
+                          const SizedBox(width: 13),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  isCurrent
-                                      ? 'NOW PLAYING'
-                                      : 'CONTINUE LISTENING',
-                                  style: text.labelSmall?.copyWith(
-                                    letterSpacing: 1.2,
-                                    color: scheme.primary,
-                                  ),
+                                Row(
+                                  children: [
+                                    GrooveMark(size: 11, thickness: 1.4),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        isCurrent ? 'NOW PLAYING' : 'CONTINUE',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.labelSmall?.copyWith(
+                                          letterSpacing: 1.0,
+                                          color: scheme.primary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 const SizedBox(height: 6),
                                 Text(

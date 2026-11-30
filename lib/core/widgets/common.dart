@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/artwork_view.dart';
+import '../../core/widgets/groove.dart';
 import '../../core/widgets/groovy_interaction.dart';
 import '../../core/utils/format.dart';
 import '../../domain/models.dart';
@@ -39,6 +40,10 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4, right: 11),
+            child: GrooveMark(size: 15),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,21 +62,26 @@ class SectionHeader extends StatelessWidget {
               label: 'See all $title',
               onTap: onAction,
               excludeSemantics: true,
-              child: TextButton(
-                onPressed: onAction,
-                style: TextButton.styleFrom(
-                  foregroundColor: scheme.onSurfaceVariant,
-                  padding: const EdgeInsets.only(left: 10, right: 2),
-                  minimumSize: const Size(0, 40),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(actionLabel, style: text.labelMedium),
-                    const SizedBox(width: 2),
-                    const Icon(Icons.chevron_right_rounded, size: 17),
-                  ],
+              child: Material(
+                color: scheme.surfaceContainerHigh.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onAction,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(13, 0, 9, 0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(actionLabel, style: text.labelMedium),
+                          const SizedBox(width: 3),
+                          const Icon(Icons.arrow_forward_rounded, size: 14),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -113,6 +123,8 @@ class ScreenHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                GrooveMark(size: 19),
+                const SizedBox(height: 10),
                 Text(title, style: text.displaySmall),
                 if (subtitle != null) ...[
                   const SizedBox(height: 6),
@@ -147,24 +159,46 @@ class EmptyState extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(36),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
+            // The rings paint outside the icon box, so the empty state keeps
+            // its compact footprint in short viewports.
+            SizedBox(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerLow,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.7),
-                ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Positioned(
+                    left: -38,
+                    top: -38,
+                    child: GrooveRings(
+                      size: 148,
+                      count: 3,
+                      gap: 13,
+                      opacity: 0.07,
+                    ),
+                  ),
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerLow,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: scheme.outlineVariant.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),
+                  ),
+                ],
               ),
-              child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
             Text(title, style: text.headlineSmall, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
@@ -417,115 +451,127 @@ class _TrackTileState extends ConsumerState<TrackTile> {
     return Semantics(
       button: true,
       selected: active,
-      child: AnimatedContainer(
-        duration: AppMotion.scale(context, AppMotion.fast),
-        curve: AppMotion.curve,
-        margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
-        decoration: BoxDecoration(
-          color: active
-              ? scheme.primary.withValues(alpha: dark ? 0.10 : 0.07)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () {
-              GroovyHaptics.tap();
-              widget.onTap();
-            },
-            onLongPress: widget.onMore,
+      child: RepaintBoundary(
+        child: AnimatedContainer(
+          duration: AppMotion.scale(context, AppMotion.fast),
+          curve: AppMotion.curve,
+          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+          decoration: BoxDecoration(
+            color: active
+                ? scheme.primary.withValues(alpha: dark ? 0.10 : 0.07)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(AppRadii.lg),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: widget.dense ? 52 : 60),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                child: Row(
-                  children: [
-                    if (showIndex)
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () {
+                GroovyHaptics.tap();
+                widget.onTap();
+              },
+              onLongPress: widget.onMore,
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: widget.dense ? 52 : 60),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
                       SizedBox(
-                        width: 30,
+                        width: 10,
                         child: Center(
                           child: active
-                              ? PlayingIndicator(trackId: track.id, size: 16)
-                              : Text(
-                                  '${widget.index ?? 1}',
-                                  style: text.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
+                              ? const GrooveSpine(height: 20)
+                              : const SizedBox(height: 20),
                         ),
                       ),
-                    if (widget.showArtwork)
-                      ArtworkView(
-                        artworkKey: track.artworkKey,
-                        size: widget.dense ? 40 : 48,
-                        radius: 10,
-                        semanticLabel: '${track.title} artwork',
-                      ),
-                    if (widget.showArtwork || showIndex)
-                      const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            track.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: active ? scheme.primary : scheme.onSurface,
-                            ),
+                      if (showIndex)
+                        SizedBox(
+                          width: 30,
+                          child: Center(
+                            child: active
+                                ? PlayingIndicator(trackId: track.id, size: 16)
+                                : Text(
+                                    '${widget.index ?? 1}',
+                                    style: text.bodySmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.subtitle ?? track.displayArtist,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: text.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                        ),
+                      if (widget.showArtwork)
+                        ArtworkView(
+                          artworkKey: track.artworkKey,
+                          size: widget.dense ? 40 : 48,
+                          radius: 10,
+                          semanticLabel: '${track.title} artwork',
+                        ),
+                      if (widget.showArtwork || showIndex)
+                        const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              track.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: active
+                                    ? scheme.primary
+                                    : scheme.onSurface,
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.subtitle ?? track.displayArtist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (_favorite) ...[
+                      if (_favorite) ...[
+                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.favorite_rounded,
+                          size: 14,
+                          color: scheme.primary,
+                        ),
+                      ],
                       const SizedBox(width: 8),
-                      Icon(
-                        Icons.favorite_rounded,
-                        size: 14,
-                        color: scheme.primary,
+                      Text(
+                        formatDuration(track.duration),
+                        style: text.bodySmall?.copyWith(
+                          color: active
+                              ? scheme.primary
+                              : scheme.onSurfaceVariant,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
+                      if (widget.onMore != null)
+                        IconButton(
+                          onPressed: widget.onMore,
+                          iconSize: 20,
+                          color: scheme.onSurfaceVariant,
+                          icon: const Icon(Icons.more_horiz_rounded),
+                          tooltip: 'More actions',
+                        )
+                      else
+                        const SizedBox(width: 6),
                     ],
-                    const SizedBox(width: 8),
-                    Text(
-                      formatDuration(track.duration),
-                      style: text.bodySmall?.copyWith(
-                        color: active
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    if (widget.onMore != null)
-                      IconButton(
-                        onPressed: widget.onMore,
-                        iconSize: 20,
-                        color: scheme.onSurfaceVariant,
-                        icon: const Icon(Icons.more_horiz_rounded),
-                        tooltip: 'More actions',
-                      )
-                    else
-                      const SizedBox(width: 6),
-                  ],
+                  ),
                 ),
               ),
             ),

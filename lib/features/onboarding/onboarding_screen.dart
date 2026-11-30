@@ -80,7 +80,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         FocusTraversalOrder(
                           order: NumericFocusOrder(0),
                           child: TextButton(
-                            onPressed: _busy ? null : () => _finish(scan: false),
+                            onPressed: _busy
+                                ? null
+                                : () => _finish(scan: false),
                             child: const Text('Skip'),
                           ),
                         ),
@@ -146,7 +148,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           child: SizedBox(
                             width: double.infinity,
                             child: FilledButton.icon(
-                              onPressed: _busy ? null : () => _finish(scan: true),
+                              onPressed: _busy
+                                  ? null
+                                  : () => _finish(scan: true),
                               icon: _busy
                                   ? const SizedBox.square(
                                       dimension: 18,
@@ -175,7 +179,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           child: SizedBox(
                             width: double.infinity,
                             child: TextButton(
-                              onPressed: _busy ? null : () => _finish(scan: false),
+                              onPressed: _busy
+                                  ? null
+                                  : () => _finish(scan: false),
                               child: const Text("I'll do this later"),
                             ),
                           ),

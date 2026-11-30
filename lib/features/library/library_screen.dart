@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/groove.dart';
 import '../../core/widgets/groovy_interaction.dart';
 import '../../domain/models.dart';
 import 'library_management_screen.dart';
@@ -35,56 +36,72 @@ class LibraryScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 4),
                 ),
               ),
-              const _SectionCaption('Browse'),
+              const GrooveKicker(
+                'Browse',
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: GridView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    mainAxisExtent:
-                        84 + 42 * MediaQuery.textScalerOf(context).scale(1),
-                  ),
+                child: Column(
                   children: [
                     FocusTraversalOrder(
                       order: NumericFocusOrder(1),
-                      child: _CategoryCard(
+                      child: _FeatureCard(
                         icon: Icons.music_note_rounded,
                         title: 'Songs',
                         detail: '$count tracks',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const SongsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SongsScreen(),
+                          ),
                         ),
                       ),
                     ),
-                    FocusTraversalOrder(
-                      order: NumericFocusOrder(2),
-                      child: _CategoryCard(
-                        icon: Icons.album_rounded,
-                        title: 'Albums',
-                        detail: '$albums albums',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const AlbumsScreen()),
-                        ),
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height:
+                          122 + 26 * MediaQuery.textScalerOf(context).scale(1),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: FocusTraversalOrder(
+                              order: NumericFocusOrder(2),
+                              child: _CategoryCard(
+                                icon: Icons.album_rounded,
+                                title: 'Albums',
+                                detail: '$albums albums',
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const AlbumsScreen(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: FocusTraversalOrder(
+                              order: NumericFocusOrder(3),
+                              child: _CategoryCard(
+                                icon: Icons.person_rounded,
+                                title: 'Artists',
+                                detail: '$artists artists',
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const ArtistsScreen(),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    FocusTraversalOrder(
-                      order: NumericFocusOrder(3),
-                      child: _CategoryCard(
-                        icon: Icons.person_rounded,
-                        title: 'Artists',
-                        detail: '$artists artists',
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const ArtistsScreen()),
-                        ),
-                      ),
-                    ),
+                    const SizedBox(height: 10),
                     FocusTraversalOrder(
                       order: NumericFocusOrder(4),
-                      child: _CategoryCard(
+                      child: _FeatureCard(
                         icon: Icons.queue_music_rounded,
                         title: 'Playlists',
                         detail: '$playlists playlists',
@@ -98,8 +115,11 @@ class LibraryScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
-              const _SectionCaption('Your collection'),
+              const SizedBox(height: 6),
+              const GrooveKicker(
+                'Your collection',
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 10),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: _GroupCard(
@@ -112,7 +132,9 @@ class LibraryScreen extends ConsumerWidget {
                         onTap: () => _openStream(
                           context,
                           'Favorites',
-                          ref.read(libraryRepositoryProvider).watchFavoriteTracks(),
+                          ref
+                              .read(libraryRepositoryProvider)
+                              .watchFavoriteTracks(),
                           'Tracks you love will appear here.',
                         ),
                       ),
@@ -125,7 +147,9 @@ class LibraryScreen extends ConsumerWidget {
                         onTap: () => _openStream(
                           context,
                           'Recently played',
-                          ref.read(libraryRepositoryProvider).watchRecentlyPlayed(),
+                          ref
+                              .read(libraryRepositoryProvider)
+                              .watchRecentlyPlayed(),
                           'Your playback history is empty.',
                         ),
                       ),
@@ -138,7 +162,9 @@ class LibraryScreen extends ConsumerWidget {
                         onTap: () => _openStream(
                           context,
                           'Recently added',
-                          ref.read(libraryRepositoryProvider).watchRecentlyAdded(),
+                          ref
+                              .read(libraryRepositoryProvider)
+                              .watchRecentlyAdded(),
                           'New music will appear here after a scan.',
                         ),
                       ),
@@ -160,7 +186,10 @@ class LibraryScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              const _SectionCaption('More'),
+              const GrooveKicker(
+                'More',
+                padding: EdgeInsets.fromLTRB(20, 16, 20, 10),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: _GroupCard(
@@ -171,7 +200,9 @@ class LibraryScreen extends ConsumerWidget {
                         icon: Icons.category_rounded,
                         title: 'Genres',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const GenresScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const GenresScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -181,7 +212,9 @@ class LibraryScreen extends ConsumerWidget {
                         icon: Icons.folder_rounded,
                         title: 'Folders',
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const FoldersScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const FoldersScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -225,6 +258,93 @@ class LibraryScreen extends ConsumerWidget {
   }
 }
 
+/// Wide browse card. The large hairline rings carry the record motif without
+/// any animated or blurred layers.
+class _FeatureCard extends StatelessWidget {
+  const _FeatureCard({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      semanticLabel: '$title, $detail',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.55),
+            width: 0.5,
+          ),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -54,
+                top: -56,
+                child: GrooveRings(
+                  size: 170,
+                  count: 4,
+                  gap: 14,
+                  color: scheme.primary.withValues(alpha: 0.12),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(15, 16, 16, 16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(icon, size: 22, color: scheme.primary),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(title, style: text.titleLarge),
+                          const SizedBox(height: 2),
+                          Text(detail, style: text.bodySmall),
+                        ],
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_outward_rounded,
+                      size: 18,
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.75),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({
     required this.icon,
@@ -255,61 +375,53 @@ class _CategoryCard extends StatelessWidget {
             width: 0.5,
           ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: scheme.primary.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, size: 20, color: scheme.primary),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_outward_rounded,
-                    size: 16,
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                  ),
-                ],
+              Positioned(
+                right: -30,
+                top: -34,
+                child: GrooveRings(
+                  size: 120,
+                  count: 3,
+                  gap: 13,
+                  color: scheme.primary.withValues(alpha: 0.10),
+                ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: text.titleMedium),
-                  const SizedBox(height: 2),
-                  Text(detail, style: text.bodySmall),
-                ],
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: scheme.primary.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, size: 20, color: scheme.primary),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: text.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          detail,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionCaption extends StatelessWidget {
-  const _SectionCaption(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
-      child: Text(
-        text.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          letterSpacing: 1.3,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );

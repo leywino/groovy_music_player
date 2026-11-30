@@ -82,8 +82,8 @@ class AppTheme {
         iconTheme: IconThemeData(color: scheme.onSurface, size: 22),
       ),
       dividerTheme: DividerThemeData(
-        color: scheme.outlineVariant,
-        thickness: 1,
+        color: scheme.outlineVariant.withValues(alpha: 0.8),
+        thickness: 0.8,
         space: 1,
       ),
       cardTheme: CardThemeData(
@@ -177,12 +177,28 @@ class AppTheme {
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: scheme.primary,
-        inactiveTrackColor: scheme.outline,
-        thumbColor: scheme.primary,
+        inactiveTrackColor: scheme.outline.withValues(alpha: 0.45),
+        thumbColor: scheme.onSurface,
         overlayColor: scheme.primary.withValues(alpha: 0.15),
-        trackHeight: 3,
-        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-        overlayShape: const RoundSliderOverlayShape(overlayRadius: 16),
+        trackHeight: 4,
+        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+        overlayShape: const RoundSliderOverlayShape(overlayRadius: 20),
+        showValueIndicator: ShowValueIndicator.never,
+      ),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: scheme.primary,
+        selectionColor: scheme.primary.withValues(alpha: 0.24),
+        selectionHandleColor: scheme.primary,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surfaceContainerHigh,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        textStyle: text.bodyMedium,
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
@@ -346,6 +362,7 @@ class AppRadii {
   static const xl = 22.0;
   static const artwork = 14.0;
   static const sheet = 28.0;
+  static const pill = 999.0;
 }
 
 class AppMotion {
