@@ -343,7 +343,7 @@ class SettingsScreen extends ConsumerWidget {
                       onTap: () => showLicensePage(
                         context: context,
                         applicationName: 'Groovy',
-                        applicationVersion: '3.1.0',
+                        applicationVersion: '3.2.0',
                       ),
                     ),
                   ],
@@ -362,7 +362,7 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Groovy 3.1.0 · Offline by design',
+                        'Groovy 3.2.0 · Offline by design',
                         style: text.bodySmall,
                       ),
                     ],
