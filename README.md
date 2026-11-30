@@ -1,7 +1,6 @@
 # Groovy
 
-A premium local music player for Android and iOS. Your files, your library,
-your listening history — entirely on your device.
+A premium local music player for Android and iOS.
 
 ![Groovy](assets/images/logo.png)
 
