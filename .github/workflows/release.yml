@@ -71,6 +71,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The legacy "tools" package no longer exists in current SDK repos.
+          packages: platform-tools
 
       - name: Install Android SDK packages
         run: |
@@ -234,11 +237,11 @@ jobs:
           set -euo pipefail
           flutter precache --ios
           flutter build ios --release --no-codesign --config-only
-          if [ ! -f ios/Podfile ]; then
-            echo "::error::Flutter did not generate ios/Podfile."
-            exit 1
+          if [ -f ios/Podfile ]; then
+            (cd ios && pod install)
+          else
+            echo "No ios/Podfile generated; Flutter is using Swift Package Manager."
           fi
-          (cd ios && pod install)
 
       - name: Build unsigned iOS archive
         run: |
