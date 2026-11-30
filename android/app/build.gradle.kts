@@ -68,3 +68,30 @@ flutter {
 dependencies {
     implementation("androidx.media:media:1.7.0")
 }
+
+// Flutter keeps a single GeneratedPluginRegistrant.java for all build modes.
+// A debug/integration-test run leaves the dev-only integration_test plugin in
+// it, but release builds do not put that plugin project on the classpath, so
+// javac fails. Strip the stale registration before release compilation runs.
+val generatedRegistrant = layout.projectDirectory.file(
+    "src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java",
+)
+val devOnlyRegistrantEntry = Regex(
+    """    try \{\n      flutterEngine\.getPlugins\(\)\.add\(new dev\.flutter\.plugins\.integration_test\..*\n    \} catch \(Exception e\) \{\n      .*\n    \}\n""",
+)
+val sanitizeReleasePluginRegistrant = tasks.register("sanitizeReleasePluginRegistrant") {
+    doLast {
+        val file = generatedRegistrant.asFile
+        if (file.exists()) {
+            val source = file.readText()
+            val sanitized = source.replace(devOnlyRegistrantEntry, "")
+            if (sanitized != source) {
+                file.writeText(sanitized)
+            }
+        }
+    }
+}
+
+tasks.matching { it.name == "compileReleaseJavaWithJavac" }.configureEach {
+    dependsOn(sanitizeReleasePluginRegistrant)
+}
