@@ -46,20 +46,41 @@ void main() {
         // Container combinations - these are known to be lower contrast in Material3
         // Document the actual ratios for reference
         test('$themeName - primaryContainer contrast', () {
-          final ratio = AppTheme.contrastRatio(scheme.primaryContainer, scheme.surfaceContainer);
+          final ratio = AppTheme.contrastRatio(
+            scheme.primaryContainer,
+            scheme.surfaceContainer,
+          );
           // Note: Material3 default primaryContainer may not meet 4.5:1 on surfaceContainer
           // This documents the actual ratio for tracking
-          expect(ratio, greaterThan(0.0), reason: 'primaryContainer/surfaceContainer ratio: $ratio');
+          expect(
+            ratio,
+            greaterThan(0.0),
+            reason: 'primaryContainer/surfaceContainer ratio: $ratio',
+          );
         });
 
         test('$themeName - secondaryContainer contrast', () {
-          final ratio = AppTheme.contrastRatio(scheme.secondaryContainer, scheme.surfaceContainer);
-          expect(ratio, greaterThan(0.0), reason: 'secondaryContainer/surfaceContainer ratio: $ratio');
+          final ratio = AppTheme.contrastRatio(
+            scheme.secondaryContainer,
+            scheme.surfaceContainer,
+          );
+          expect(
+            ratio,
+            greaterThan(0.0),
+            reason: 'secondaryContainer/surfaceContainer ratio: $ratio',
+          );
         });
 
         test('$themeName - tertiaryContainer contrast', () {
-          final ratio = AppTheme.contrastRatio(scheme.tertiaryContainer, scheme.surfaceContainer);
-          expect(ratio, greaterThan(0.0), reason: 'tertiaryContainer/surfaceContainer ratio: $ratio');
+          final ratio = AppTheme.contrastRatio(
+            scheme.tertiaryContainer,
+            scheme.surfaceContainer,
+          );
+          expect(
+            ratio,
+            greaterThan(0.0),
+            reason: 'tertiaryContainer/surfaceContainer ratio: $ratio',
+          );
         });
 
         test('$themeName - error on surface ≥ 4.5:1', () {

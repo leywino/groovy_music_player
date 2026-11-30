@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/utils/format.dart';
 import '../../core/widgets/artwork_view.dart';
 import '../../core/widgets/common.dart';
+import '../../core/widgets/groove.dart';
 import '../../data/history_repository.dart';
 import '../library/album_detail_screen.dart';
 import '../library/artist_detail_screen.dart';
@@ -49,6 +50,10 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 16, 12, 0),
                 child: Row(
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.only(right: 12, top: 8),
+                      child: GrooveMark(size: 22),
+                    ),
                     Expanded(child: Text('Insights', style: text.displaySmall)),
                     PopupMenuButton<String>(
                       tooltip: 'Insights actions',

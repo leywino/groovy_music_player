@@ -99,8 +99,7 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                     child: EmptyState(
                       icon: Icons.queue_music_rounded,
                       title: 'Queue is empty',
-                      message:
-                          'Play an album, artist or playlist to build a queue here.',
+                      message: 'Play an album, artist or playlist to build a queue here.',
                     ),
                   ),
                 )
@@ -120,7 +119,10 @@ class _QueueSheetState extends ConsumerState<_QueueSheet> {
                           order: NumericFocusOrder(0),
                           child: TextButton.icon(
                             onPressed: () => _confirmClear(context, service),
-                            icon: const Icon(Icons.delete_sweep_outlined, size: 17),
+                            icon: const Icon(
+                              Icons.delete_sweep_outlined,
+                              size: 17,
+                            ),
                             label: const Text('Clear'),
                             style: TextButton.styleFrom(
                               foregroundColor: scheme.onSurfaceVariant,
@@ -294,7 +296,10 @@ class _QueueRow extends StatelessWidget {
                   FocusTraversalOrder(
                     order: NumericFocusOrder(0),
                     child: ArtworkView(
-                        artworkKey: track.artworkKey, size: 44, radius: 10),
+                      artworkKey: track.artworkKey,
+                      size: 44,
+                      radius: 10,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

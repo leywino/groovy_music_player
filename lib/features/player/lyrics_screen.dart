@@ -80,7 +80,9 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                             child: IconButton(
                               tooltip: 'Back',
                               onPressed: () => Navigator.of(context).maybePop(),
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded),
+                              icon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                              ),
                             ),
                           ),
                           Expanded(
@@ -106,7 +108,9 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                                     padding: const EdgeInsets.only(top: 3),
                                     child: Text(
                                       'Tap a line to seek',
-                                      style: Theme.of(context).textTheme.labelSmall
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
                                           ?.copyWith(
                                             color: Theme.of(context)
                                                 .colorScheme
@@ -142,8 +146,7 @@ class _LyricsScreenState extends ConsumerState<LyricsScreen> {
                             child: const EmptyState(
                               icon: Icons.lyrics_outlined,
                               title: 'No lyrics yet',
-                              message:
-                                  'Embedded lyrics and LRC tags appear here automatically.',
+                              message: 'Embedded lyrics and LRC tags appear here automatically.',
                             ),
                           )
                         : ValueListenableBuilder<PlaybackSnapshot>(

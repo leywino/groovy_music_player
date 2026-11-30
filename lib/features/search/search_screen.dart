@@ -181,8 +181,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                                   SearchFilter.artists => 'Artists',
                                 }),
                                 selected: _filter == SearchFilter.values[i],
-                                onSelected: (_) =>
-                                    setState(() => _filter = SearchFilter.values[i]),
+                                onSelected: (_) => setState(
+                                  () => _filter = SearchFilter.values[i],
+                                ),
                               ),
                             ),
                           ),
@@ -269,9 +270,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 size: 108,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => ArtistDetailScreen(
-                      artistKey: artists[i].key,
-                    ),
+                    builder: (_) =>
+                        ArtistDetailScreen(artistKey: artists[i].key),
                   ),
                 ),
               ),
@@ -305,9 +305,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 size: 138,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => AlbumDetailScreen(
-                      albumKey: albums[i].key,
-                    ),
+                    builder: (_) => AlbumDetailScreen(albumKey: albums[i].key),
                   ),
                 ),
               ),
@@ -342,11 +340,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 _saveHistory(_query);
                 ref
                     .read(playbackProvider)
-                    .playTrack(
-                      songs[i],
-                      context: songs,
-                      startIndex: i,
-                    );
+                    .playTrack(songs[i], context: songs, startIndex: i);
               },
               onMore: () => showTrackActions(
                 context,
